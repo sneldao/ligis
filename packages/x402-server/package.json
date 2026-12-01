@@ -21,7 +21,7 @@
     "@ligis/core": "workspace:*",
     "@noble/curves": "^1.6.0",
     "@noble/hashes": "^2.4.0",
-    "hono": "^4.13.21"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "@types/node": "^26.4.0",
