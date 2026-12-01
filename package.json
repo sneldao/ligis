@@ -83,7 +83,7 @@
     "@noble/hashes": "^2.4.0",
     "casper-js-sdk": "^5.0.12",
     "husky": "9.1.7",
-    "lint-staged": "17.4.1",
+    "lint-staged": "17.6.3",
     "playwright": "^1.65.1",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
