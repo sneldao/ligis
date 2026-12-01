@@ -15,7 +15,7 @@
     "build": "echo 'envio-indexer: pnpm codegen && pnpm start (needs ENVIO_API_TOKEN + Docker for local)'"
   },
   "devDependencies": {
-    "envio": "3.12.1",
+    "envio": "3.17.1",
     "typescript": "^5.9.3"
   },
   "pnpm": {
