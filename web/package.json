@@ -29,7 +29,7 @@
     "@ligis/zerog": "workspace:*",
     "@noble/curves": "^1.6.0",
     "@noble/hashes": "^2.4.0",
-    "@privy-io/node": "0.35.0",
+    "@privy-io/node": "0.42.0",
     "@privy-io/react-auth": "3.52.1",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.8.2",
