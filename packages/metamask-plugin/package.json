@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@metamask/agent-wallet": "^7.2.0",
-    "@oclif/core": "4.14.0",
+    "@oclif/core": "5.1.12",
     "@types/node": "^26.4.0",
     "oclif": "^4",
     "tsx": "^4.23.15",
