@@ -79,7 +79,7 @@ export function HeroWire() {
         </span>
         <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-fog-quiet">
           <span
-            className="size-1.5 animate-pulse rounded-full bg-signal"
+            className="size-1.5 motion-safe:animate-pulse rounded-full bg-signal"
             aria-hidden
           />
           Gate
@@ -130,7 +130,9 @@ export function HeroWire() {
               {item.vendor} ·{" "}
               <span className="tabular text-fog">{item.amount}</span>
             </span>
-            <span className={item.verdict === "STOP" ? "text-loss" : "text-good"}>
+            <span
+              className={item.verdict === "STOP" ? "text-loss" : "text-good"}
+            >
               {item.verdict}
             </span>
           </li>

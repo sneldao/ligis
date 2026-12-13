@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Rule } from "@/components/Rule";
 
 type Branch = "no-credential" | "credential-no-pay" | "credential-and-pay";
@@ -38,9 +38,10 @@ const BRANCHES: {
 /**
  * Interactive three-state gate branch with a living path line.
  */
-export function GateStates() {
+export function GateStates({ receipt }: { receipt?: ReactNode }) {
   const [branch, setBranch] = useState<Branch>("no-credential");
   const active = BRANCHES.find((b) => b.id === branch)!;
+  const panelId = useId();
 
   return (
     <div>
@@ -48,26 +49,37 @@ export function GateStates() {
       <Rule className="mt-3" />
 
       <div
-        className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2"
+        className="mt-5 grid grid-cols-1 border-t border-rule-soft sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-5 sm:border-t-0"
         role="tablist"
         aria-label="Gate branch"
       >
-        {BRANCHES.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            role="tab"
-            aria-selected={branch === b.id}
-            onClick={() => setBranch(b.id)}
-            className={`py-1 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
-              branch === b.id
-                ? "text-ink underline decoration-terra decoration-1 underline-offset-4"
-                : "text-ink-quiet hover:text-ink"
-            }`}
-          >
-            {b.label}
-          </button>
-        ))}
+        {BRANCHES.map((b) => {
+          const selected = branch === b.id;
+          return (
+            <button
+              key={b.id}
+              type="button"
+              role="tab"
+              id={`branch-tab-${b.id}`}
+              aria-selected={selected}
+              aria-controls={panelId}
+              onClick={() => setBranch(b.id)}
+              className={`flex items-baseline justify-between gap-4 border-b border-rule-soft py-2.5 text-left font-mono text-[11px] uppercase tracking-[0.14em] transition-colors sm:inline-flex sm:justify-start sm:gap-0 sm:border-b-0 sm:py-1 ${
+                selected
+                  ? "text-ink underline decoration-terra decoration-1 underline-offset-4"
+                  : "text-ink-quiet hover:text-ink"
+              }`}
+            >
+              <span>{b.label}</span>
+              <span
+                className={`sm:hidden ${selected ? b.statusClass : "text-ink-quiet"}`}
+                aria-hidden
+              >
+                {b.status}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <p
@@ -84,18 +96,25 @@ export function GateStates() {
 
       <div
         key={`panel-${branch}`}
-        className="animate-fade-in mt-4 flex items-baseline gap-4 border-t border-rule pt-4"
+        id={panelId}
+        className="animate-fade-in mt-4 border-t border-rule pt-4"
         role="tabpanel"
+        aria-labelledby={`branch-tab-${branch}`}
         aria-live="polite"
       >
-        <span
-          className={`font-mono text-3xl tabular tracking-tight sm:text-4xl ${active.statusClass}`}
-        >
-          {active.status}
-        </span>
-        <p className="max-w-md font-serif text-sm leading-relaxed text-ink sm:text-base">
-          {active.body}
-        </p>
+        <div className="flex items-baseline gap-4">
+          <span
+            className={`font-mono text-3xl tabular tracking-tight sm:text-4xl ${active.statusClass}`}
+          >
+            {active.status}
+          </span>
+          <p className="max-w-md font-serif text-sm leading-relaxed text-ink sm:text-base">
+            {active.body}
+          </p>
+        </div>
+        {receipt && branch === "credential-and-pay" ? (
+          <div className="mt-4">{receipt}</div>
+        ) : null}
       </div>
     </div>
   );

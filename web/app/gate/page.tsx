@@ -191,12 +191,12 @@ export default async function VerifyPage({
                 <a
                   key={`${s.label}-${s.capability}`}
                   className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-                  href={verifyHref(
+                  href={`${verifyHref(
                     scoped ? chain : null,
                     s.subject,
                     s.capability,
                     situation?.id,
-                  )}
+                  )}#verdict`}
                 >
                   {s.label}
                 </a>
@@ -239,7 +239,7 @@ export default async function VerifyPage({
 
   const verdictBlock =
     showVerdict && subjectForVerdict && capForVerdict ? (
-      <>
+      <div id="verdict">
         {/* Decision mode: full pre-payment check when amount + purpose present */}
         {showDecision ? (
           <section className="mt-16">
@@ -354,7 +354,7 @@ export default async function VerifyPage({
             </div>
           </section>
         )}
-      </>
+      </div>
     ) : (
       <section className="mt-16">
         <h2 className="eyebrow">Verdict</h2>
@@ -365,6 +365,21 @@ export default async function VerifyPage({
         </p>
       </section>
     );
+
+  const settlementReceipt =
+    !scoped || chain.id === "monad-testnet" ? (
+      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
+        settlement receipt ·{" "}
+        <a
+          href="https://testnet.monadscan.com/tx/0x5c434cce1b5df140ce13707f23717000af850e08254a8e62aacff85e54c19b65"
+          target="_blank"
+          rel="noreferrer"
+          className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
+        >
+          x402 facilitator tx 0x5c43··9b65
+        </a>
+      </p>
+    ) : undefined;
 
   return (
     <main className="route-shell max-w-3xl">
@@ -500,20 +515,7 @@ export default async function VerifyPage({
       )}
 
       <section className="mt-14">
-        <GateStates />
-        {!scoped || chain.id === "monad-testnet" ? (
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
-            settled live on {scoped ? "this chain" : "Monad Testnet"} ·{" "}
-            <a
-              href="https://testnet.monadscan.com/tx/0x5c434cce1b5df140ce13707f23717000af850e08254a8e62aacff85e54c19b65"
-              target="_blank"
-              rel="noreferrer"
-              className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-            >
-              x402 facilitator tx 0x5c43··9b65
-            </a>
-          </p>
-        ) : null}
+        <GateStates receipt={settlementReceipt} />
       </section>
 
       <section className="mt-14">

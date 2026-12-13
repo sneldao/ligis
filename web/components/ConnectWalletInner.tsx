@@ -397,7 +397,7 @@ function FaucetPanel({
           {funded ? " cspr" : ""}
           {balanceStatus === "polling" && !pollPaused ? (
             <span className="ml-2 flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
-              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-terra" />
+              <span className="inline-block h-1.5 w-1.5 motion-safe:animate-pulse rounded-full bg-terra" />
               polling
             </span>
           ) : null}

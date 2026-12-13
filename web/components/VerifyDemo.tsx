@@ -17,6 +17,13 @@ import { chainById } from "@/lib/network";
 
 type CapOption = { id: string; label: string };
 
+/** Verify results carry `expiresAt: bigint`, which JSON.stringify rejects. */
+function resultKey(value: unknown): string {
+  return JSON.stringify(value, (_key, v) =>
+    typeof v === "bigint" ? v.toString() : v,
+  );
+}
+
 export function VerifyDemo({
   capabilities,
   defaultSubject,
@@ -252,7 +259,7 @@ export function VerifyDemo({
 
       {mode === "single" ? (
         <div
-          key={singleState ? JSON.stringify(singleState) : "idle"}
+          key={singleState ? resultKey(singleState) : "idle"}
           className="min-h-[5rem] animate-fade-in"
         >
           {singlePending ? (
@@ -293,7 +300,7 @@ export function VerifyDemo({
         </div>
       ) : (
         <div
-          key={batchState ? JSON.stringify(batchState) : "idle-batch"}
+          key={batchState ? resultKey(batchState) : "idle-batch"}
           className="min-h-[5rem] animate-fade-in"
         >
           {batchPending ? (

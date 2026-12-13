@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useState,
   useTransition,
@@ -100,6 +101,7 @@ export function GateFormShell({
     defaultMandate?.expectedUsd,
   ]);
 
+  const capabilityDescriptionId = useId();
   const chain = chainById(chainId);
   const liveMismatch = useMemo(() => {
     if (!chain || !subjectDraft.trim()) return null;
@@ -197,6 +199,7 @@ export function GateFormShell({
     defaultCapability && !ids.includes(defaultCapability)
       ? [defaultCapability, ...ids]
       : ids;
+  const capabilityLabel = labelById.get(capabilityDraft);
 
   return (
     <>
@@ -232,9 +235,11 @@ export function GateFormShell({
                 className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
               />
             </span>
-            {subjectDraft.trim().length > 42 ? (
+            {subjectDraft.trim().length > 34 ? (
               <p
-                className="break-all font-mono text-[11px] leading-relaxed text-ink-quiet"
+                className={`break-all font-mono text-[11px] leading-relaxed text-ink-quiet ${
+                  subjectDraft.trim().length > 42 ? "" : "sm:hidden"
+                }`}
                 aria-label="Full subject address"
               >
                 {subjectDraft.trim()}
@@ -257,6 +262,9 @@ export function GateFormShell({
                 value={capabilityDraft}
                 onChange={(e) => setCapabilityDraft(e.target.value)}
                 disabled={busy}
+                aria-describedby={
+                  capabilityLabel ? capabilityDescriptionId : undefined
+                }
                 className="block w-full appearance-none border-0 border-b border-rule bg-transparent pb-2 pr-6 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
               >
                 {optionIds.map((id) => {
@@ -283,10 +291,21 @@ export function GateFormShell({
               </svg>
             </span>
           </div>
+          {capabilityLabel ? (
+            <p
+              id={capabilityDescriptionId}
+              className="font-serif text-xs leading-snug text-ink-quiet sm:col-span-3"
+            >
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+                permission ·{" "}
+              </span>
+              {capabilityLabel}
+            </p>
+          ) : null}
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:border-rule disabled:text-ink-quiet disabled:hover:bg-paper disabled:hover:text-ink-quiet"
+            className="inline-flex items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:border-rule disabled:text-ink-quiet disabled:hover:bg-paper disabled:hover:text-ink-quiet sm:col-start-3 sm:row-start-1"
             style={{ borderRadius: 0 }}
           >
             {busy ? "reading…" : "gate →"}

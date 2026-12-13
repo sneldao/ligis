@@ -82,7 +82,7 @@ export default async function HomePage({
       <main>
         <HeroStage />
         <div className="mx-auto max-w-5xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-20">
-          <header className="flex items-baseline justify-between text-xs">
+          <header className="flex flex-col items-start gap-2 text-xs sm:flex-row sm:items-baseline sm:justify-between">
             <p className="eyebrow">Try it on a live registry</p>
             <ChainBadge
               chain={chain}

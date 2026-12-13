@@ -1,4 +1,53 @@
-# UX / accessibility audit — Zecathon pass
+# UX / accessibility audits
+
+> **Latest pass:** front door (`/`, `/gate`), 2026-12-13 — see below. The
+> Zecathon pass (2026-10-25) is kept as the a11y baseline and method
+> reference.
+
+## Front-door pass — 2026-12-13
+
+**Scope.** The consolidated product surface: `/` (moment → live read) and
+`/gate`. Next dev (Turbopack), Playwright 1.65 with system Chrome at
+1280×900 and 390×844, with and without `prefers-reduced-motion`. The
+home single and batch read loops and the sample → verdict jump were
+exercised; axe-core was unavailable in this environment, so checks were
+manual (DOM, computed styles, screenshots, keyboard focus walk) plus
+`scripts/lint-design.mjs`.
+
+**Fixed in this pass.**
+
+- **Home "verify →" / "check all →" crashed after the read.** The result
+  carries `expiresAt: bigint`, and `JSON.stringify` used as the re-mount
+  key threw. Replaced with a BigInt-safe key; single and batch now render
+  GO with both-registry provenance.
+- **`/gate` branch control wrapped into two uneven rows at 390px.** Now
+  three full-width rows on mobile, one row at `sm+`; the settlement
+  receipt shows only inside the 200 branch.
+- **Form controls had `outline: none`.** Restored a 2px terra
+  `:focus-visible` ring with a 3px offset, including the unlayered
+  stylesheet rule that had suppressed it.
+- **`/gate` permission select truncated the selected label.** The
+  human-readable description now renders directly below the select on
+  mobile and is wired with `aria-describedby`; the submit control is
+  pinned to its cell so desktop rows stay aligned; long subjects get a
+  full wrapped readout.
+- **Sample payee links landed above the verdict.** They now target
+  `#verdict` (at 390px: `scrollY 917`, verdict top 96px, clear of the
+  dock).
+- **Mobile home header** stacks the eyebrow over the chain badge instead
+  of triple-wrapping each.
+- **Reduced motion:** ambient pulses in the hero and wallet chip are
+  `motion-safe:` only.
+
+**Verified.** No horizontal overflow at either width; no console or page
+errors; settled focus ring computes to `solid 2px rgb(159, 76, 47) 3px`;
+`tsc --noEmit` clean; design lint ok (226 files).
+
+**Still open.** The closed permission `<select>` still visually clips
+long option labels (full text is adjacent); dates use the shared
+lowercase "expires oct 2027" formatter; this pass did not run axe.
+
+## Zecathon pass — 2026-10-25
 
 Date: 2026-10-25. Branch `ux-polish` (off `week3-zk`).
 
