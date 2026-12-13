@@ -478,6 +478,12 @@ importers:
       "@ligis/core":
         specifier: workspace:*
         version: link:../packages/core
+      "@ligis/notte-rail":
+        specifier: workspace:*
+        version: link:../packages/notte-rail
+      "@ligis/procurement":
+        specifier: workspace:*
+        version: link:../packages/procurement
       "@ligis/zerog":
         specifier: workspace:*
         version: link:../packages/zerog

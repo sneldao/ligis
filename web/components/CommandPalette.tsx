@@ -55,6 +55,12 @@ const STATIC: Command[] = [
     hint: "the wedge, demonstrated",
     href: "/proofs",
   },
+  {
+    id: "personal-agents",
+    label: "Personal Agents",
+    hint: "trusted chores — live ParaBank gate playground",
+    href: "/personal-agents",
+  },
   { id: "home", label: "Home", hint: "/", href: "/" },
   {
     id: "capabilities",
