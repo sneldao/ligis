@@ -356,6 +356,19 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
 
+  packages/notte-rail:
+    dependencies:
+      "@ligis/procurement":
+        specifier: workspace:*
+        version: link:../procurement
+    devDependencies:
+      "@types/node":
+        specifier: ^26.4.0
+        version: 26.4.0
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+
   packages/procurement:
     devDependencies:
       "@types/node":
