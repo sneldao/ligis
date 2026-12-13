@@ -1,0 +1,158 @@
+# Pharos Track 1 — funding email + final form drafts
+
+> STATUS: drafts only. Nothing has been sent or submitted. Do not send the
+> email or open/submit the form without the owner's explicit go-ahead.
+
+- Pack: `cohort_118`
+- Track 1 deadline (funding/allowlist email): 2026-12-16 23:59 UTC+8
+- Final submission deadline: 2026-12-19 23:59 UTC+8
+- Final form: https://forms.gle/MZh3wVj4VYKg8qb36
+- Contact for pack verification: Telegram `@code_pharos`
+
+## 1. Email draft (Track 1 funding / allowlist)
+
+**To:** Code Cao (reply to the cohort_118 email) · optional Telegram ping
+`@code_pharos` with pack ID `cohort_118`
+
+**Subject:** Track 1 funding: LigisSponsor willPay policy (cohort_118)
+
+**Body:**
+
+> Hi Code,
+>
+> Track 1 (Custom willPay Policy Contract) for pack cohort_118 is deployed on
+> Pharos Atlantic (chain 688689):
+>
+> - LigisSponsor: `0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855`
+> - Deploy tx: `0xacb4e866190700804a8517856201e0f60481af45aab1c75888f2f08a43722499`
+> - Deployer: `0xd21a4c7ab1a52a2Ab48A6f0271984d5c3D4027Ec`
+> - Repo: https://github.com/sneldao/ligis —
+>   `packages/contracts-evm/src/LigisSponsor.sol`,
+>   `test/LigisSponsor.t.sol` (21 cases), `script/DeployLigisSponsor.s.sol`,
+>   `scripts/pharos-gasless-driver.ts`, `SUBMISSION_PROOF.md`,
+>   `docs/pharos-evidence/`
+>
+> The policy implements the real `willPay(PaymentContext)` interface
+> (selector `0x1e0cf379`). It approves only a single call to
+> `0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983` (`run(uint256)`,
+> `0xa444f5e9`), value 0, gas limit ≤ 150,000, sender eligible per a
+> `CredentialRegistry.isCapable` snapshot (`syncEligibility`), and a
+> per-sender upfront budget reserve of `gasLimit × maxFeePerGas`. `willPay`
+> makes no external calls and reads no timestamp/block state; it declines by
+> returning `false`, never reverting, and writes only the caller's own budget
+> slot.
+>
+> Evidence so far:
+>
+> - Step 2 katas passed on Atlantic against the challenge reference payer
+>   `0xfa219F1493D5ee63cEbC266327E40F0A299D431B`:
+>   C spoof `0x7e2065…c506d` (declined, sender paid), A tamper
+>   `0x899be8…4884` (declined, sender paid), B control `0xd97907…e803`
+>   (approved, sender delta 0, payer paid), A revert
+>   `0x6f258b…7154` (approved, quota charged, sender delta 0), A direct call
+>   `0xbe470e…a832` (sender self-paid, no budget touched). Full receipts:
+>   `docs/pharos-evidence/challenge-01-isolation.json`,
+>   `challenge-02-ledger-forensics.json`, `b-control.json`.
+> - Our payer, live read-only `checkPayment`: `GasLimitTooHigh` for 150,001
+>   gas, `WrongTarget` for `0x…dEaD`, `NotEligible` for an uncredentialed
+>   sender. Receipt: `docs/pharos-evidence/gasless-driver-live.lastrun.json`.
+>
+> Request: please allowlist `0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855` as a
+> payer on Atlantic and fund/lock its SponsorRegistry vault to the ~200 PROS
+> water level at a 10 gwei cap (the contract exposes
+> `setVaultMaxGasPrice` + `fundAndLock` for this). Once funded we will issue
+> a `kyc.basic` credential, `syncEligibility` + `grantBudget` the sponsored
+> sender, run the live GO leg, and include that receipt in the final
+> submission by 19 Dec.
+>
+> Pack ID: cohort_118. Happy to answer anything or hop on Telegram.
+>
+> Thanks,
+> papa / ligis — papaandthejimjams@gmail.com · Telegram papajams
+
+## 2. Final form answers (draft)
+
+**Track:** Custom willPay Policy Contract
+
+**Project name:** LigisSponsor — credential-gated quota guard for `0x53`
+sponsored transactions
+
+**One-line summary:** A `willPay` policy that sponsors exactly one allowlisted
+call for credentialed senders under a per-sender upfront gas budget.
+
+**What it does (3 sentences):** `LigisSponsor` implements the real
+`willPay(PaymentContext)` interface for 8-field type-`0x53` transactions. It
+approves only a single zero-value call to the allowed target and selector,
+within a 150,000 gas cap, for senders whose `CredentialRegistry.isCapable`
+snapshot was synced, and only while the sender's reserved budget covers
+`gasLimit × maxFeePerGas`. Approval debits the reservation up front; declines
+return `false` so the sender pays; a target revert keeps the quota charged.
+
+**Contract address:** `0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855`
+
+**Deploy tx:** `0xacb4e866190700804a8517856201e0f60481af45aab1c75888f2f08a43722499`
+
+**Chain:** Pharos Atlantic Testnet, 688689
+
+**Repo / commit:** https://github.com/sneldao/ligis @ `<commit at submit time>`
+
+**Files:**
+`packages/contracts-evm/src/LigisSponsor.sol`,
+`test/LigisSponsor.t.sol`, `script/DeployLigisSponsor.s.sol`,
+`scripts/pharos-gasless-driver.ts`, `docs/pharos-evidence/`,
+`docs/pharos-gasless.md`, `SUBMISSION_PROOF.md`.
+
+**Boundary evidence:**
+
+- C spoof (zero quota) declined, sender paid:
+  `0x7e20655947d8021b365e2cee79f1a136113cbafb665c4700d41df046924c506d`
+- A envelope tamper declined, sender paid:
+  `0x899be8112fee8d51341935a2ce090e5697a1b3a6bc67b4a37ac80a5d33554884`
+- A approved + target revert, quota charged, sender delta 0:
+  `0x6f258b712dc194373d7bb6013e21e4301a8c662a80a92a1a54866ff042d47154`
+- A direct `willPay` outside a `0x53` frame, self-paid:
+  `0xbe470e6cda926b589c7ae35da637f28c25008b417fb89ad03bc0e833eaa9a832`
+- Live read-only `checkPayment` boundaries on our payer:
+  `GasLimitTooHigh`, `WrongTarget`, `NotEligible` (receipt file above)
+
+**Account B control:** `0xd97907f106ddb6985f78df54e5812457573cc0c3aebd03333330ee76551be803`
+(status 1, sender balance delta 0, payer paid 34,266,000,000,000 wei; B quota
+0.01 → 0.00946523 PROS).
+
+**Reproducer:**
+
+```bash
+bash scripts/forge.sh test --match-contract LigisSponsor -vvv   # 21 pass
+bash scripts/forge.sh test                                      # 86 pass
+node_modules/.bin/tsx scripts/pharos-gasless-driver.ts
+LIGIS_SPONSOR_ADDRESS=0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855 \
+  node_modules/.bin/tsx scripts/pharos-gasless-driver.ts
+```
+
+**AI disclosure:** Built with AI coding assistance, submitted as our own
+work.
+
+**License / consent:** MIT (repo); artifact available under CC0 on request;
+consent to publish code and tx hashes for judging/showcase.
+
+## 3. Pre-send checklist
+
+- [ ] Owner approves email text and recipient.
+- [ ] Owner approves form answers and the commit hash to cite.
+- [ ] Confirm no keys or `.env` content in the repo/artifacts (scan done:
+      3 pack keys checked, 0 matches; gitleaks on delta: no leaks).
+- [ ] After allowlist/funding: issue `kyc.basic` credential, sync
+      eligibility, grant budget, fund/lock vault, capture the GO receipt.
+- [ ] Update `SUBMISSION_PROOF.md` + evidence with the GO leg, then submit at
+      the form URL before 2026-12-19 23:59 UTC+8.
+
+## 4. Known gaps to state honestly
+
+- The required Step 2 katas were run against the challenge's reference payer
+  (`ChallengeSponsor`), not our contract; our contract has its own deploy and
+  live STOP-boundary reads.
+- Our payer's GO leg needs allowlist + vault water level (~200 PROS at
+  10 gwei), which is exactly what the Track 1 email requests.
+- Earlier `0x413f9869E3830b9D930F9876907c25c63e3084C9` was a `sponsorCheck`
+  preview, superseded by the v2 `willPay` contract; the docs no longer cite
+  it as evidence.

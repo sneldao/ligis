@@ -37,6 +37,7 @@ deployments/localhost/
 
 # deployment records (contain live addresses + deployer info)
 .deployment-latest.json
+.deployment-sponsor.json
 
 # editor
 .vscode/

@@ -11,6 +11,7 @@ fs_permissions = [
   { access = "read-write", path = "./assets" },
   { access = "read-write", path = "./.deployment-latest.json" },
   { access = "read-write", path = "./tmp-deployment.json" },
+  { access = "read-write", path = "./.deployment-sponsor.json" },
 ]
 
 [fmt]

@@ -1,0 +1,48 @@
+{
+  "capability": "kyc.basic",
+  "capabilityHash": "0x71389c3c607929c3bacb18fee6a304d8e2f68a55746507b46d1b9529064596d5",
+  "chainId": 688689,
+  "envelopeType": "0x53",
+  "network": "atlantic-testnet",
+  "paymentContextFields": [
+    "chainId",
+    "sender",
+    "nonce",
+    "gasLimit",
+    "maxFeePerGas",
+    "effectivePriorityFeePerGas",
+    "calls",
+    "payerData"
+  ],
+  "registry": "0x9e6ec93200e185c11423eb3a5150449d49d3473a",
+  "results": [
+    {
+      "step": "paymentContext",
+      "check": "8 fields + willPay selector 0x1e0cf379",
+      "result": "PASS"
+    },
+    {
+      "step": "checkPayment:baseline",
+      "check": "decision=NotEligible",
+      "result": "NotEligible"
+    },
+    {
+      "step": "checkPayment:gas-limit-too-high",
+      "check": "decision=GasLimitTooHigh",
+      "result": "GasLimitTooHigh"
+    },
+    {
+      "step": "checkPayment:wrong-target",
+      "check": "decision=WrongTarget",
+      "result": "WrongTarget"
+    },
+    {
+      "step": "checkPayment:not-eligible",
+      "check": "decision=NotEligible",
+      "result": "NotEligible"
+    }
+  ],
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "sponsor": "0xa0ae63aa1528ed4d604a0997b1ff629f99fa9855",
+  "willPaySelector": "0x1e0cf379"
+}

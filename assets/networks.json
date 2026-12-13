@@ -93,7 +93,12 @@
       "credentialRegistry": "0x9E6eC93200E185c11423eb3A5150449D49d3473A",
       "chainId": 688689,
       "deployer": "0xd21a4c7ab1a52a2Ab48A6f0271984d5c3D4027Ec",
-      "deployedAt": "1782366000"
+      "deployedAt": "1782366000",
+      "ligisSponsor": "0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855",
+      "sponsorDeployTx": "0xacb4e866190700804a8517856201e0f60481af45aab1c75888f2f08a43722499",
+      "sponsorRegistry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "sponsorAllowedTarget": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "sponsorDeployedAt": "1797177066"
     },
     "local-anvil": {
       "network": "local-anvil",

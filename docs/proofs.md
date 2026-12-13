@@ -36,12 +36,13 @@ continuous — green runs daily through 2026-11-27.
 
 ## The honest ledger — what does not work
 
-| What                                       | State                                                                                                                                                | Since                 |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| GatedVault deposit/withdraw demo           | Broken at protocol level (pre-2.x Odra vs Casper 2.x value semantics). Never verifiably completed end-to-end. Repair path documented, not scheduled. | discovered 2026-11-28 |
-| x402-server                                | Runs nowhere — no hosted instance. Dev-local only (`pnpm x402:dev`). Merchants cannot integrate against a live endpoint.                             | always                |
-| GenLayer / Zcash / arena showcase surfaces | Frozen — venues closed without wins. Kept for the code, removed from the active proof bench.                                                         | 2026-11-28            |
-| Monad/Pharos demo evidence                 | Fixtures pass in smoke, but the demo scripts' lastrun artifacts are 2+ months stale. Not citation-grade.                                             | since ~2026-09        |
+| What                                       | State                                                                                                                                                                                   | Since                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| GatedVault deposit/withdraw demo           | Broken at protocol level (pre-2.x Odra vs Casper 2.x value semantics). Never verifiably completed end-to-end. Repair path documented, not scheduled.                                    | discovered 2026-11-28 |
+| x402-server                                | Runs nowhere — no hosted instance. Dev-local only (`pnpm x402:dev`). Merchants cannot integrate against a live endpoint.                                                                | always                |
+| GenLayer / Zcash / arena showcase surfaces | Frozen — venues closed without wins. Kept for the code, removed from the active proof bench.                                                                                            | 2026-11-28            |
+| Monad demo evidence                        | Fixtures pass in smoke, but the demo scripts' lastrun artifacts are 2+ months stale. Not citation-grade.                                                                                | since ~2026-09        |
+| Pharos Build Gasless — our payer GO leg    | `LigisSponsor` deployed with live STOP boundaries; the GO leg (credential → sync → grant → funded vault) is not yet run. Kata receipts are fresh but use the challenge reference payer. | 2026-12-13            |
 
 If anything above is wrong, the ledger is wrong — fix the ledger first,
 then the thing.
@@ -59,6 +60,11 @@ Full workspace typecheck is clean. Lesson recorded in `AGENTS.md`.
 docs archived in [`docs/archive/`](archive/).
 
 ## Hackathon submissions (historical record)
+
+**In progress (2026-12):** Build Gasless on Pharos — `LigisSponsor` Track 1
+entry (Custom willPay Policy Contract). Deploy tx and kata receipts in
+[`docs/pharos-evidence/`](pharos-evidence/); submission file
+[`SUBMISSION_PROOF.md`](../SUBMISSION_PROOF.md). Not yet submitted.
 
 | Hackathon                          | Track                               | Demo                                                                                                                                                                     | Submission doc                                                            |
 | ---------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
@@ -155,7 +161,7 @@ claims in `docs/positioning.md` stay backed.
 
 | Chain               | Contracts                                                                        | Source of truth                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pharos Atlantic** | `PharosAgentID`, `CredentialRegistry`                                            | `packages/contracts-evm/` + Vercel env vars                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Pharos Atlantic** | `PharosAgentID`, `CredentialRegistry`, `LigisSponsor` (Build Gasless payer)      | `packages/contracts-evm/` + Vercel env vars; `LigisSponsor` in [`docs/pharos-gasless.md`](pharos-gasless.md) and `docs/pharos-evidence/`. GO leg pending allowlist/vault funding.                                                                                                                                                                                                                                                                                                   |
 | **Casper Testnet**  | `AgentId`, `CredentialRegistry`, `GatedVault`                                    | `packages/contracts-casper/wasm/`, deploy recipe in [`docs/agent-notes/casper.md`](agent-notes/casper.md). **Caveat 2026-11-28:** the GatedVault deposit/withdraw demo is broken at the protocol level and never verifiably completed end-to-end — do not cite it as working evidence. The working Casper evidence is the v2 credential registry: live `/gate` verification with on-chain accreditation enforcement (smoke-tested weekly in CI, incl. the `rwa.accredited` fixture) |
 | **Monad Testnet**   | `CredentialRegistry`, `AgentId`, `PasskeyIssuer`, ERC-8004 registries, x402 USDC | `assets/networks.json` → `deployment["monad-testnet"]` + `docs/integrate-monad.md`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **GenLayer Studio** | `JobEscrow` (Intelligent Contract)                                               | `packages/contracts-genlayer/` + `docs/genlayer-interface-v1.md`                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -164,8 +170,9 @@ claims in `docs/positioning.md` stay backed.
 
 When a new submission lands:
 
-1. Add a row to "Active hackathon submissions" with the venue, track,
-   demo URL, and submission doc path.
+1. Add a row to "Hackathon submissions (historical record)", or a
+   current-entry line above it while the event is still open, with the
+   venue, track, demo URL, and submission doc path.
 2. Add the deployment evidence row to "On-chain deployment evidence" if
    it touches a chain.
 3. Update [`docs/positioning.md`](./positioning.md) "Claims, with

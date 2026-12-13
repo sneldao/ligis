@@ -1,0 +1,112 @@
+{
+  "label": "b-control",
+  "chainId": 688689,
+  "broadcast": true,
+  "sender": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+  "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+  "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+  "payerLabel": "challengeSponsor",
+  "valueWei": "0",
+  "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+  "payerData": "0x",
+  "nonce": "1",
+  "gasSizing": {
+    "estimatedGas": "44564",
+    "estimationRejected": null,
+    "chosenGasLimit": "53477",
+    "maxFeePerGas": "10000000000",
+    "upfrontReserveWei": "534770000000000",
+    "upfrontReservePros": "0.00053477"
+  },
+  "policyPreview": {
+    "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "decision": "Approved",
+    "approved": true,
+    "reserveWei": "534770000000000",
+    "remainingWei": "10000000000000000",
+    "note": "Read-only preview at the latest block. Execution in a later block is binding."
+  },
+  "precomputedTxHash": "0xd97907f106ddb6985f78df54e5812457573cc0c3aebd03333330ee76551be803",
+  "snapshotBefore": {
+    "sender": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+    "senderBalanceWei": "19790000000000000",
+    "senderBalancePros": "0.01979",
+    "latestNonce": "1",
+    "pendingNonce": "1",
+    "isLikelyActivated": true,
+    "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "blockNumber": "34570171",
+    "faucetAllowance": null,
+    "targetedTargetAllowed": null,
+    "challengeQuota": {
+      "account": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+      "blockTag": "0x20f7fbb",
+      "remainingWei": "10000000000000000",
+      "remainingPros": "0.01",
+      "granted": true
+    },
+    "registryLockedBalanceWei": "409993080546000000000"
+  },
+  "broadcastHash": "0xd97907f106ddb6985f78df54e5812457573cc0c3aebd03333330ee76551be803",
+  "snapshotAfter": {
+    "sender": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+    "senderBalanceWei": "19790000000000000",
+    "senderBalancePros": "0.01979",
+    "latestNonce": "2",
+    "pendingNonce": "2",
+    "isLikelyActivated": true,
+    "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "blockNumber": "34570180",
+    "faucetAllowance": null,
+    "targetedTargetAllowed": null,
+    "challengeQuota": {
+      "account": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+      "blockTag": "0x20f7fc4",
+      "remainingWei": "9465230000000000",
+      "remainingPros": "0.00946523",
+      "granted": true
+    },
+    "registryLockedBalanceWei": "409993046280000000000"
+  },
+  "outcome": "INCLUDED",
+  "forensics": {
+    "found": true,
+    "txHash": "0xd97907f106ddb6985f78df54e5812457573cc0c3aebd03333330ee76551be803",
+    "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xd97907f106ddb6985f78df54e5812457573cc0c3aebd03333330ee76551be803",
+    "blockNumber": "34570177",
+    "transactionIndex": 0,
+    "type": "0x53",
+    "status": "SUCCESS (0x1)",
+    "statusRaw": 1,
+    "sender": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+    "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+    "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "gasLimit": "53477",
+    "gasUsed": "34266",
+    "effectiveGasPriceGwei": "1.0",
+    "upfrontBudgetWei": "534770000000000",
+    "upfrontBudgetPros": "0.00053477",
+    "actualGasFeeWei": "34266000000000",
+    "actualGasFeePros": "0.000034266",
+    "senderDeltaWei": "0",
+    "senderDeltaPros": "0.0",
+    "senderDeltaSource": "pre_post_snapshot",
+    "feeBearer": "Payer (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) via SponsorRegistry",
+    "classification": "SPONSORED_EXECUTION_SUCCESS",
+    "sponsorApproved": true,
+    "sponsorDecisionSource": "successful_0x53_receipt",
+    "sponsorLogs": [
+      {
+        "kind": "CHALLENGE_QUOTA_RESERVED",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "sender": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D",
+        "nonce": "1",
+        "reservedWei": "534770000000000",
+        "reservedPros": "0.00053477",
+        "remainingWei": "9465230000000000",
+        "remainingPros": "0.00946523"
+      }
+    ],
+    "attributionRuleNote": "Attributed via tx type (0x53), receipt gasUsed * effectiveGasPrice, sender balance delta, and per-tx Payer logs (independent of shared Vault noise)."
+  }
+}

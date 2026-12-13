@@ -137,6 +137,11 @@ First deployment is live on **Pharos Atlantic testnet** (chainId 688689):
 | `PharosAgentID`      | `0xbd163Be6882CF6DE54bA10d726F4f619Bdc28a89` |
 | `CredentialRegistry` | `0x9E6eC93200E185c11423eb3A5150449D49d3473A` |
 
+`LigisSponsor` (`0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855`) is the Build
+Gasless type-`0x53` payer policy: deployed and tested on the same chain, with
+live STOP boundaries recorded; its GO leg waits on allowlist + vault funding
+([docs/pharos-gasless.md](docs/pharos-gasless.md)).
+
 Casper Testnet: `AgentId` + `CredentialRegistry` + `GatedVault` —
 deployed. Note: the GatedVault deposit/withdraw demo is broken at the
 protocol level (pre-2.x Odra build incompatible with the Casper 2.x
@@ -235,6 +240,8 @@ outcome trail that backs every measured claim in
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [Positioning](docs/positioning.md)                               | Source of truth: pitch, signals, glossary, claims, privacy, pricing                                           |
 | [Strategy](docs/strategy.md)                                     | Product strategy, competitive landscape, differentiation, roadmap, business model                             |
+| [Consolidation (2026-11)](docs/consolidation-2026-11.md)         | Post-hackathon postmortem, frozen surfaces, proof-bench rules                                                 |
+| [Build Gasless (Pharos)](docs/pharos-gasless.md)                 | Track 1 `willPay` policy, Atlantic deployment, boundary evidence                                              |
 | [Architecture](docs/architecture.md)                             | Contract design, module structure, repository layout                                                          |
 | [Hackathon entries](docs/hackathons/README.md)                   | Index of hackathon and program entries and which docs belong to each                                          |
 | [CROO Integration](docs/croo-integration.md)                     | CAP adapter, Agent Store listing, provider/requester usage                                                    |
