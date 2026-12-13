@@ -717,10 +717,12 @@ export function extractInvoiceTotal(
   );
   const feeLines = [
     ...text.matchAll(
-      /(?:fee|surcharge|addon|add-on)[^:]*:\s*\$?([0-9,]+(?:\.\d{2})?)/gi,
+      /^[^\n:]*(?:fee|surcharge|add-?on)[^:\n]*:\s*\$?([0-9,]+(?:\.\d{2})?)/gim,
     ),
   ].map((m) => num(m[1]));
-  const learnedFeeAware = lessons.some((l) => /fee|surcharge/i.test(l.rule));
+  const learnedFeeAware = lessons.some((l) =>
+    /fee|surcharge|line.?item|amount|total|mismatch|reconcil/i.test(l.rule),
+  );
   const fees = learnedFeeAware ? feeLines.reduce((a, b) => a + b, 0) : 0;
   return { subtotal, fees, total: subtotal + fees };
 }

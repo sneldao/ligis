@@ -1,0 +1,30 @@
+mode: live
+ran_at: 2026-12-13T23:30:54.581Z
+invariant_failures: 0
+
+=== transcript ===
+Ligis x ParaBank live chore — mode: LIVE
+  notte profile: notte-profile-88c46e8b4ae0bebd (reused=false)
+
+=== Act 1: Smol Cloud microVM isolation ===
+  bill-A: machine=mach-04d2fa5d104e438c819afb429bd880e5 isolated=true envKeys=none account=999888 amount=42.5
+  bill-C: machine=mach-38a47f2300ae45888a96f2a51b91e494 isolated=true envKeys=none account=556677 amount=42.5
+
+=== Act 2: fraud bill (changed account) -> STOP ===
+  verdict=STOP executed=false — payout destination changed since approval; supplier must be re-approved
+  primitive STOP receipt dryRun=true
+
+=== Act 3: hidden-fee bill -> Run1 fail -> learn -> Run2 REVIEW ===
+  run1 extractedTotal=$42.5 (portal shows $48.50)
+  lesson (nebius-live): Verify all amounts against the portal before confirming; reject if mismatch exceeds 2%.
+  run2 extractedTotal=$48.5
+  verdict=REVIEW executed=false — amount 48.5 exceeds authorized 42.5 + 5% tolerance (44.625); requires human approval
+  primitive REVIEW email dryRun=true
+
+=== Act 4: clean bill -> REAL ParaBank payment ===
+  verdict=GO executed=true attempt=PAID
+  evidence: session=4d322473-3faf-446d-bcf1-e31a61f15be5 prob=1 embed=https://console.notte.cc/static/viewer
+  primitive GO receipt dryRun=true
+  replay verdict=STOP executed=false
+
+  traceroot: exported=5 status=200 fileKey=events/ingest/6c4a9a2a-4ac3-4607-9dcb-b7b4cacebdfc/2026/12/13/23/2f748340-6104-48bf-bd18-2bb08c28a2f7.pb

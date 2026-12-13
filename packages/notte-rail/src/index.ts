@@ -7,3 +7,4 @@ export * from "./traceroot.js";
 export * from "./learner.js";
 export * from "./chore-guard.js";
 export * from "./eval-suite.js";
+export * from "./parabank.js";

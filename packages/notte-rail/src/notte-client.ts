@@ -146,7 +146,7 @@ export class NotteRestClient {
   }
 
   async createProfile(name: string): Promise<{ profile_id: string }> {
-    return (await this.api("/profiles", {
+    return (await this.api("/profiles/create", {
       method: "POST",
       body: JSON.stringify({ name }),
     })) as { profile_id: string };
