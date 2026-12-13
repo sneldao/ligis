@@ -1,0 +1,57 @@
+{
+  "network": "atlantic-testnet",
+  "chainId": 688689,
+  "recordedAt": "2026-12-13T18:47:46Z",
+  "sponsor": "0xa0ae63aa1528ed4d604a0997b1ff629f99fa9855",
+  "vault": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+  "credentialRegistry": "0x9e6ec93200e185c11423eb3a5150449d49d3473a",
+  "capability": "kyc.basic",
+  "capabilityHash": "0x71389c3c607929c3bacb18fee6a304d8e2f68a55746507b46d1b9529064596d5",
+  "sender": "0xb7207df6c08188b7d228dd655b00a40eceff63e3",
+  "transactions": {
+    "issueCredential": {
+      "tx": "0xa42bb7c6e7bf5a0a5581ba81a2fac01f7d94a99e2f5821e105e1b4dedf078585",
+      "block": 34577953,
+      "status": 1
+    },
+    "setVaultMaxGasPrice": {
+      "tx": "0xd1cc930830121c55d7499e236071fc082ef44736ff1cdf68e7f953744780a5e9",
+      "block": 34577968,
+      "status": 1
+    },
+    "syncEligibility": {
+      "tx": "0xa98cc6298eb2ad5c30a0872db5368507d987c00f7c8f12947dd91c4390a43423",
+      "block": 34577973,
+      "status": 1
+    },
+    "grantBudget": {
+      "tx": "0xe85357fa4f0f32336ee0a34d41f469ec6f1205ab17bf56859c4b8ce8695d0bd6",
+      "block": 34577978,
+      "status": 1
+    }
+  },
+  "stateAfter": {
+    "eligible": true,
+    "remainingBudgetWei": "10000000000000000",
+    "isCapable": true,
+    "vaultMaxGasPriceWei": "10000000000",
+    "vaultLockedWei": "0",
+    "withdrawalPendingWei": "0"
+  },
+  "checkPayment": {
+    "baseline": {
+      "decision": "Approved",
+      "reserveWei": "600000000000000",
+      "remainingWei": "10000000000000000"
+    },
+    "gasLimitTooHigh": "GasLimitTooHigh",
+    "wrongTarget": "WrongTarget",
+    "notEligible": "NotEligible"
+  },
+  "driverReceipt": "docs/pharos-evidence/gasless-driver-go.lastrun.json",
+  "driverReceiptSha256": "0x1381f94f71bf3415dd0cca6447df37b86eac740a301977b5d38eb62c250f4078",
+  "notes": [
+    "This receipt records the on-chain checkPayment GO decision; no sponsored transaction is submitted here.",
+    "The vault is capped at 10 gwei but still holds a zero locked balance. The ~200 PROS water level is the organizer funding requested in the Track 1 email."
+  ]
+}

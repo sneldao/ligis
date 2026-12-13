@@ -23,8 +23,8 @@
     },
     {
       "step": "checkPayment:baseline",
-      "check": "decision=NotEligible",
-      "result": "NotEligible"
+      "check": "decision=Approved",
+      "result": "Approved"
     },
     {
       "step": "checkPayment:gas-limit-too-high",
@@ -43,6 +43,7 @@
     }
   ],
   "rpc": "https://atlantic.dplabs-internal.com",
+  "sender": "0xb7207df6c08188b7d228dd655b00a40eceff63e3",
   "sponsor": "0xa0ae63aa1528ed4d604a0997b1ff629f99fa9855",
   "willPaySelector": "0x1e0cf379"
 }

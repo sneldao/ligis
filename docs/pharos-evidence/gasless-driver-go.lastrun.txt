@@ -1,0 +1,15 @@
+network=atlantic-testnet
+chainId=688689
+registry=0x9e6ec93200e185c11423eb3a5150449d49d3473a
+capability=kyc.basic
+capabilityHash=0x71389c3c607929c3bacb18fee6a304d8e2f68a55746507b46d1b9529064596d5
+envelope=0x53
+willPaySelector=0x1e0cf379
+paymentContext=chainId,sender,nonce,gasLimit,maxFeePerGas,effectivePriorityFeePerGas,calls,payerData
+sender=0xb7207df6c08188b7d228dd655b00a40eceff63e3
+paymentContext=PASS
+checkPayment:baseline=Approved
+checkPayment:gas-limit-too-high=GasLimitTooHigh
+checkPayment:wrong-target=WrongTarget
+checkPayment:not-eligible=NotEligible
+receiptSha256=0x1381f94f71bf3415dd0cca6447df37b86eac740a301977b5d38eb62c250f4078

@@ -36,13 +36,30 @@ Quota after both katas: A 0.02 → 0.0185 PROS; B 0.01 → 0.00946523 PROS; C 0.
 Full receipts: `docs/pharos-evidence/challenge-01-isolation.json`,
 `challenge-02-ledger-forensics.json`, `b-control.json`.
 
-### Our payer — live `checkPayment` boundaries
+### Our payer — live GO decision and boundaries
 
-With `LIGIS_SPONSOR_ADDRESS=0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855`,
-the driver exits 0 and records `NotEligible` (baseline), `GasLimitTooHigh`
-(gas limit 150,001), `WrongTarget` (`0x…dEaD`), `NotEligible`
-(`0x…0001`). Receipt:
-`docs/pharos-evidence/gasless-driver-live.lastrun.{json,txt}`.
+Issued `kyc.basic` to demo sender
+`0xb7207dF6c08188b7D228dD655b00a40ECEFf63E3`
+(`0xa42bb7c6e7bf5a0a5581ba81a2fac01f7d94a99e2f5821e105e1b4dedf078585`),
+capped the vault at 10 gwei
+(`0xd1cc930830121c55d7499e236071fc082ef44736ff1cdf68e7f953744780a5e9`),
+synced eligibility
+(`0xa98cc6298eb2ad5c30a0872db5368507d987c00f7c8f12947dd91c4390a43423`),
+and granted a 0.01 PROS budget
+(`0xe85357fa4f0f32336ee0a34d41f469ec6f1205ab17bf56859c4b8ce8695d0bd6`).
+
+With `LIGIS_SPONSOR_SENDER` set, the driver exits 0 and reads **`Approved`**
+on the baseline (reserve 0.0006 PROS, remaining 0.01 PROS), then
+`GasLimitTooHigh` (gas limit 150,001), `WrongTarget` (`0x…dEaD`), and
+`NotEligible` (`0x…0001`). Receipts:
+`docs/pharos-evidence/go-leg.json`,
+`gasless-driver-go.lastrun.{json,txt}`. The earlier uncredentialed boundary
+run remains at `gasless-driver-live.lastrun.{json,txt}`.
+
+This is the on-chain GO decision, not a sponsored transaction: the vault is
+capped but still holds a zero locked balance, so admitting real `0x53`
+traffic waits on the ~200 PROS water level at 10 gwei and the payer
+allowlist requested in the Track 1 email.
 
 Further boundaries are covered by 21 Foundry tests: paused, sender mismatch,
 wrong chain, multi-call, non-zero value, wrong selector, zero/insufficient
@@ -61,6 +78,11 @@ node_modules/.bin/tsx scripts/pharos-gasless-driver.ts
 
 # Live read-only boundary matrix
 LIGIS_SPONSOR_ADDRESS=0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855 \
+node_modules/.bin/tsx scripts/pharos-gasless-driver.ts
+
+# Live GO leg (after the sender holds a synced credential and budget)
+LIGIS_SPONSOR_ADDRESS=0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855 \
+LIGIS_SPONSOR_SENDER=0xb7207dF6c08188b7D228dD655b00a40ECEFf63E3 \
 node_modules/.bin/tsx scripts/pharos-gasless-driver.ts
 ```
 
@@ -84,8 +106,8 @@ Deploy script (existing `Deploy.s.sol` untouched):
   pre-existing upstream libraries, untouched.
 - The required katas were run against the challenge's reference payer
   (`ChallengeSponsor`) exactly as the Step 2 guide specifies; our own
-  `LigisSponsor` is the Track 1 deliverable and has its own deploy plus live
-  boundary reads.
+  `LigisSponsor` is the Track 1 deliverable and has its own deploy, live GO
+  decision, and live STOP boundaries.
 
 ## Commit
 

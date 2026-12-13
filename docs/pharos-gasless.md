@@ -121,8 +121,29 @@ and records:
 | sender `0x…0001`                            | `NotEligible`           |
 
 Receipt: `docs/pharos-evidence/gasless-driver-live.lastrun.{json,txt}`.
-A baseline `Approved` needs a credential for the sender plus a granted budget;
-that is the remaining step before the Track 1 funding request.
+
+### 4.3 Our payer — live GO decision (2026-12-13)
+
+Issued `kyc.basic` to demo sender
+`0xb7207dF6c08188b7D228dD655b00a40ECEFf63E3`, synced eligibility, capped the
+vault at 10 gwei, and granted a 0.01 PROS budget. All four writes succeeded:
+credential issue `0xa42bb7…8585`, cap `0xd1cc93…a5e9`, sync `0xa98cc6…3423`,
+grant `0xe85357…0bd6`.
+
+The driver run with `LIGIS_SPONSOR_SENDER` set now reads:
+
+| Case                                        | `checkPayment` decision                                   |
+| ------------------------------------------- | --------------------------------------------------------- |
+| baseline (credentialed, funded sender)      | **`Approved`** (reserve 0.0006 PROS, remaining 0.01 PROS) |
+| gas limit above 150,000                     | `GasLimitTooHigh`                                         |
+| call to `0x…dEaD` instead of allowed target | `WrongTarget`                                             |
+| sender `0x…0001`                            | `NotEligible`                                             |
+
+Receipts: `docs/pharos-evidence/go-leg.json` and
+`gasless-driver-go.lastrun.{json,txt}`. This is the on-chain GO decision, not
+a sponsored transaction: the vault is capped at 10 gwei but still holds a
+zero locked balance, so admitting real `0x53` traffic waits on the ~200 PROS
+water level and allowlist in the Track 1 request.
 
 ## 5. Reproduce
 
@@ -145,9 +166,10 @@ bash scripts/forge.sh script script/DeployLigisSponsor.s.sol \
 
 ## 6. Open items
 
-- Issue a `kyc.basic` credential the deployer can sign as issuer, then
-  `syncEligibility` + `grantBudget` a sender and fund/lock the vault so the
-  driver baseline reads `Approved` on our payer.
+- Fund/lock the SponsorRegistry vault to the ~200 PROS water level at the
+  10 gwei cap and confirm the payer allowlist, then submit a real sponsored
+  `run(uint256)` call. The credential → sync → grant → GO decision path is
+  live on our payer (`docs/pharos-evidence/go-leg.json`).
 - Track 1 funding/allowlist email due **2026-12-16 23:59 UTC+8** (sponsor
   water level ~200 PROS at 10 gwei). Drafted for owner review; not sent.
 - Final submission form due **2026-12-19 23:59 UTC+8**:

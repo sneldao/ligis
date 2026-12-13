@@ -139,7 +139,8 @@ First deployment is live on **Pharos Atlantic testnet** (chainId 688689):
 
 `LigisSponsor` (`0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855`) is the Build
 Gasless type-`0x53` payer policy: deployed and tested on the same chain, with
-live STOP boundaries recorded; its GO leg waits on allowlist + vault funding
+live STOP boundaries and a live GO decision recorded; accepting real sponsored
+traffic still waits on the payer allowlist and ~200 PROS vault water level
 ([docs/pharos-gasless.md](docs/pharos-gasless.md)).
 
 Casper Testnet: `AgentId` + `CredentialRegistry` + `GatedVault` —

@@ -53,17 +53,23 @@
 >   `0xbe470e…a832` (sender self-paid, no budget touched). Full receipts:
 >   `docs/pharos-evidence/challenge-01-isolation.json`,
 >   `challenge-02-ledger-forensics.json`, `b-control.json`.
-> - Our payer, live read-only `checkPayment`: `GasLimitTooHigh` for 150,001
->   gas, `WrongTarget` for `0x…dEaD`, `NotEligible` for an uncredentialed
->   sender. Receipt: `docs/pharos-evidence/gasless-driver-live.lastrun.json`.
+> - Our payer (`LigisSponsor`) now reads the live GO decision on-chain:
+>   issued `kyc.basic` to sender `0xb7207d…63E3` (`0xa42bb7…8585`), set the
+>   vault cap to 10 gwei (`0xd1cc93…a5e9`), synced eligibility
+>   (`0xa98cc6…3423`), and granted a 0.01 PROS budget (`0xe85357…0bd6`).
+>   `checkPayment` returns `Approved` (reserve 0.0006 PROS) and
+>   `GasLimitTooHigh` / `WrongTarget` / `NotEligible` on the boundaries.
+>   Receipts: `docs/pharos-evidence/go-leg.json`,
+>   `gasless-driver-go.lastrun.json`.
 >
 > Request: please allowlist `0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855` as a
 > payer on Atlantic and fund/lock its SponsorRegistry vault to the ~200 PROS
-> water level at a 10 gwei cap (the contract exposes
-> `setVaultMaxGasPrice` + `fundAndLock` for this). Once funded we will issue
-> a `kyc.basic` credential, `syncEligibility` + `grantBudget` the sponsored
-> sender, run the live GO leg, and include that receipt in the final
-> submission by 19 Dec.
+> water level at the 10 gwei cap already set (anyone can call
+> `lockFor(0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855)`; the contract also
+> exposes `setVaultMaxGasPrice` + `fundAndLock`). The vault is the only
+> missing piece: once it is above water and the payer is allowlisted we will
+> submit a real sponsored `run(uint256)` transaction, archive the receipt,
+> and include it in the final submission by 19 Dec.
 >
 > Pack ID: cohort_118. Happy to answer anything or hop on Telegram.
 >
@@ -112,8 +118,17 @@ return `false` so the sender pays; a target revert keeps the quota charged.
   `0x6f258b712dc194373d7bb6013e21e4301a8c662a80a92a1a54866ff042d47154`
 - A direct `willPay` outside a `0x53` frame, self-paid:
   `0xbe470e6cda926b589c7ae35da637f28c25008b417fb89ad03bc0e833eaa9a832`
-- Live read-only `checkPayment` boundaries on our payer:
-  `GasLimitTooHigh`, `WrongTarget`, `NotEligible` (receipt file above)
+- Live GO decision on our payer: credential issue
+  `0xa42bb7c6e7bf5a0a5581ba81a2fac01f7d94a99e2f5821e105e1b4dedf078585`,
+  vault cap
+  `0xd1cc930830121c55d7499e236071fc082ef44736ff1cdf68e7f953744780a5e9`,
+  eligibility sync
+  `0xa98cc6298eb2ad5c30a0872db5368507d987c00f7c8f12947dd91c4390a43423`,
+  budget grant
+  `0xe85357fa4f0f32336ee0a34d41f469ec6f1205ab17bf56859c4b8ce8695d0bd6`;
+  `checkPayment` baseline `Approved`, boundaries
+  `GasLimitTooHigh` / `WrongTarget` / `NotEligible`
+  (`docs/pharos-evidence/go-leg.json`).
 
 **Account B control:** `0xd97907f106ddb6985f78df54e5812457573cc0c3aebd03333330ee76551be803`
 (status 1, sender balance delta 0, payer paid 34,266,000,000,000 wei; B quota
@@ -141,18 +156,21 @@ consent to publish code and tx hashes for judging/showcase.
 - [ ] Owner approves form answers and the commit hash to cite.
 - [ ] Confirm no keys or `.env` content in the repo/artifacts (scan done:
       3 pack keys checked, 0 matches; gitleaks on delta: no leaks).
-- [ ] After allowlist/funding: issue `kyc.basic` credential, sync
-      eligibility, grant budget, fund/lock vault, capture the GO receipt.
-- [ ] Update `SUBMISSION_PROOF.md` + evidence with the GO leg, then submit at
-      the form URL before 2026-12-19 23:59 UTC+8.
+- [x] Issue `kyc.basic`, sync eligibility, and grant budget on Atlantic
+      (done 2026-12-13; `docs/pharos-evidence/go-leg.json`).
+- [ ] After allowlist/funding: fund/lock the vault, submit a real sponsored
+      `0x53` transaction, and capture that receipt.
+- [ ] Update `SUBMISSION_PROOF.md` + evidence with the sponsored receipt,
+      then submit at the form URL before 2026-12-19 23:59 UTC+8.
 
 ## 4. Known gaps to state honestly
 
 - The required Step 2 katas were run against the challenge's reference payer
-  (`ChallengeSponsor`), not our contract; our contract has its own deploy and
-  live STOP-boundary reads.
-- Our payer's GO leg needs allowlist + vault water level (~200 PROS at
-  10 gwei), which is exactly what the Track 1 email requests.
+  (`ChallengeSponsor`), not our contract; our contract has its own deploy,
+  live GO decision, and live STOP boundaries.
+- Our payer's GO decision is live; a real sponsored transaction still needs
+  the allowlist and vault water level (~200 PROS at 10 gwei), which is what
+  the Track 1 email requests.
 - Earlier `0x413f9869E3830b9D930F9876907c25c63e3084C9` was a `sponsorCheck`
   preview, superseded by the v2 `willPay` contract; the docs no longer cite
   it as evidence.

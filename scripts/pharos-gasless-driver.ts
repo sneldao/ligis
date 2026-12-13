@@ -461,6 +461,7 @@ async function main(): Promise<void> {
     willPaySelector: WILLPAY_SELECTOR,
     paymentContextFields: [...PAYMENT_CONTEXT_FIELDS],
     sponsor: (process.env.LIGIS_SPONSOR_ADDRESS ?? "").toLowerCase() || null,
+    sender: sender.toLowerCase(),
     results,
   };
   const sorted = Object.fromEntries(
@@ -481,6 +482,7 @@ async function main(): Promise<void> {
       `envelope=0x53`,
       `willPaySelector=${WILLPAY_SELECTOR}`,
       `paymentContext=${PAYMENT_CONTEXT_FIELDS.join(",")}`,
+      `sender=${sender.toLowerCase()}`,
       ...results.map((r) => `${r.step}=${r.result}`),
       `receiptSha256=${keccak256(toHex(JSON.stringify(sorted)))}`,
       "",
