@@ -80,17 +80,18 @@ entries are skipped. `LIGIS_REASONER_TIMEOUT_MS` sets the remote timeout
 
 Read the ones relevant to your task before you start.
 
-| Working on                                                                 | Read                                                                                     |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Casper contracts, deploys, Casper demos, x402 demo, testnet budget         | [docs/agent-notes/casper.md](docs/agent-notes/casper.md)                                 |
-| GenLayer JobEscrow, `/genlayer`                                            | [docs/agent-notes/genlayer.md](docs/agent-notes/genlayer.md)                             |
-| Web app: chain switching, chain-agnostic reads, issuer desk, motion system | [docs/agent-notes/web.md](docs/agent-notes/web.md)                                       |
-| Zcash shielded channel, `/zcash`                                           | [docs/agent-notes/zcash.md](docs/agent-notes/zcash.md)                                   |
-| Monad testnet demos                                                        | [docs/agent-notes/monad.md](docs/agent-notes/monad.md)                                   |
-| CROO provider on the Vultr server: deploy, health check, keys, env vars    | [docs/agent-notes/croo.md](docs/agent-notes/croo.md)                                     |
-| Jev intent layer, gate fingerprint, watchdog, demo credentials             | [docs/agent-notes/jev.md](docs/agent-notes/jev.md)                                       |
-| `/arena` demo                                                              | [docs/agent-notes/arena.md](docs/agent-notes/arena.md)                                   |
-| MetaMask Agent Wallet plugin, Airwallex procurement controller             | [docs/agent-notes/wallet-and-procurement.md](docs/agent-notes/wallet-and-procurement.md) |
+| Working on                                                                 | Read                                                                                                           |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Casper contracts, deploys, Casper demos, x402 demo, testnet budget         | [docs/agent-notes/casper.md](docs/agent-notes/casper.md)                                                       |
+| GenLayer JobEscrow, `/genlayer`                                            | [docs/agent-notes/genlayer.md](docs/agent-notes/genlayer.md)                                                   |
+| Web app: chain switching, chain-agnostic reads, issuer desk, motion system | [docs/agent-notes/web.md](docs/agent-notes/web.md)                                                             |
+| Zcash shielded channel, `/zcash`                                           | [docs/agent-notes/zcash.md](docs/agent-notes/zcash.md)                                                         |
+| Monad testnet demos                                                        | [docs/agent-notes/monad.md](docs/agent-notes/monad.md)                                                         |
+| CROO provider on the Vultr server: deploy, health check, keys, env vars    | [docs/agent-notes/croo.md](docs/agent-notes/croo.md)                                                           |
+| Jev intent layer, gate fingerprint, watchdog, demo credentials             | [docs/agent-notes/jev.md](docs/agent-notes/jev.md)                                                             |
+| `/arena` demo                                                              | [docs/agent-notes/arena.md](docs/agent-notes/arena.md)                                                         |
+| MetaMask Agent Wallet plugin, Airwallex procurement controller             | [docs/agent-notes/wallet-and-procurement.md](docs/agent-notes/wallet-and-procurement.md)                       |
+| Hyper Elements Template Challenge / trust-receipt opportunity              | [docs/agent-notes/hyper-elements-template-challenge.md](docs/agent-notes/hyper-elements-template-challenge.md) |
 
 New event-specific work goes in an adapter or example package and its
 notes go in `docs/agent-notes/`, not in `packages/core` or this file.
