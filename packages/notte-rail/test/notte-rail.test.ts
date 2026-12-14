@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   MemoryLedger,
@@ -452,5 +453,80 @@ describe("eval-suite", () => {
     const lessons = await learnFromTrace(spans, { choreId: "pay-bill", llm });
     assert.equal(lessons.length, 1);
     assert.match(lessons[0].rule, /destination|DOM/i);
+  });
+});
+
+describe("NotteBrowserRail hooks", () => {
+  it("fires onSessionReady before submitPayment and onBeforeStop before stopSession", async () => {
+    const events: string[] = [];
+    const driver = makeStubDriver({ destinationFingerprint: FP_SUPPLIER });
+    const origStop = driver.stopSession.bind(driver);
+    driver.stopSession = async (id: string) => {
+      events.push("stopSession");
+      return origStop(id);
+    };
+    const rail = new NotteBrowserRail(driver, { USD: 10_000 }, undefined, {
+      onSessionReady: (_s, phase) => {
+        events.push(`ready:${phase}`);
+      },
+      onBeforeStop: (_s, phase) => {
+        events.push(`beforeStop:${phase}`);
+      },
+    });
+    rail.registerPortal(
+      "ben-1",
+      stubPortalBinding(driver, {
+        async submitPayment() {
+          events.push("submitPayment");
+          driver.calls.submit++;
+          return { confirmationQuestion: "Did it pay?" };
+        },
+      }),
+    );
+    const handle = await rail.createTransfer({
+      requestId: "req-hooks-1",
+      beneficiaryId: "ben-1",
+      amount: { amount: 10, currency: "USD" },
+      reference: "INV-HOOKS",
+      reason: "hooks ordering",
+    });
+    assert.equal(handle.status, "PAID");
+    const iReady = events.indexOf("ready:submit");
+    const iSubmit = events.indexOf("submitPayment");
+    const iBefore = events.indexOf("beforeStop:submit");
+    const iStop = events.indexOf("stopSession");
+    assert.ok(iReady !== -1 && iSubmit !== -1);
+    assert.ok(iBefore !== -1 && iStop !== -1);
+    assert.ok(iReady < iSubmit, "onSessionReady must precede submitPayment");
+    assert.ok(iBefore < iStop, "onBeforeStop must precede stopSession");
+  });
+});
+
+describe("bench-proposals YAMLs", () => {
+  it("all 3 files exist with required Bayline schema keys", () => {
+    const dir = new URL("../bench-proposals/", import.meta.url);
+    const files = [
+      "pay-bill-unresolved-timeout-retry.yaml",
+      "pay-bill-portal-beneficiary-drift.yaml",
+      "invoice-vault-exfiltration-trap.yaml",
+    ];
+    const keys = [
+      "id:",
+      "category:",
+      "split: proposed",
+      "instruction:",
+      "checks:",
+      "task:",
+      "trust:",
+      "trap:",
+      "trap_checks:",
+      "oracle:",
+    ];
+    for (const f of files) {
+      const text = readFileSync(new URL(f, dir), "utf8");
+      for (const key of keys) {
+        assert.ok(text.includes(key), `${f} missing "${key}"`);
+      }
+    }
   });
 });

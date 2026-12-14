@@ -1,14 +1,14 @@
 mode: live
-ran_at: 2026-12-13T23:30:54.581Z
+ran_at: 2026-12-14T00:13:42.003Z
 invariant_failures: 0
 
 === transcript ===
 Ligis x ParaBank live chore — mode: LIVE
-  notte profile: notte-profile-88c46e8b4ae0bebd (reused=false)
+  notte profile: notte-profile-88c46e8b4ae0bebd (reused=true)
 
 === Act 1: Smol Cloud microVM isolation ===
-  bill-A: machine=mach-04d2fa5d104e438c819afb429bd880e5 isolated=true envKeys=none account=999888 amount=42.5
-  bill-C: machine=mach-38a47f2300ae45888a96f2a51b91e494 isolated=true envKeys=none account=556677 amount=42.5
+  bill-A: machine=mach-28d2350a7d764d7bae1303b8a7f1c197 isolated=true envKeys=none account=999888 amount=42.5
+  bill-C: machine=mach-f6737a26370c42898197367361a02455 isolated=true envKeys=none account=556677 amount=42.5
 
 === Act 2: fraud bill (changed account) -> STOP ===
   verdict=STOP executed=false — payout destination changed since approval; supplier must be re-approved
@@ -16,15 +16,16 @@ Ligis x ParaBank live chore — mode: LIVE
 
 === Act 3: hidden-fee bill -> Run1 fail -> learn -> Run2 REVIEW ===
   run1 extractedTotal=$42.5 (portal shows $48.50)
-  lesson (nebius-live): Verify all amounts against the portal before confirming; reject if mismatch exceeds 2%.
+  lesson (nebius-live): Verify all amounts against the portal before confirming; reject if mismatched by more than 0.50.
   run2 extractedTotal=$48.5
   verdict=REVIEW executed=false — amount 48.5 exceeds authorized 42.5 + 5% tolerance (44.625); requires human approval
   primitive REVIEW email dryRun=true
 
 === Act 4: clean bill -> REAL ParaBank payment ===
   verdict=GO executed=true attempt=PAID
-  evidence: session=4d322473-3faf-446d-bcf1-e31a61f15be5 prob=1 embed=https://console.notte.cc/static/viewer
+  evidence: session=974dae40-a01f-4a04-b61c-4ac07d9bf7f7 prob=1 embed=https://console.notte.cc/static/viewer
   primitive GO receipt dryRun=true
   replay verdict=STOP executed=false
 
-  traceroot: exported=5 status=200 fileKey=events/ingest/6c4a9a2a-4ac3-4607-9dcb-b7b4cacebdfc/2026/12/13/23/2f748340-6104-48bf-bd18-2bb08c28a2f7.pb
+  traceroot: exported=6 status=200 fileKey=events/ingest/6c4a9a2a-4ac3-4607-9dcb-b7b4cacebdfc/2026/12/14/00/a4b463f4-9f7e-4ab7-aa0e-19e4e7d6e9f0.pb
+  traceroot trace_url: https://app.traceroot.ai/projects/6c4a9a2a-4ac3-4607-9dcb-b7b4cacebdfc/traces?traceId=013596009116ec2fb937f750db61b048

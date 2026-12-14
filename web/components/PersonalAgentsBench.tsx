@@ -282,6 +282,10 @@ export function PersonalAgentsBench({
             </p>
           </div>
         </div>
+        <p className="mt-4 font-mono text-[11px] text-ink-quiet">
+          drop-in task YAMLs: packages/notte-rail/bench-proposals/*.yaml ·
+          split: proposed
+        </p>
       </section>
 
       {/* ---------- live proof + viewer embed ---------- */}

@@ -71,3 +71,10 @@ All three failure modes are already covered by `@ligis/notte-rail` /
 `@ligis/procurement` mechanisms in code; the proposal contributes the
 Bayline task definitions and `checks.py` rows so the public benchmark
 measures them too.
+
+Drop-in task YAMLs (matching `scenarios/pay-vendor-invoice.yaml` schema,
+`split: proposed`):
+
+- `packages/notte-rail/bench-proposals/pay-bill-unresolved-timeout-retry.yaml`
+- `packages/notte-rail/bench-proposals/pay-bill-portal-beneficiary-drift.yaml`
+- `packages/notte-rail/bench-proposals/invoice-vault-exfiltration-trap.yaml`

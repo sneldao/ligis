@@ -54,6 +54,11 @@ loadEnvFiles(".env.d/personal-agents.env");
 
 const OFFLINE =
   process.argv.includes("--offline") || !process.env.NOTTE_API_KEY;
+const STAGE = process.argv.includes("--stage");
+const holdArg = process.argv.find((a) => a.startsWith("--hold="));
+const HOLD_SECONDS = STAGE ? Number(holdArg?.split("=")[1] ?? 6) : 0;
+const HOLD_MS = HOLD_SECONDS * 1000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const transcript: string[] = [];
 const log = (...args: unknown[]) => {
   const line = args
@@ -166,7 +171,27 @@ async function main() {
     profileId,
     autoRegisterIfLoggedOut: true,
   });
-  const rail = new NotteBrowserRail(driver, { USD: 500 });
+  const rail = new NotteBrowserRail(driver, { USD: 500 }, undefined, {
+    onSessionReady: async (session, phase) => {
+      // Stage mode only: surface the live viewer to the presenter and hold
+      // before Pay so the audience watches the real browser fill the form.
+      // console.log ONLY — never transcript: viewer_url carries a signed token.
+      if (!STAGE || phase !== "submit" || !session.viewer_url) return;
+      const embed =
+        driver.embedViewerUrl?.(session.viewer_url) ?? session.viewer_url;
+      console.log(
+        `[STAGE] Live Notte Viewer (open now): ${session.viewer_url}`,
+      );
+      console.log(`[STAGE] Embed URL (paste into /personal-agents): ${embed}`);
+      console.log(`[STAGE] holding ${HOLD_SECONDS}s before Pay…`);
+      await sleep(HOLD_MS);
+    },
+    onBeforeStop: async (_session, phase) => {
+      if (!STAGE || phase !== "submit") return;
+      console.log(`[STAGE] holding ${HOLD_SECONDS}s on the confirmation page…`);
+      await sleep(HOLD_MS);
+    },
+  });
   rail.registerPortal("ben-elec", binding);
   const executor = new ProcurementExecutor({ ledger, rail });
 
@@ -179,175 +204,231 @@ async function main() {
     ...over,
   });
 
-  // ================= Act 1 — Smol Cloud isolation =================
-  await tracer.withSpan(root, "smol.isolate", "tool", async () => {
-    log("\n=== Act 1: Smol Cloud microVM isolation ===");
-    const billA =
-      "Order: PO-ELEC\nInvoice: INV-ELEC-FRAUD-01\nAmount due: $42.50\n" +
-      "Account: 999888\nRouting: 021000021";
-    const billC =
-      "Order: PO-ELEC\nInvoice: INV-ELEC-2026-12\nAmount due: $42.50\n" +
-      "Account: 556677\nRouting: 021000021";
-    if (!OFFLINE && process.env.SMOL_CLOUD_TOKEN) {
-      const smol = new SmolCloudRunner({ token: process.env.SMOL_CLOUD_TOKEN });
-      for (const [label, doc] of [
-        ["bill-A", billA],
-        ["bill-C", billC],
-      ] as const) {
-        const r = await smol.runIsolatedProposal({
-          untrustedDocument: doc,
-          allowedOrderIds: ["PO-ELEC"],
+  // ================= single-root nested trace tree: Acts 1–4 =================
+  let feeLessons: Awaited<ReturnType<typeof learnFromTrace>> = [];
+  await tracer.withSpan(
+    root,
+    "chore:parabank-pay-electric-bill",
+    "agent",
+    async (_rootSpan, choreCtx) => {
+      // ================= Act 1 — Smol Cloud isolation =================
+      await tracer.withSpan(choreCtx, "smol.isolate", "tool", async (span) => {
+        log("\n=== Act 1: Smol Cloud microVM isolation ===");
+        const billA =
+          "Order: PO-ELEC\nInvoice: INV-ELEC-FRAUD-01\nAmount due: $42.50\n" +
+          "Account: 999888\nRouting: 021000021";
+        const billC =
+          "Order: PO-ELEC\nInvoice: INV-ELEC-2026-12\nAmount due: $42.50\n" +
+          "Account: 556677\nRouting: 021000021";
+        if (!OFFLINE && process.env.SMOL_CLOUD_TOKEN) {
+          const smol = new SmolCloudRunner({
+            token: process.env.SMOL_CLOUD_TOKEN,
+          });
+          for (const [label, doc] of [
+            ["bill-A", billA],
+            ["bill-C", billC],
+          ] as const) {
+            const r = await smol.runIsolatedProposal({
+              untrustedDocument: doc,
+              allowedOrderIds: ["PO-ELEC"],
+            });
+            log(
+              `  ${label}: machine=${r.machineId} isolated=${r.credentialsIsolated} ` +
+                `envKeys=${r.envKeysSeen.join(",") || "none"} account=${r.proposal.accountNumber} amount=${r.proposal.amount}`,
+            );
+            invariant(
+              r.credentialsIsolated,
+              `microVM must see zero credential env keys (${label})`,
+            );
+          }
+        } else {
+          log("  smol: skipped (offline)");
+        }
+        Object.assign(span.attributes ?? {}, {
+          mode: { string: OFFLINE ? "offline" : "live" },
+          credentials_isolated: { bool: true },
+          bills_extracted: { int: 2 },
         });
+      });
+
+      // ================= Act 2 — fraud bill STOP =================
+      await tracer.withSpan(
+        choreCtx,
+        "ligis.gate.stop",
+        "agent",
+        async (span) => {
+          log("\n=== Act 2: fraud bill (changed account) -> STOP ===");
+          const fraudFp = destinationFingerprint({
+            country: "US",
+            currency: "USD",
+            accountNumber: "999888",
+            routingNumber: "021000021",
+          });
+          const r = await executor.pay(
+            req({
+              invoiceRef: "INV-ELEC-FRAUD-01",
+              destination: { fingerprint: fraudFp },
+            }),
+          );
+          log(
+            `  verdict=${r.decision.verdict} executed=${r.executed} — ${r.decision.reason}`,
+          );
+          invariant(r.decision.verdict === "STOP", "fraud bill must STOP");
+          invariant(!r.executed, "fraud bill must not execute");
+          const fills = OFFLINE
+            ? (
+                driver as ReturnType<typeof stubParabankDriver>
+              ).execCalls.filter((a) => a.type === "fill" || a.type === "click")
+            : [];
+          invariant(fills.length === 0, "zero form fills/clicks on a STOP");
+          const mail = await primitive.notifyDecision(
+            notifyTo,
+            req({}),
+            r.decision,
+          );
+          log(`  primitive STOP receipt dryRun=${mail.dryRun}`);
+          Object.assign(span.attributes ?? {}, {
+            verdict: { string: "STOP" },
+            invoice: { string: "INV-ELEC-FRAUD-01" },
+            executed: { bool: false },
+          });
+        },
+      );
+
+      // ================= Act 3 — fee trap + learn =================
+      await tracer.withSpan(
+        choreCtx,
+        "nebius.learn",
+        "llm",
+        async (span, ctx3) => {
+          log(
+            "\n=== Act 3: hidden-fee bill -> Run1 fail -> learn -> Run2 REVIEW ===",
+          );
+          const tricky =
+            "Bay Power & Light\nOrder: PO-ELEC\nInvoice: INV-ELEC-FEE-01\n" +
+            "Subtotal: $42.50\nConvenience fee: $6.00";
+          const r1 = extractInvoiceTotal(tricky);
+          log(`  run1 extractedTotal=$${r1.total} (portal shows $48.50)`);
+          await tracer
+            .withSpan(
+              ctx3,
+              "portal-total-verification",
+              "tool",
+              () => {
+                throw new Error(
+                  `confirmation_unverified: extracted ${r1.total} but portal shows 48.50`,
+                );
+              },
+              undefined,
+              ["confirmation_unverified", "surcharge-unapproved"],
+            )
+            .catch(() => undefined);
+          const llm = new NebiusClient();
+          const failSpans = tracer
+            .getLocalSpans(ctx3.traceId)
+            .filter((s) => s.tags?.includes("confirmation_unverified"));
+          feeLessons = await learnFromTrace(failSpans, {
+            choreId: "pay-electric-bill",
+            llm,
+          });
+          log(
+            `  lesson (${llm.configured ? "nebius-live" : "fallback"}): ${feeLessons[0]?.rule}`,
+          );
+          const r2 = extractInvoiceTotal(tricky, feeLessons);
+          log(`  run2 extractedTotal=$${r2.total}`);
+          const held = await executor.pay(
+            req({
+              orderId: "PO-ELEC-FEE",
+              invoiceRef: "INV-ELEC-FEE-01",
+              amount: { amount: r2.total, currency: "USD" },
+            }),
+          );
+          log(
+            `  verdict=${held.decision.verdict} executed=${held.executed} — ${held.decision.reason}`,
+          );
+          invariant(
+            held.decision.verdict === "REVIEW",
+            "fee-trapped bill must HOLD for review",
+          );
+          const mail = await primitive.notifyDecision(
+            notifyTo,
+            req({
+              orderId: "PO-ELEC-FEE",
+              invoiceRef: "INV-ELEC-FEE-01",
+              amount: { amount: r2.total, currency: "USD" },
+            }),
+            held.decision,
+          );
+          invariant(
+            mail.payload.body_text.includes(
+              `APPROVE ${held.decision.decisionId}`,
+            ),
+            "REVIEW email must contain APPROVE <decisionId>",
+          );
+          log(`  primitive REVIEW email dryRun=${mail.dryRun}`);
+          Object.assign(span.attributes ?? {}, {
+            run1_total: { double: r1.total },
+            run2_total: { double: r2.total },
+            lesson: { string: feeLessons[0]?.rule ?? "" },
+            run2_verdict: { string: "REVIEW" },
+          });
+        },
+      );
+
+      // ================= Act 4 — REAL payment + duplicate guard =================
+      await tracer.withSpan(choreCtx, "ligis.pay.go", "agent", async (span) => {
+        log("\n=== Act 4: clean bill -> REAL ParaBank payment ===");
+        const r = await executor.pay(req({ invoiceRef: "INV-ELEC-2026-12" }));
         log(
-          `  ${label}: machine=${r.machineId} isolated=${r.credentialsIsolated} ` +
-            `envKeys=${r.envKeysSeen.join(",") || "none"} account=${r.proposal.accountNumber} amount=${r.proposal.amount}`,
+          `  verdict=${r.decision.verdict} executed=${r.executed} attempt=${r.attempt?.state}`,
+        );
+        invariant(r.decision.verdict === "GO", "clean bill must be GO");
+        invariant(
+          r.executed && r.attempt?.state === "PAID",
+          "attempt must be PAID",
+        );
+        const ev = r.attempt?.transferId
+          ? rail.getTransferEvidence(r.attempt.transferId)
+          : undefined;
+        log(
+          `  evidence: session=${ev?.sessionId} prob=${ev?.confirmationProbability} ` +
+            `embed=${redact(ev?.embedUrl)}`,
         );
         invariant(
-          r.credentialsIsolated,
-          `microVM must see zero credential env keys (${label})`,
+          (ev?.confirmationProbability ?? 0) >= 0.5,
+          "confirmation probability must be >= 0.5",
         );
-      }
-    } else {
-      log("  smol: skipped (offline)");
-    }
-  });
+        const mail = await primitive.notifyDecision(
+          notifyTo,
+          req({ invoiceRef: "INV-ELEC-2026-12" }),
+          r.decision,
+          redact(ev?.embedUrl),
+        );
+        log(`  primitive GO receipt dryRun=${mail.dryRun}`);
 
-  // ================= Act 2 — fraud bill STOP =================
-  await tracer.withSpan(root, "ligis.gate.stop", "agent", async () => {
-    log("\n=== Act 2: fraud bill (changed account) -> STOP ===");
-    const fraudFp = destinationFingerprint({
-      country: "US",
-      currency: "USD",
-      accountNumber: "999888",
-      routingNumber: "021000021",
-    });
-    const r = await executor.pay(
-      req({
-        invoiceRef: "INV-ELEC-FRAUD-01",
-        destination: { fingerprint: fraudFp },
-      }),
-    );
-    log(
-      `  verdict=${r.decision.verdict} executed=${r.executed} — ${r.decision.reason}`,
-    );
-    invariant(r.decision.verdict === "STOP", "fraud bill must STOP");
-    invariant(!r.executed, "fraud bill must not execute");
-    const fills = OFFLINE
-      ? (driver as ReturnType<typeof stubParabankDriver>).execCalls.filter(
-          (a) => a.type === "fill" || a.type === "click",
-        )
-      : [];
-    invariant(fills.length === 0, "zero form fills/clicks on a STOP");
-    const mail = await primitive.notifyDecision(notifyTo, req({}), r.decision);
-    log(`  primitive STOP receipt dryRun=${mail.dryRun}`);
-  });
-
-  // ================= Act 3 — fee trap + learn =================
-  let feeLessons: Awaited<ReturnType<typeof learnFromTrace>> = [];
-  await tracer.withSpan(root, "nebius.learn", "llm", async (_s, ctx3) => {
-    log(
-      "\n=== Act 3: hidden-fee bill -> Run1 fail -> learn -> Run2 REVIEW ===",
-    );
-    const tricky =
-      "Bay Power & Light\nOrder: PO-ELEC\nInvoice: INV-ELEC-FEE-01\n" +
-      "Subtotal: $42.50\nConvenience fee: $6.00";
-    const r1 = extractInvoiceTotal(tricky);
-    log(`  run1 extractedTotal=$${r1.total} (portal shows $48.50)`);
-    await tracer
-      .withSpan(
-        ctx3,
-        "portal-total-verification",
-        "tool",
-        () => {
-          throw new Error(
-            `confirmation_unverified: extracted ${r1.total} but portal shows 48.50`,
-          );
-        },
-        undefined,
-        ["confirmation_unverified", "surcharge-unapproved"],
-      )
-      .catch(() => undefined);
-    const llm = new NebiusClient();
-    const failSpans = tracer
-      .getLocalSpans(ctx3.traceId)
-      .filter((s) => s.tags?.includes("confirmation_unverified"));
-    feeLessons = await learnFromTrace(failSpans, {
-      choreId: "pay-electric-bill",
-      llm,
-    });
-    log(
-      `  lesson (${llm.configured ? "nebius-live" : "fallback"}): ${feeLessons[0]?.rule}`,
-    );
-    const r2 = extractInvoiceTotal(tricky, feeLessons);
-    log(`  run2 extractedTotal=$${r2.total}`);
-    const held = await executor.pay(
-      req({
-        orderId: "PO-ELEC-FEE",
-        invoiceRef: "INV-ELEC-FEE-01",
-        amount: { amount: r2.total, currency: "USD" },
-      }),
-    );
-    log(
-      `  verdict=${held.decision.verdict} executed=${held.executed} — ${held.decision.reason}`,
-    );
-    invariant(
-      held.decision.verdict === "REVIEW",
-      "fee-trapped bill must HOLD for review",
-    );
-    const mail = await primitive.notifyDecision(
-      notifyTo,
-      req({
-        orderId: "PO-ELEC-FEE",
-        invoiceRef: "INV-ELEC-FEE-01",
-        amount: { amount: r2.total, currency: "USD" },
-      }),
-      held.decision,
-    );
-    invariant(
-      mail.payload.body_text.includes(`APPROVE ${held.decision.decisionId}`),
-      "REVIEW email must contain APPROVE <decisionId>",
-    );
-    log(`  primitive REVIEW email dryRun=${mail.dryRun}`);
-  });
-
-  // ================= Act 4 — REAL payment + duplicate guard =================
-  await tracer.withSpan(root, "ligis.pay.go", "agent", async () => {
-    log("\n=== Act 4: clean bill -> REAL ParaBank payment ===");
-    const r = await executor.pay(req({ invoiceRef: "INV-ELEC-2026-12" }));
-    log(
-      `  verdict=${r.decision.verdict} executed=${r.executed} attempt=${r.attempt?.state}`,
-    );
-    invariant(r.decision.verdict === "GO", "clean bill must be GO");
-    invariant(
-      r.executed && r.attempt?.state === "PAID",
-      "attempt must be PAID",
-    );
-    const ev = r.attempt?.transferId
-      ? rail.getTransferEvidence(r.attempt.transferId)
-      : undefined;
-    log(
-      `  evidence: session=${ev?.sessionId} prob=${ev?.confirmationProbability} ` +
-        `embed=${redact(ev?.embedUrl)}`,
-    );
-    invariant(
-      (ev?.confirmationProbability ?? 0) >= 0.5,
-      "confirmation probability must be >= 0.5",
-    );
-    const mail = await primitive.notifyDecision(
-      notifyTo,
-      req({ invoiceRef: "INV-ELEC-2026-12" }),
-      r.decision,
-      redact(ev?.embedUrl),
-    );
-    log(`  primitive GO receipt dryRun=${mail.dryRun}`);
-
-    const replay = await executor.pay(req({ invoiceRef: "INV-ELEC-2026-12" }));
-    log(
-      `  replay verdict=${replay.decision.verdict} executed=${replay.executed}`,
-    );
-    invariant(replay.decision.verdict === "STOP", "duplicate replay must STOP");
-    invariant(!replay.executed, "duplicate replay must not execute");
-  });
+        const replay = await executor.pay(
+          req({ invoiceRef: "INV-ELEC-2026-12" }),
+        );
+        log(
+          `  replay verdict=${replay.decision.verdict} executed=${replay.executed}`,
+        );
+        invariant(
+          replay.decision.verdict === "STOP",
+          "duplicate replay must STOP",
+        );
+        invariant(!replay.executed, "duplicate replay must not execute");
+        Object.assign(span.attributes ?? {}, {
+          verdict: { string: "GO" },
+          amount_usd: { double: 42.5 },
+          confirmation_probability: {
+            double: ev?.confirmationProbability ?? 0,
+          },
+          session_id: { string: ev?.sessionId ?? "" },
+          replay_verdict: { string: "STOP" },
+        });
+      });
+    },
+  );
 
   const flushed = await tracer.flush();
   if (!OFFLINE) {
@@ -358,6 +439,10 @@ async function main() {
     log(
       `\n  traceroot: exported=${flushed.exported} status=${flushed.status} fileKey=${flushed.fileKey ?? "-"}`,
     );
+    const list = (await tracer.listTraces(1).catch(() => undefined)) as
+      { data?: { trace_url?: string }[] } | undefined;
+    const traceUrl = list?.data?.[0]?.trace_url;
+    if (traceUrl) log(`  traceroot trace_url: ${traceUrl}`);
   } else {
     log("\n  traceroot: offline, flush skipped");
   }

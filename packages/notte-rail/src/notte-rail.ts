@@ -74,6 +74,21 @@ interface BrowserTransfer {
   evidence?: BrowserTransferEvidence;
 }
 
+export interface NotteRailHooks {
+  /** Fires right after a session is live, before any portal interaction —
+   *  e.g. to hand a live viewer URL to a presenter during stage demos. */
+  onSessionReady?: (
+    session: NotteSession,
+    phase: "read" | "submit",
+  ) => void | Promise<void>;
+  /** Fires right before the session is stopped — e.g. a hold so a live
+   *  confirmation page stays visible before cleanup. */
+  onBeforeStop?: (
+    session: NotteSession,
+    phase: "read" | "submit",
+  ) => void | Promise<void>;
+}
+
 function defaultEmbed(u: string): string {
   return `${u}${u.includes("?") ? "&" : "?"}mode=embed-minimal&interactive=1`;
 }
@@ -96,6 +111,7 @@ export class NotteBrowserRail implements PayoutRail {
     client: NotteRestClient | NotteBrowserDriver,
     initialBalances: Record<string, number> = {},
     portals?: Map<string, PortalBinding>,
+    private hooks?: NotteRailHooks,
   ) {
     this.driver = client;
     for (const [cur, amt] of Object.entries(initialBalances)) {
@@ -123,6 +139,7 @@ export class NotteBrowserRail implements PayoutRail {
       profileId: binding.profileId,
     });
     try {
+      await this.hooks?.onSessionReady?.(session, "read");
       const dest = await binding.readDestination(
         session.session_id,
         this.driver,
@@ -182,6 +199,7 @@ export class NotteBrowserRail implements PayoutRail {
     this.byRequestId.set(input.requestId, transfer.id);
 
     try {
+      await this.hooks?.onSessionReady?.(session, "submit");
       const submitted = await binding.submitPayment(
         session.session_id,
         input,
@@ -216,6 +234,7 @@ export class NotteBrowserRail implements PayoutRail {
       this.balances.set(input.amount.currency, balance - input.amount.amount);
       return this.handle(transfer);
     } finally {
+      await this.hooks?.onBeforeStop?.(session, "submit");
       await this.driver.stopSession(session.session_id).catch(() => {});
     }
   }
