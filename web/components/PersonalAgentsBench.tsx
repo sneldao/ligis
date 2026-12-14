@@ -75,6 +75,39 @@ export function PersonalAgentsBench({
 
   return (
     <div className="flex flex-col gap-16">
+      {/* ---------- walkthrough video ---------- */}
+      <section>
+        <p className="eyebrow">
+          Walkthrough · 70s live-run demo (unscripted captures)
+        </p>
+        <video
+          controls
+          playsInline
+          preload="metadata"
+          poster="/personal-agents-poster.png"
+          className="mt-4 w-full border border-rule bg-ink"
+        >
+          <source src="/personal-agents-demo.mp4" type="video/mp4" />
+        </video>
+        <p className="mt-3 font-mono text-[11px] text-ink-quiet">
+          <a
+            href="/personal-agents-demo.mp4"
+            className="text-terra underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
+          >
+            Direct MP4
+          </a>
+          {" · "}
+          <a
+            href="https://app.traceroot.ai/projects/6c4a9a2a-4ac3-4607-9dcb-b7b4cacebdfc/traces?traceId=013596009116ec2fb937f750db61b048"
+            target="_blank"
+            rel="noreferrer"
+            className="text-terra underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
+          >
+            Replay 6-span TraceRoot trace
+          </a>
+        </p>
+      </section>
+
       {/* ---------- interactive gate playground ---------- */}
       <section>
         <p className="eyebrow">Interactive · ParaBank gate playground</p>

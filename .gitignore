@@ -109,6 +109,7 @@ web/package-lock.json
 
 # all rendered video/audio output — never commit binaries
 *.mp4
+!/web/public/personal-agents-demo.mp4
 *.webm
 *.mov
 *.avi
