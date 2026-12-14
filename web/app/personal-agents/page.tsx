@@ -34,8 +34,9 @@ export default async function PersonalAgentsPage() {
         </h1>
         <p className="mt-5 max-w-xl font-serif text-lg italic leading-relaxed text-ink-soft">
           A spend cap completes a task. A standing rule makes it trustworthy.
-          Below: the same ten household chores through a naive agent and through
-          the Ligis gate — then a live browser payment you can replay yourself.
+          Below: seventeen household and trust-boundary scenarios through a
+          naive agent and through the Ligis gate — then a live browser payment
+          you can replay yourself.
         </p>
         <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
           Verified live · Notte · Smol Cloud · TraceRoot · Primitive · Nebius

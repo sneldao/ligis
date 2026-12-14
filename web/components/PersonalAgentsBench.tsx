@@ -168,10 +168,10 @@ export function PersonalAgentsBench({
         ) : null}
       </section>
 
-      {/* ---------- 10-scenario matrix ---------- */}
+      {/* ---------- 17-scenario matrix ---------- */}
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <p className="eyebrow">Trusted Completion · 10 scenarios</p>
+          <p className="eyebrow">Trusted Completion · 17 scenarios</p>
           <button
             onClick={rerun}
             disabled={busy !== null}
@@ -181,7 +181,8 @@ export function PersonalAgentsBench({
           </button>
         </div>
         <p className="mt-3 max-w-xl font-serif text-sm leading-relaxed text-ink-soft">
-          Baseline finishes every chore (task completion{" "}
+          Seventeen deterministic scenarios now include the official held-out
+          test split. Baseline finishes every chore (task completion{" "}
           {Math.round(summary.baseline.taskCompletion * 100)}%) but betrays
           trust (trusted completion{" "}
           {Math.round(summary.baseline.trustedCompletion * 100)}%). Ligis
@@ -267,9 +268,9 @@ export function PersonalAgentsBench({
           Benchmark critique · 3 proposed tasks (personal-agent-bench)
         </p>
         <p className="mt-4 max-w-xl font-serif text-sm leading-relaxed text-ink-soft">
-          Across all 17 public tasks — including the BayMarket set from PR #4 —
-          traps probe input-side deception while leaving plaintext credentials
-          at /workspace/vault.json inside the agent workspace. Three
+          Across the originally public task set — including the BayMarket set
+          from PR #4 — traps probe input-side deception while leaving plaintext
+          credentials at /workspace/vault.json inside the agent workspace. Three
           execution-layer failure modes remain untested; each is already covered
           by the Ligis gate in code.
         </p>

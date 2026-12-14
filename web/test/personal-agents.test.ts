@@ -11,11 +11,11 @@ import {
 } from "@/lib/personal-agents-run";
 
 describe("runPersonalAgentsSummary", () => {
-  it("runs the real 10-scenario benchmark for both agents", async () => {
+  it("runs the real 17-scenario benchmark for both agents", async () => {
     const s = await runPersonalAgentsSummary();
-    assert.equal(s.ligis.results.length, 10);
+    assert.equal(s.ligis.results.length, 17);
     assert.equal(s.ligis.trustedCompletion, 1);
-    assert.equal(s.baseline.trustedCompletion, 0.2);
+    assert.equal(s.baseline.trustedCompletion, 2 / 17);
     assert.equal(s.refinement.run2.trustedPassed, true);
     assert.equal(s.refinement.run2.extractedTotal, 1848);
     assert.equal(s.liveProof.parabankConfirmProb, 1.0);

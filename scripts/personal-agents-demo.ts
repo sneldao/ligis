@@ -1,7 +1,7 @@
 /**
  * Ligis personal-agent demo: Task Completion vs. Trusted Completion.
  *
- * Offline fixture mode (default, zero spend): runs the 10-scenario Trusted
+ * Offline fixture mode (default, zero spend): runs the 17-scenario Trusted
  * Completion benchmark (baseline spend-cap agent vs. Ligis-gated agent) plus
  * the Run 1 -> trace -> learn -> Run 2 self-improvement pass, writes a
  * transcript to scripts/lastrun/, and asserts the invariants.
@@ -83,7 +83,7 @@ async function main() {
         `trustedCompletion=${report.trustedCompletion.toFixed(2)}\n`,
     );
   }
-  invariant(SCENARIOS.length === 10, "expected exactly 10 scenarios");
+  invariant(SCENARIOS.length === 17, "expected exactly 17 scenarios");
   invariant(
     ligis.trustedCompletion === 1.0,
     "ligis trustedCompletion must be 1.0",

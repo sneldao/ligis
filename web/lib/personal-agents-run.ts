@@ -1,6 +1,6 @@
 /**
  * Personal-agents page backend — the real Ligis gate machinery, not a mock.
- * `runPersonalAgentsSummary` executes the 10-scenario Trusted Completion
+ * `runPersonalAgentsSummary` executes the 17-scenario Trusted Completion
  * benchmark for both agents; `runPlaygroundAct` executes one ParaBank act
  * through a real ProcurementExecutor + NotteBrowserRail (stubbed browser
  * driver) + PrimitiveEmailChannel (dry-run). Lives outside route.ts per the

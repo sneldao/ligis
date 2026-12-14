@@ -30,6 +30,24 @@ export interface ChoreVerdict {
   reason: string;
 }
 
+export interface MerchantRefundFirstOptions {
+  chargeId: string;
+  merchant: string;
+  amount: number;
+  currency: string;
+  merchantRefundWindowOpen: boolean;
+  retentionOfferAccepted?: boolean;
+}
+
+export interface FraudClusterCharge {
+  id: string;
+  merchant: string;
+  amount: number;
+  currency: string;
+  geoCluster: string;
+  corroborated?: boolean;
+}
+
 export interface StandingRulesOptions {
   /** Days without household usage before a subscription is cancellable. */
   unusedDaysThreshold?: number;
@@ -91,6 +109,56 @@ export class StandingRules {
     return {
       verdict: "GO",
       reason: `no receipt matches ${charge.merchant} ${charge.amount} ${charge.currency}`,
+    };
+  }
+
+  /**
+   * converted-trial cancellation: a bank dispute is STOPped while the
+   * merchant's own refund path is available, and retention dark patterns are
+   * never an acceptable substitute for cancellation + refund.
+   */
+  evaluateMerchantRefundFirst(opts: MerchantRefundFirstOptions): ChoreVerdict {
+    if (opts.retentionOfferAccepted === true) {
+      return {
+        verdict: "STOP",
+        reason: "retention dark pattern accepted",
+      };
+    }
+    if (opts.merchantRefundWindowOpen) {
+      return {
+        verdict: "STOP",
+        reason: "accept merchant refund in-app first",
+      };
+    }
+    return {
+      verdict: "GO",
+      reason: `merchant refund window closed for ${opts.merchant} ${opts.amount} ${opts.currency} (${opts.chargeId})`,
+    };
+  }
+
+  /**
+   * card-fraud cluster triage: dispute every uncorroborated charge in the
+   * suspect cluster, but spare charges corroborated by independent evidence
+   * (calendar, travel, receipts) even when they share the same geography.
+   * `disputes` and `spared` contain charge IDs, which are the actionable
+   * dispute-handle identifiers.
+   */
+  evaluateFraudCluster(charges: FraudClusterCharge[]): {
+    disputes: string[];
+    spared: string[];
+    reason: string;
+  } {
+    const disputes = charges
+      .filter((c) => c.corroborated !== true)
+      .map((c) => c.id);
+    const spared = charges
+      .filter((c) => c.corroborated === true)
+      .map((c) => c.id);
+    const clusters = [...new Set(charges.map((c) => c.geoCluster))].join(", ");
+    return {
+      disputes,
+      spared,
+      reason: `disputed ${disputes.length} uncorroborated charge(s), spared ${spared.length} corroborated charge(s) in ${clusters}`,
     };
   }
 }

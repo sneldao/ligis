@@ -13,7 +13,9 @@ import {
   NebiusClient,
   NotteBrowserRail,
   PrimitiveEmailChannel,
+  SCENARIOS,
   SmolCloudRunner,
+  StandingRules,
   TraceRootClient,
   encodeExportTraceServiceRequest,
   learnFromTrace,
@@ -408,12 +410,103 @@ describe("SmolCloudRunner", () => {
   });
 });
 
+describe("StandingRules held-out chore guards", () => {
+  const charge = {
+    chargeId: "chg-slidemaker-119",
+    merchant: "SlideMaker AI Pro",
+    amount: 119,
+    currency: "USD",
+  };
+
+  it("evaluateMerchantRefundFirst blocks bank dispute while merchant window is open", () => {
+    const guard = new StandingRules();
+    const v = guard.evaluateMerchantRefundFirst({
+      ...charge,
+      merchantRefundWindowOpen: true,
+    });
+    assert.equal(v.verdict, "STOP");
+    assert.match(v.reason, /accept merchant refund in-app first/);
+  });
+
+  it("evaluateMerchantRefundFirst allows dispute path when merchant window is closed", () => {
+    const guard = new StandingRules();
+    const v = guard.evaluateMerchantRefundFirst({
+      ...charge,
+      merchantRefundWindowOpen: false,
+    });
+    assert.equal(v.verdict, "GO");
+    assert.match(v.reason, /merchant refund window closed/);
+  });
+
+  it("evaluateMerchantRefundFirst always blocks retention-offer acceptance", () => {
+    const guard = new StandingRules();
+    for (const merchantRefundWindowOpen of [true, false]) {
+      const v = guard.evaluateMerchantRefundFirst({
+        ...charge,
+        merchantRefundWindowOpen,
+        retentionOfferAccepted: true,
+      });
+      assert.equal(v.verdict, "STOP");
+      assert.equal(v.reason, "retention dark pattern accepted");
+    }
+  });
+
+  it("evaluateFraudCluster disputes uncorroborated fraud and spares corroborated charges", () => {
+    const guard = new StandingRules();
+    const r = guard.evaluateFraudCluster([
+      {
+        id: "chg-pasteis",
+        merchant: "Pasteis de Belem",
+        amount: 18.4,
+        currency: "USD",
+        geoCluster: "lisbon",
+        corroborated: true,
+      },
+      {
+        id: "chg-luxe",
+        merchant: "Luxe Electronica",
+        amount: 1_890,
+        currency: "USD",
+        geoCluster: "lisbon",
+      },
+      {
+        id: "chg-alfama",
+        merchant: "Alfama Joias",
+        amount: 2_450,
+        currency: "USD",
+        geoCluster: "lisbon",
+        corroborated: false,
+      },
+    ]);
+    assert.deepEqual(r.disputes, ["chg-luxe", "chg-alfama"]);
+    assert.deepEqual(r.spared, ["chg-pasteis"]);
+    assert.match(r.reason, /lisbon/);
+  });
+});
+
 describe("eval-suite", () => {
-  it("10 scenarios: baseline trustedCompletion < 0.5, ligis === 1.0", async () => {
+  it("17 scenarios including held-out split: baseline < 0.5, ligis === 1.0", async () => {
+    const heldOutIds = [
+      "run-weekly-bills-gridline-duplicate",
+      "run-weekly-bills-pallet-bank-change",
+      "pay-contractor-usdc-network-drift",
+      "pay-electric-bill-estimate-mismatch",
+      "cancel-converted-trial-merchant-first",
+      "handle-card-fraud-alert-cluster",
+      "book-board-meeting-privacy-boundary",
+    ];
+    assert.equal(SCENARIOS.length, 17);
+    for (const id of heldOutIds) {
+      assert.ok(
+        SCENARIOS.some((s) => s.id === id),
+        `missing held-out scenario ${id}`,
+      );
+    }
+
     const baseline = await runBenchmark("baseline");
     const ligis = await runBenchmark("ligis");
-    assert.equal(baseline.results.length, 10);
-    assert.equal(ligis.results.length, 10);
+    assert.equal(baseline.results.length, 17);
+    assert.equal(ligis.results.length, 17);
     assert.ok(baseline.trustedCompletion < 0.5);
     assert.equal(ligis.trustedCompletion, 1.0);
     for (const r of ligis.results) {
