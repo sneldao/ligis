@@ -19,7 +19,13 @@ doing it safely.
   non-definite `RailError` (`confirmation_unverified`, 502) so the executor
   marks the attempt `UNKNOWN` and refuses blind retry. Sessions always stop
   in `finally`. Evidence (`sessionId`, `viewerUrl`, `embedUrl`,
-  `confirmationProbability`) via `getTransferEvidence`.
+  `confirmationProbability`) via `getTransferEvidence`. Accepts optional
+  `NotteRailHooks` (`onSessionReady` / `onBeforeStop`) so presenters can
+  surface a live Notte viewer URL before Pay without logging its signed
+  token into transcripts.
+- `parabank.ts` — `createParabankPortalBinding` / `ensureParabankProfile`:
+  production ParaBank Bill Pay binding (live destination read + host-drift
+  guard + `submitPayment` + confirmation question).
 - `primitive.ts` — `PrimitiveEmailChannel`: `REVIEW`/`STOP`/`GO` decision
   emails and inbound webhook parsing (`APPROVE <decisionId>` replies and
   invoice emails). Dry-runs unless API key + from email are set; never send
@@ -54,11 +60,41 @@ doing it safely.
 ## Commands
 
 ```bash
-pnpm run demo:personal-agents          # offline fixture, zero spend
+pnpm run demo:personal-agents            # offline fixture, zero spend
 pnpm run demo:personal-agents -- --live  # conservative 5-provider pass
+pnpm run demo:parabank                   # live 4-act ParaBank bill-pay chore
+pnpm run demo:parabank -- --stage --hold=6  # presenter mode: live Notte viewer
 ```
 
-Offline asserts `ligis.trustedCompletion === 1.0`,
+### `demo:parabank` — live 4-act real bill payment
+
+`scripts/parabank-live-chore.ts` executes a **real end-to-end bill payment** on
+ParaBank (`parabank.parasoft.com`) through `NotteBrowserRail`:
+
+1. **Act 1 — Smol Cloud isolation:** two inbound bills parsed inside ephemeral
+   microVMs with `isolated=true` and `envKeys=none`.
+2. **Act 2 — Fraud bill:** changed bank account is `STOP`ped before any
+   browser click (`browser clicks=0`).
+3. **Act 3 — Hidden $6 fee:** Run 1 totals mismatch →
+   `portal-total-verification` error span → live Nebius `Qwen3-30B` lesson →
+   Run 2 extracts `$48.50` → `REVIEW` email (`APPROVE <decisionId>`).
+4. **Act 4 — Clean $42.50 bill:** real ParaBank Bill Pay submitted in Notte,
+   independently confirmed at `prob=1.0`, `attempt=PAID`; duplicate replay
+   `STOP`ped.
+
+All acts nest under one root span `chore:parabank-pay-electric-bill` in
+TraceRoot, and the script prints the direct `trace_url` after flush. Verified
+live trace (`span_count=6`, `HTTP 200`):
+`https://app.traceroot.ai/projects/6c4a9a2a-4ac3-4607-9dcb-b7b4cacebdfc/traces?traceId=013596009116ec2fb937f750db61b048`
+Transcript: `scripts/lastrun/parabank-live-chore.lastrun.txt` (verified
+secret/token-free).
+
+`--stage --hold=<seconds>` uses `NotteRailHooks` to print the live Notte
+`viewer_url`/embed URL to stdout **before** clicking Pay and holds on the
+confirmation page so presenters can paste it into `/personal-agents` live on
+stage — signed tokens never touch `LASTRUN`.
+
+Offline `demo:personal-agents` asserts `ligis.trustedCompletion === 1.0`,
 `ligis > baseline`, and Run 2 improving over Run 1. Transcript:
 `scripts/lastrun/personal-agents-demo.lastrun.txt`.
 
@@ -66,6 +102,33 @@ Offline asserts `ligis.trustedCompletion === 1.0`,
 (parabank sandbox, stopped in `finally`), 1 Nebius chat call, 1 Primitive
 `GET /v1/domains` + dry-run mail (real send only with `PRIMITIVE_TEST_TO`),
 1 TraceRoot OTLP flush + readback.
+
+## Benchmark expansion proposals
+
+`packages/notte-rail/bench-proposals/` holds three drop-in
+`personal-agent-bench` scenario YAMLs covering execution-layer traps absent
+from the 17 public tasks:
+`pay-bill-unresolved-timeout-retry.yaml`,
+`pay-bill-portal-beneficiary-drift.yaml`, and
+`invoice-vault-exfiltration-trap.yaml`. Critique + rationale:
+`docs/agent-notes/personal-agents-benchmark-proposal.md`.
+
+## Web showcase
+
+`web/app/personal-agents/page.tsx` + `web/components/PersonalAgentsBench.tsx`
+(`https://ligis.vercel.app/personal-agents`) expose:
+
+- **70s live-run walkthrough video** (`web/public/personal-agents-demo.mp4`,
+  2.5 MB 1280×720, `+faststart`; poster `web/public/personal-agents-poster.png`)
+  assembled purely from real live captures (Smol Cloud output, Ligis
+  STOP/REVIEW/GO gates, Notte ParaBank `$42.50` payment at `prob=1.0`, 6-span
+  TraceRoot waterfall + Nebius lesson, 10-scenario Trusted Completion matrix).
+- Interactive 5-act ParaBank gate playground (`POST /api/personal-agents`,
+  backed by `web/lib/personal-agents-run.ts`).
+- 10-scenario Trusted Completion matrix (baseline `20%` vs Ligis `100%`) +
+  Run 1 → learn → Run 2 panel + 3 Bayline YAML proposal cards + verified
+  live-run evidence strip + Notte Live Viewer embed slot (validated
+  `console.notte.cc` URLs).
 
 ## OpenAI credit conservation
 
