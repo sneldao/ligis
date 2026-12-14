@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-14T00:15:00Z",
+  "network": "atlantic-testnet",
+  "chainId": 688689,
+  "payer": "0xa0ae63aa1528ed4d604a0997b1ff629f99fa9855",
+  "vault": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+  "issuer": "0xd21a4c7ab1a52a2ab48a6f0271984d5c3d4027ec",
+  "sender": "0xa7b439924ecea89c17af3824c010e1d62759d83d",
+  "capability": "kyc.basic",
+  "capabilityHash": "0x71389c3c607929c3bacb18fee6a304d8e2f68a55746507b46d1b9529064596d5",
+  "setupTxs": {
+    "credentialIssue": "0x5dd0990b13a7be115e4665cc66aab2a6f6eee194018e2a0b9573462bde165afc",
+    "syncEligibility": "0x12a11d0d7cc24d965138a40911b27360b504366bccdf6760ebae5a7517af9c90",
+    "grantBudget": "0xe43a5862e335a85f8a94c310bb9522ff4d73b4c192896b7405347fd6df7c8f73"
+  },
+  "stateAfter": {
+    "paused": false,
+    "isCapable": true,
+    "eligible": true,
+    "budgetGranted": true,
+    "remainingBudgetWei": "10000000000000000",
+    "vaultLockedWei": "0"
+  },
+  "checkPayment": {
+    "decision": "Approved",
+    "reserveWei": "200000000000000",
+    "remainingWei": "10000000000000000",
+    "gasLimit": "100000",
+    "maxFeePerGasWei": "2000000000",
+    "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001"
+  },
+  "dryRunEnvelope": {
+    "txHash": "0xf45547daf8156f28ddfbb1b632d4a8916543bbaf03842a7bf937edaf40745c9c",
+    "digest": "0x543d9647d0655ccef4e215f5a4bf2dfdd511b87fdde3bcdaaa8d659584f156da",
+    "decodedByKit": true
+  },
+  "notes": "GO decision for the sponsored-leg sender (pack account B). The 0x53 envelope signs, recovers to the sender, and decodes to the same fields with the v0.20.0 starter kit; nothing was broadcast. Sending waits on the ~200 PROS SponsorRegistry water level and the payer allowlist requested in the Track 1 email."
+}
