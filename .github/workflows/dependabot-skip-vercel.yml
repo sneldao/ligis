@@ -1,0 +1,36 @@
+name: Skip Vercel preview builds for Dependabot PRs
+
+# Dependabot preview deployments are pure Vercel storage cost with no review
+# value: they are dependency bumps, not feature work. This workflow amends the
+# PR title with [skip vercel] so Vercel's Git integration skips the preview
+# build (Vercel skips when the head commit message contains [skip vercel] or
+# [vercel skip]). Production deployments from main are unaffected.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  skip-vercel:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add [skip vercel] to Dependabot PR title
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) return;
+            const marker = "[skip vercel]";
+            if (pr.title.includes(marker)) return;
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              title: `${pr.title} ${marker}`.slice(0, 250),
+            });
+            core.info(`Titled: ${pr.title} ${marker}`);
