@@ -2,6 +2,11 @@
 
 > STATUS: drafts only. Nothing has been sent or submitted. Do not send the
 > email or open/submit the form without the owner's explicit go-ahead.
+>
+> UPDATE 2026-12-14: Pharos approved the payer (commit `9b4955f`) and locked
+> 205 PROS; no payer allowlist required. A real sponsored `0x53` transaction
+> landed (`0xf45547…5c9c`, block 34619299, sender delta 0) — the Track 1
+> funding email is satisfied, and the form draft below now cites it.
 
 - Pack: `cohort_118`
 - Track 1 deadline (funding/allowlist email): 2026-12-16 23:59 UTC+8
@@ -134,6 +139,13 @@ return `false` so the sender pays; a target revert keeps the quota charged.
 (status 1, sender balance delta 0, payer paid 34,266,000,000,000 wei; B quota
 0.01 → 0.00946523 PROS).
 
+**Live sponsored transaction (our payer):**
+`0xf45547daf8156f28ddfbb1b632d4a8916543bbaf03842a7bf937edaf40745c9c`
+(type `0x53`, block 34619299, status success; sender
+`0xa7b439…d83d` balance delta 0; budget charged exactly 0.0002 PROS;
+vault 205.0 → 204.999963356 PROS; receipt
+`docs/pharos-evidence/sponsored-leg.json`).
+
 **Reproducer:**
 
 ```bash
@@ -158,8 +170,10 @@ consent to publish code and tx hashes for judging/showcase.
       3 pack keys checked, 0 matches; gitleaks on delta: no leaks).
 - [x] Issue `kyc.basic`, sync eligibility, and grant budget on Atlantic
       (done 2026-12-13; `docs/pharos-evidence/go-leg.json`).
-- [ ] After allowlist/funding: fund/lock the vault, submit a real sponsored
-      `0x53` transaction, and capture that receipt.
+- [x] Payer approved by Pharos (2026-12-14); vault locked 205 PROS; no
+      allowlist required.
+- [x] Real sponsored `0x53` transaction submitted and captured:
+      `0xf45547…5c9c`, sender delta 0 (`docs/pharos-evidence/sponsored-leg.json`).
 - [ ] Update `SUBMISSION_PROOF.md` + evidence with the sponsored receipt,
       then submit at the form URL before 2026-12-19 23:59 UTC+8.
 
@@ -167,10 +181,10 @@ consent to publish code and tx hashes for judging/showcase.
 
 - The required Step 2 katas were run against the challenge's reference payer
   (`ChallengeSponsor`), not our contract; our contract has its own deploy,
-  live GO decision, and live STOP boundaries.
-- Our payer's GO decision is live; a real sponsored transaction still needs
-  the allowlist and vault water level (~200 PROS at 10 gwei), which is what
-  the Track 1 email requests.
+  live GO decision, live STOP boundaries, and a live sponsored `0x53` leg.
+- ~~Our payer's GO decision is live; a real sponsored transaction still needs
+  the allowlist and vault water level~~ Resolved 2026-12-14: no allowlist
+  needed; 205 PROS locked; sponsored tx `0xf45547…5c9c` landed.
 - Earlier `0x413f9869E3830b9D930F9876907c25c63e3084C9` was a `sponsorCheck`
   preview, superseded by the v2 `willPay` contract; the docs no longer cite
   it as evidence.

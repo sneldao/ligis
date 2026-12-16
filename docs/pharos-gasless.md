@@ -145,6 +145,29 @@ a sponsored transaction: the vault is capped at 10 gwei but still holds a
 zero locked balance, so admitting real `0x53` traffic waits on the ~200 PROS
 water level and allowlist in the Track 1 request.
 
+### 4.4 Our payer — live sponsored `0x53` transaction (2026-12-14)
+
+Pharos reviewed and approved the payer (commit `9b4955f`) and locked 205 PROS
+into the SponsorRegistry vault (`0x2ce152…1542`, block 34598828). There is no
+protocol-side payer allowlist: locking above the water level plus the 10 gwei
+`maxGasPrice` cap activates the payer. The driver then broadcast a real
+sponsored call:
+
+| Field              | Value                                                               |
+| ------------------ | ------------------------------------------------------------------- |
+| Tx                 | `0xf45547…5c9c`, status success, block 34619299                     |
+| Type               | `0x53`                                                              |
+| Payer              | `0xa0AE63AA1528ED4d604a0997B1ff629f99Fa9855`, vault `0x697187…F6C5` |
+| Target / selector  | `0x8C8bd…0983` / `run(uint256)` `0xa444f5e9`, arg 1                 |
+| Sender             | `0xa7b439…d83d`, delta **0 wei** (19.79 PROS before and after)      |
+| Budget charge      | `0.0002 PROS` upfront reserve, charged exactly (0.01 → 0.0098)      |
+| Vault locked       | 205.0 → 204.999963356 PROS                                          |
+| Tx cap / gas limit | maxFeePerGas 2 gwei (≤ 10 gwei cap), gas limit 100,000              |
+
+Receipt: `docs/pharos-evidence/sponsored-leg.json` (includes the raw
+`0x53` envelope). This completes the Track 1 paid-traffic evidence: a
+credentialed sender's call is paid by LigisSponsor with zero sender cost.
+
 ## 5. Reproduce
 
 ```bash
@@ -166,12 +189,14 @@ bash scripts/forge.sh script script/DeployLigisSponsor.s.sol \
 
 ## 6. Open items
 
-- Fund/lock the SponsorRegistry vault to the ~200 PROS water level at the
-  10 gwei cap and confirm the payer allowlist, then submit a real sponsored
-  `run(uint256)` call. The credential → sync → grant → GO decision path is
-  live on our payer (`docs/pharos-evidence/go-leg.json`).
-- Track 1 funding/allowlist email due **2026-12-16 23:59 UTC+8** (sponsor
-  water level ~200 PROS at 10 gwei). Drafted for owner review; not sent.
+- ~~Fund/lock the SponsorRegistry vault and submit a real sponsored
+  `run(uint256)` call~~ **Done 2026-12-14**: Pharos locked 205 PROS, no
+  protocol allowlist needed; sponsored tx `0xf45547…5c9c` succeeded with
+  sender delta 0 (§4.4). Keep the vault active until judging concludes;
+  afterwards exit and return remaining PROS to the Event Treasury
+  `0xAD03fE9B8b61a5b8a840F092E993370e214cEC6B`.
+- Track 1 funding request **approved 2026-12-14** (Code Cao); original email
+  due 2026-12-16 is satisfied.
 - Final submission form due **2026-12-19 23:59 UTC+8**:
   https://forms.gle/MZh3wVj4VYKg8qb36. Prepared; not submitted.
 - Keys live in `.env.d/` (gitignored, mode 600) only; all artifacts here use

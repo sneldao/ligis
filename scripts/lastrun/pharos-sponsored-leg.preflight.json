@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-14T10:04:48.701Z",
+  "network": "atlantic-testnet",
+  "chainId": 688689,
+  "payer": "0xa0ae63aa1528ed4d604a0997b1ff629f99fa9855",
+  "vault": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+  "sender": "0xa7b439924ecea89c17af3824c010e1d62759d83d",
+  "capability": "kyc.basic",
+  "capabilityHash": "0x71389c3c607929c3bacb18fee6a304d8e2f68a55746507b46d1b9529064596d5",
+  "nonce": "2",
+  "gasLimit": "100000",
+  "maxFeePerGasWei": "2000000000",
+  "priorityFeeWei": "0",
+  "reserveWei": "200000000000000",
+  "decision": "Approved",
+  "vaultLockedWei": "205000000000000000000",
+  "setupTxs": {},
+  "envelope": {
+    "raw": "0x53f8a4830a823102808477359400830186a0948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000001c094a0ae63aa1528ed4d604a0997b1ff629f99fa98558080a0e67fba9a2c6919078aeec3f938493152a9ccf3a377a5b4709f31f177aa604041a05302ac1ba5c4ce3eed200ebc1907ec8a81a2af1f971bc43507697cf63cbe495d",
+    "digest": "0x543d9647d0655ccef4e215f5a4bf2dfdd511b87fdde3bcdaaa8d659584f156da",
+    "txHash": "0xf45547daf8156f28ddfbb1b632d4a8916543bbaf03842a7bf937edaf40745c9c",
+    "recoveredSender": "0xA7B439924eCeA89C17Af3824c010E1d62759D83D"
+  }
+}

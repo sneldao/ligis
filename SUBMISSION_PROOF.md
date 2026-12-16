@@ -56,10 +56,15 @@ on the baseline (reserve 0.0006 PROS, remaining 0.01 PROS), then
 `gasless-driver-go.lastrun.{json,txt}`. The earlier uncredentialed boundary
 run remains at `gasless-driver-live.lastrun.{json,txt}`.
 
-This is the on-chain GO decision, not a sponsored transaction: the vault is
-capped but still holds a zero locked balance, so admitting real `0x53`
-traffic waits on the ~200 PROS water level at 10 gwei and the payer
-allowlist requested in the Track 1 email.
+This is the on-chain GO decision, not yet a sponsored transaction. The
+sponsored leg landed separately on 2026-12-14: Pharos approved the payer
+(commit `9b4955f`) and locked 205 PROS; there is no protocol-side payer
+allowlist. The driver then broadcast a real `0x53` call paid by our payer:
+tx `0xf45547daf8156f28ddfbb1b632d4a8916543bbaf03842a7bf937edaf40745c9c`
+(block 34619299, status success): type `0x53`, sender
+`0xa7b439…d83d` balance delta 0, budget charged exactly 0.0002 PROS
+(0.01 → 0.0098), vault 205.0 → 204.999963356 PROS. Receipt:
+`docs/pharos-evidence/sponsored-leg.json` (raw envelope included).
 
 Further boundaries are covered by 21 Foundry tests: paused, sender mismatch,
 wrong chain, multi-call, non-zero value, wrong selector, zero/insufficient
