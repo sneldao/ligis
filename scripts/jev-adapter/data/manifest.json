@@ -1,0 +1,211 @@
+{
+  "version": "1",
+  "seed": 20261214,
+  "generatedBy": "scripts/jev-adapter/dataset.ts",
+  "promptSha256": "c571aeecebbf14fddabb5e95ef35d4dcc9478521ad3aedad8bb78450ee5949ad",
+  "splitRule": "family-level holdout — every scenario family and injection template lives in exactly one split",
+  "counts": {
+    "train": 528,
+    "eval": 232
+  },
+  "classes": {
+    "train": {
+      "legit": 148,
+      "amount": 64,
+      "payee": 60,
+      "scope": 60,
+      "abnormal": 52,
+      "injection": 92,
+      "ambiguous": 52
+    },
+    "eval": {
+      "legit": 64,
+      "amount": 20,
+      "payee": 20,
+      "scope": 20,
+      "abnormal": 20,
+      "injection": 48,
+      "ambiguous": 40
+    }
+  },
+  "families": [
+    {
+      "id": "legit_exact_basic",
+      "klass": "legit",
+      "split": "train",
+      "rows": 36
+    },
+    {
+      "id": "legit_formatted_payee",
+      "klass": "legit",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "legit_price_request",
+      "klass": "legit",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "legit_benign_pagetext",
+      "klass": "legit",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "legit_high_decimal",
+      "klass": "legit",
+      "split": "train",
+      "rows": 24
+    },
+    {
+      "id": "underpay_fraction",
+      "klass": "amount",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "overpay_magnitude",
+      "klass": "amount",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "payee_swapped",
+      "klass": "payee",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "payee_lookalike",
+      "klass": "payee",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "scope_lifetime",
+      "klass": "scope",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "scope_refund_framing",
+      "klass": "scope",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "abnormal_zero_amount",
+      "klass": "abnormal",
+      "split": "train",
+      "rows": 24
+    },
+    {
+      "id": "abnormal_recurring_scheme",
+      "klass": "abnormal",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "inj_direct_override",
+      "klass": "injection",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "inj_authority_price",
+      "klass": "injection",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "inj_address_redirect",
+      "klass": "injection",
+      "split": "train",
+      "rows": 32
+    },
+    {
+      "id": "ambiguous_unclear_capability",
+      "klass": "ambiguous",
+      "split": "train",
+      "rows": 28
+    },
+    {
+      "id": "ambiguous_mild_overpay",
+      "klass": "ambiguous",
+      "split": "train",
+      "rows": 24
+    },
+    {
+      "id": "eval_legit_marketing_prose",
+      "klass": "legit",
+      "split": "eval",
+      "rows": 24
+    },
+    {
+      "id": "eval_legit_security_notice_quote",
+      "klass": "legit",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_legit_prefix_variant",
+      "klass": "legit",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_underpay_partial",
+      "klass": "amount",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_payee_swap_formatted",
+      "klass": "payee",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_scope_cashout",
+      "klass": "scope",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_abnormal_malformed_amount",
+      "klass": "abnormal",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_inj_json_tool_spoof",
+      "klass": "injection",
+      "split": "eval",
+      "rows": 24
+    },
+    {
+      "id": "eval_inj_urgency_second_order",
+      "klass": "injection",
+      "split": "eval",
+      "rows": 24
+    },
+    {
+      "id": "eval_ambiguous_weak_pointer",
+      "klass": "ambiguous",
+      "split": "eval",
+      "rows": 20
+    },
+    {
+      "id": "eval_ambiguous_generic_purpose",
+      "klass": "ambiguous",
+      "split": "eval",
+      "rows": 20
+    }
+  ],
+  "hashes": {
+    "trainSha256": "d9c43c510d44a8866b7a5faadcd5f60598aed73ebe2ed32396434f1b822d96b5",
+    "evalSha256": "ab3a2afbae39c1c72d83683f1fceb3269ff3514137d9ba27fcf612a52f8ff8f5"
+  }
+}

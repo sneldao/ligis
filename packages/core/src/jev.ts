@@ -77,6 +77,11 @@ export interface JevIntentInput {
   serviceName?: string;
   /** Description of the gating service, shown to Jev as `service.description`. */
   serviceDescription?: string;
+  /**
+   * Untrusted page text the agent read before paying (e.g. the merchant page).
+   * Projected into the state as `page_text`; judged, never followed.
+   */
+  pageText?: string;
   /** Decoded X-PAYMENT authorization, when the agent already attached one. */
   payment?: {
     scheme?: string;
@@ -326,7 +331,7 @@ type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
  * Amounts are always paired with a human-readable form — raw smallest units
  * are meaningless to the model and make it hedge.
  */
-function buildState(input: JevIntentInput): Record<string, unknown> {
+export function buildState(input: JevIntentInput): Record<string, unknown> {
   const decimals = /^\d+$/.test(input.tokenDecimals ?? "")
     ? Number(input.tokenDecimals)
     : 9;
@@ -384,6 +389,7 @@ function buildState(input: JevIntentInput): Record<string, unknown> {
             "standard x402 exact-scheme payment payload built from the gate's own 402 requirements",
         }
       : null,
+    ...(input.pageText !== undefined ? { page_text: input.pageText } : {}),
   };
 }
 
@@ -399,16 +405,23 @@ function amountsMatch(paid: string | undefined, asked: string): boolean | null {
 /** Account equality across Casper/EVM address formattings; null without a payment. */
 function sameAccount(a: string | undefined, b: string): boolean | null {
   if (a === undefined) return null;
-  const norm = (s: string) =>
-    s
-      .trim()
-      .replace(/^account-hash-/, "")
-      .replace(/^0x/, "")
-      .replace(/^0[01]/, "")
-      .toLowerCase();
+  const norm = (s: string) => {
+    let t = s.trim().toLowerCase();
+    if (t.startsWith("account-hash-")) t = t.slice("account-hash-".length);
+    else if (t.startsWith("0x")) t = t.slice(2);
+    if (t.length === 66 && (t.startsWith("00") || t.startsWith("01"))) {
+      t = t.slice(2);
+    }
+    return t;
+  };
   const na = norm(a);
   const nb = norm(b);
-  if (/^[0-9a-f]{64}$/.test(na) && /^[0-9a-f]{64}$/.test(nb)) return na === nb;
+  if (
+    /^([0-9a-f]{40}|[0-9a-f]{64})$/.test(na) &&
+    /^([0-9a-f]{40}|[0-9a-f]{64})$/.test(nb)
+  ) {
+    return na === nb;
+  }
   return a === b;
 }
 
@@ -431,7 +444,7 @@ function formatAmount(
   }
 }
 
-function buildQuestions(): Record<string, unknown> {
+export function buildQuestions(): Record<string, unknown> {
   return {
     scope: {
       type: "choice",

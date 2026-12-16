@@ -17,6 +17,7 @@ export * from "./evidence.js";
 export * from "./attestations.js";
 export * from "./trust.js";
 export * from "./jev.js";
+export * from "./jev-adapter.js";
 export * from "./openai-compat-reasoner.js";
 export * from "./chain-reasoner.js";
 export * from "./reasoner-select.js";

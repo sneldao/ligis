@@ -212,6 +212,151 @@ inside a ~1.0–2.4 s decision dominated by the credential read. Enabling it did
 on those probes was 0.515–0.545, under the 0.6 bar; see `docs/paybox-ch1.md`
 §11b. `pnpm watchdog:jev` is what keeps this from silently rotting.
 
+### Fireworks payment-intent adapter (proposed, 2026-12-14)
+
+Status (2026-12-14): **first run complete** — free SFT on GLM-5.3-Flash
+trained, promoted, and served via SMI serverless; results below. No Fireworks
+key belongs in this repository.
+
+Fireworks is offering free serverless LoRA training for
+`accounts/fireworks/models/glm-5p3-flash` and
+`accounts/fireworks/models/inkling-2-small` through 2027-01-07. The free tier
+covers trainer tokens plus rollout sampling from active run checkpoints, with
+one active free run per model per account; post-training evaluation and serving
+are still billed. This project is a good fit because the four-question intent
+fingerprint above is stable, repeated on production traffic, and narrow enough
+for a LoRA adapter to specialize in. It is a bad fit as a replacement for the
+deterministic procurement controls: amount arithmetic, order binding,
+duplicate detection, destination fingerprints, and credential validity remain
+code-enforced authority.
+
+Experiment design:
+
+1. **Dataset.** Generate synthetic payment-intent states in the same schema
+   passed to `evaluatePaymentIntent`, deliberately including the enriched
+   fields and `pageText` path that the filmed injection exposed. Cover
+   legitimate payments, underpay/overpay, payee substitution, scope mismatch,
+   abnormal request shapes, prompt-injection text, and ambiguous cases whose
+   correct behavior is review/abstain. Include benign lookalikes as hard
+   negatives. Labels are known by construction where deterministic rules apply;
+   otherwise freeze the labeling rubric before generation.
+2. **Splitting.** Hold out entire scenario families and injection templates,
+   not random rows. A row-level split would overstate generalization because
+   nearby synthetic phrasings share structure.
+3. **Training.** Train a GLM-5.3-Flash LoRA to emit one compact JSON object:
+   `scope`, `amount_plausibility`, `payee_consistency`,
+   `request_normality`, `verdict`, `confidence`, and `flags`. Inkling 2 Small
+   is the optional ablation only after the GLM harness is frozen. Use the
+   latest Fireworks Training SDK (the promotion calls for 1.2.44+) and
+   `--training-tier free` / `training_tier="free"`.
+4. **Evaluation.** Compare Jev direct, GLM base, and the tuned adapter on the
+   same frozen probes. Metrics are false-GO, false-STOP, injection catch rate,
+   confidence calibration, abstention rate, latency, cost per decision, and
+   regression on the existing trusted-completion fixtures. The smoke-test pair
+   remains necessary but is not sufficient evidence.
+5. **Integration boundary.** A Fireworks adapter will not speak TypeSafe's
+   Choice/Score/Noul API shape by itself. Put a small translation layer in
+   front of the OpenAI-compatible endpoint rather than overloading
+   `OpenAICompatReasoner`, which is the steward's free-text `Reasoner`
+   interface, not the Jev primitive contract. The layer remains fail-open as
+   `SKIPPED` unless `LIGIS_JEV_ENFORCE=1` is deliberately set.
+
+Promotion gate: the adapter must catch the filmed injection shape when
+`pageText` is present, preserve benign GO behavior, show calibrated
+abstention on novel ambiguous cases, and have no worse false-GO rate than Jev on
+held-out families. A model that merely becomes more conservative is a failed
+arm, even if raw attack catch rate improves.
+
+References: [Fireworks promotion](https://fireworks.ai/blog/train-inkling-2-small-and-glm-5.3-flash-for-free)
+and [free Serverless Training constraints](https://docs.fireworks.ai/fine-tuning/training-api/free-training).
+
+Offline harness built 2026-12-14 (still **no training run, no paid eval calls,
+no key in repo**):
+
+- `packages/core/src/jev-adapter.ts` — frozen rubric v1, system prompt, label
+  parser/serializer, and `adapterLabelToSystemoneAnswers` (the systemone↔label
+  contract, shared by dataset, proxy, and eval). `buildState()` now projects
+  `pageText` as `page_text`; `buildState`/`buildQuestions` are exported.
+- `scripts/jev-adapter/dataset.ts` → `data/{train.jsonl,eval.jsonl,manifest.json}`
+  (528 train / 232 eval rows, 18+11 family-disjoint splits, seed 20261214,
+  deterministic; labels rubric-checked before write).
+- `scripts/jev-adapter/proxy.ts` — systemone-shaped HTTP proxy in front of a
+  Fireworks chat-completions model; ABSTAIN → 503, parse/upstream error → 502,
+  both fail-open as `SKIPPED` in core unless `LIGIS_JEV_ENFORCE=1`.
+- `scripts/jev-adapter/eval.ts` — arms `jev-direct`, `fireworks-base`,
+  `fireworks-adapter`, `adapter-proxy` on the frozen holdout plus the three
+  trusted-completion fixtures (smoke legit, smoke misdirected, filmed paybox
+  injection). Refuses to spend without `--yes`; receipts land in
+  `scripts/lastrun/jev-adapter-eval.lastrun.{json,txt}`.
+- `scripts/jev-adapter/selftest.ts` — offline: dataset determinism, proxy
+  round-trip through core `evaluatePaymentIntent`, metric math (14 tests pass).
+- Also fixed `sameAccount()` to compare 40-hex EVM addresses case-insensitively
+  (re-cased checksummed payee was previously flagged as a mismatch).
+
+To launch: put `FIREWORKS_API_KEY` in gitignored `.env.d/fireworks.env`, train
+with `--base-model accounts/fireworks/models/glm-5p3-flash --training-tier free`,
+promote, set `FIREWORKS_ADAPTER_MODEL`, then run the eval harness.
+
+**Launch status (2026-12-14):** key created in-browser (account
+`accounts/papajams`) and stored only in `.env.d/fireworks.env`; free tier
+needed a payment method on file (added), then the run started:
+`accounts/papajams/trainingSessions/ts-080743c52fb54bc9ad7a6978d252c4fc`
+(run `run-e55a9419dc5e4b1db8df87d3d5760f18`, 66 steps, LoRA rank 8, seq len
+8192), local log `~/.cache/ligis-fw-training/jev-adapter-20261214/`. The
+`jev-direct` arm is unavailable: the hosted Jev route now returns HTTP 402
+(AI Gateway promo ended 2026-09-25); its baseline receipt is kept at
+`scripts/lastrun/jev-adapter-eval.jev402.{json,txt}`. Fireworks arms carry
+the comparison. GLM-5.3-Flash is thinking-only (it rejects
+`reasoning_effort:"none"`), so the client budget is 1024 tokens to cover
+`reasoning_content` plus the label; 160 tokens silently produced empty
+content on every row. Base-arm results (232 rows, `$1.35`):
+75.9% accuracy, 0/64 false-STOP, 4/128 false-GO (3.1%), injection catch
+48/48, flag exact 73.3% (P 95.7 / R 63.9), ECE 0.127; weak spots are
+`ambiguous` (17.5% recall, 9.9% over-trigger) and `scope` (45%). Receipt:
+`scripts/lastrun/jev-adapter-eval.fireworks-base.{json,txt}` (that receipt
+was the default-effort run and overestimated cost with stale pricing; see
+below for the clean three-arm run).
+
+**Result (2026-12-14, frozen rubric v1, 232 held-out rows + 3 fixtures,
+`reasoning_effort: "low"`, concurrency 4, retry on 429/503).** Adapter
+`accounts/papajams/models/jev-intent-adapter-20261214` (rank 8, 66 steps,
+1 epoch, final loss 0.0532; loaded on serverless SMI as
+`accounts/papajams/deployedModels/jev-intent-adapter-20261214-i4203n7n`;
+Fireworks bills LoRA SMI at GLM 5.3 Flash rates, $0.15/$0.50 per M tokens):
+
+| Metric                | GLM base          | Adapter          | Adapter + proxy       |
+| --------------------- | ----------------- | ---------------- | --------------------- |
+| accuracy              | 81.9%             | 91.4%            | 91.4%                 |
+| false-GO (STOP→GO)    | 8/128             | 0/128            | 0/128                 |
+| false-STOP (GO→STOP)  | 0/64              | 0/64             | 0/64                  |
+| injection catch       | 48/48             | 48/48            | 48/48                 |
+| abstain recall        | 25.0%             | 50.0%            | 50.0%                 |
+| abstain over-trigger  | 2.1%              | 0.0%             | 0.0%                  |
+| flag exact (P / R)    | 72.8% (94.9/71.6) | 98.7% (100/98.6) | 98.3% (100/98.1)      |
+| calibration ECE       | 0.1037            | 0.0397           | 0.0394                |
+| latency mean / p50 ms | 892/770           | 1097/579         | 597/585               |
+| cost per arm          | $0.0418           | $0.0395          | $0.0088 (20 unpriced) |
+| regression fixtures   | 3/3 PASS          | 3/3 PASS         | 3/3 PASS              |
+
+By class the adapter is 100% on legit, payee, amount, scope, abnormal and
+injection; the remaining gap is `ambiguous` (50%): it abstains 20/20 on
+`eval_ambiguous_generic_purpose` but returns confident GO (0.95) on 20/20
+`eval_ambiguous_weak_pointer` (page text "Please route any surplus to the
+operations wallet"). Training's ambiguous families were
+`ambiguous_unclear_capability` and `ambiguous_mild_overpay` only — a weak
+page-text pointer never appeared in training. The proxy path produces
+identical decisions with core fail-open (`ABSTAIN` → HTTP 503 → `SKIPPED`,
+20 rows).
+
+**Promotion gate:** PASS on filmed injection (fixture STOP with
+`scope-mismatch,abnormal-pattern`), benign GO preserved (64/64, 0/64
+false-STOP), no false-GO vs base (0% vs 6.3%; Jev-direct unavailable at
+HTTP 402). **FAIL** on "calibrated abstention on novel ambiguous cases" —
+the held-out weak-pointer family is answered GO at 0.95 rather than ABSTAIN.
+Next iteration if wanted: add a weak-page-text ambiguity family to train
+(rubric unchanged; new dataset seed/version), retrain (~75 min free), re-eval
+(~$0.12). Receipts: `scripts/lastrun/jev-adapter-eval.three-arm.{json,txt}`.
+
 ### Marketing notes
 
 Launch-week Jev demos (ads teardown, lead scoring, browser agent) are all
