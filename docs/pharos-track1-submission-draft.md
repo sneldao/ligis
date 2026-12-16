@@ -165,7 +165,8 @@ consent to publish code and tx hashes for judging/showcase.
 ## 3. Pre-send checklist
 
 - [ ] Owner approves email text and recipient.
-- [ ] Owner approves form answers and the commit hash to cite.
+- [x] Owner approves form answers and the commit hash to cite
+      (“looks good! submit it”, 2026-12-16).
 - [ ] Confirm no keys or `.env` content in the repo/artifacts (scan done:
       3 pack keys checked, 0 matches; gitleaks on delta: no leaks).
 - [x] Issue `kyc.basic`, sync eligibility, and grant budget on Atlantic
@@ -174,8 +175,9 @@ consent to publish code and tx hashes for judging/showcase.
       allowlist required.
 - [x] Real sponsored `0x53` transaction submitted and captured:
       `0xf45547…5c9c`, sender delta 0 (`docs/pharos-evidence/sponsored-leg.json`).
-- [ ] Update `SUBMISSION_PROOF.md` + evidence with the sponsored receipt,
-      then submit at the form URL before 2026-12-19 23:59 UTC+8.
+- [x] Update `SUBMISSION_PROOF.md` + evidence with the sponsored receipt,
+      then submit at the form URL before 2026-12-19 23:59 UTC+8
+      (submitted 2026-12-16; confirmation: “Your response has been recorded.”).
 
 ## 4. Known gaps to state honestly
 

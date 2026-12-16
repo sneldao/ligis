@@ -198,6 +198,8 @@ bash scripts/forge.sh script script/DeployLigisSponsor.s.sol \
 - Track 1 funding request **approved 2026-12-14** (Code Cao); original email
   due 2026-12-16 is satisfied.
 - Final submission form due **2026-12-19 23:59 UTC+8**:
-  https://forms.gle/MZh3wVj4VYKg8qb36. Prepared; not submitted.
+  https://forms.gle/MZh3wVj4VYKg8qb36. **Submitted 2026-12-16** (Google Forms
+  confirmation: “Your response has been recorded.”), citing repo commit
+  `394cd81622be37a54e61641acb4bd1672776d5c2`.
 - Keys live in `.env.d/` (gitignored, mode 600) only; all artifacts here use
   public addresses and tx hashes.
