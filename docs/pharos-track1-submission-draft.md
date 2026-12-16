@@ -1,7 +1,9 @@
 # Pharos Track 1 — funding email + final form drafts
 
-> STATUS: drafts only. Nothing has been sent or submitted. Do not send the
-> email or open/submit the form without the owner's explicit go-ahead.
+> STATUS: **SUBMITTED 2026-12-16.** The final form was filed with the owner's
+> explicit go-ahead (Google Forms confirmation: “Your response has been
+> recorded.”; citing commit `394cd81622be37a54e61641acb4bd1672776d5c2`).
+> Do not re-submit. This file is kept as the exact record of what was sent.
 >
 > UPDATE 2026-12-14: Pharos approved the payer (commit `9b4955f`) and locked
 > 205 PROS; no payer allowlist required. A real sponsored `0x53` transaction

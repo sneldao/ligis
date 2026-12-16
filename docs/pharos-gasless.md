@@ -1,6 +1,8 @@
 # Build Gasless on Pharos — protocol notes and build log
 
-> Status: 2026-12-13. Supersedes the earlier `sponsorCheck` design. The
+> Status: 2026-12-16 — **final submission filed with Pharos** (Google Form,
+> ahead of the 2026-12-19 deadline; §6). Supersedes the earlier
+> `sponsorCheck` design. The
 > `0x53` wire format below is verified against the v0.20.0 starter kit
 > (`/tmp/pharos-kit-020`, commit `9e5d8d6`) and the Atlantics node.
 
@@ -141,9 +143,9 @@ The driver run with `LIGIS_SPONSOR_SENDER` set now reads:
 
 Receipts: `docs/pharos-evidence/go-leg.json` and
 `gasless-driver-go.lastrun.{json,txt}`. This is the on-chain GO decision, not
-a sponsored transaction: the vault is capped at 10 gwei but still holds a
-zero locked balance, so admitting real `0x53` traffic waits on the ~200 PROS
-water level and allowlist in the Track 1 request.
+a sponsored transaction — _as of 2026-12-13_: the vault was capped at 10 gwei
+but held a zero locked balance. Resolved 2026-12-14 in §4.4 below (Pharos
+locked 205 PROS; no allowlist needed).
 
 ### 4.4 Our payer — live sponsored `0x53` transaction (2026-12-14)
 

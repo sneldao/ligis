@@ -4,6 +4,9 @@
 > Team: papa / ligis · papaandthejimjams@gmail.com · Discord/Telegram: papajams
 > Repo: https://github.com/sneldao/ligis
 > Track: **Custom willPay Policy Contract**
+> Submitted: **2026-12-16** via the challenge Google Form (deadline
+> 2026-12-19 23:59 UTC+8), citing the commit in [Commit](#commit) below.
+> Confirmation: “Your response has been recorded.” Do not re-submit.
 
 ## What we built (2–3 sentences)
 
