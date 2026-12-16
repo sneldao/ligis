@@ -116,7 +116,8 @@ Deploy script (existing `Deploy.s.sol` untouched):
 
 ## Commit
 
-Fill at submit time: `<repo URL> @ <commit hash>`. Work developed on top of
+https://github.com/sneldao/ligis @ `394cd81622be37a54e61641acb4bd1672776d5c2`
+(the commit immediately prior to this citation). Work developed on top of
 `e7c3474`; the Build Gasless delta is this file, `docs/pharos-gasless.md`,
 `docs/pharos-evidence/`, `LigisSponsor.sol`, `LigisSponsor.t.sol`, the
 driver, `DeployLigisSponsor.s.sol`, `packages/contracts-evm/README.md`, and

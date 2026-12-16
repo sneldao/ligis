@@ -105,7 +105,7 @@ return `false` so the sender pays; a target revert keeps the quota charged.
 
 **Chain:** Pharos Atlantic Testnet, 688689
 
-**Repo / commit:** https://github.com/sneldao/ligis @ `<commit at submit time>`
+**Repo / commit:** https://github.com/sneldao/ligis @ `394cd81622be37a54e61641acb4bd1672776d5c2`
 
 **Files:**
 `packages/contracts-evm/src/LigisSponsor.sol`,
