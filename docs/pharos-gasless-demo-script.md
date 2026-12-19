@@ -72,6 +72,9 @@ atlantic.pharosscan.xyz`.
 
 ## Status
 
-- Script updated 2026-12-13 for the v2 `willPay` contract. Filming on hold
-  until the Track 1 allowlist/funding lands and the live GO leg (credential +
-  `syncEligibility` + `grantBudget` + funded vault) can be shown.
+- Script updated 2026-12-13 for the v2 `willPay` contract. Track 1 activation
+  resolved 2026-12-14: Pharos locked 205 PROS, no payer allowlist was required,
+  and the live sponsored `0x53` transaction landed (`0xf45547…5c9c`, sender
+  delta 0). Filming can now show the complete funded path; update the end-card
+  links to cite `docs/pharos-evidence/sponsored-leg.json` alongside the kata
+  receipts.
