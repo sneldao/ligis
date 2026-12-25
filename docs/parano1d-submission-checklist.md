@@ -38,7 +38,7 @@ These are organization and eligibility tasks, not the judged implementation:
 
 - finish the pre-existing-work disclosure draft;
 - decide whether `@papajimjams` remains the public team identity;
-- prepare a three-minute demo outline and evidence-capture checklist;
+- use [`parano1d-demo-storyboard.md`](parano1d-demo-storyboard.md) as the three-minute demo outline and evidence-capture checklist;
 - prepare the repository hygiene checklist for January;
 - resolve test-network access and funding policy;
 - draft, but do not need to publish, short project updates;

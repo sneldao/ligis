@@ -13,6 +13,7 @@ Registration working materials:
 
 - application copy: [`parano1d-application-draft.md`](parano1d-application-draft.md);
 - operational/spike notes: [`agent-notes/parano1d.md`](agent-notes/parano1d.md);
+- three-minute demo storyboard/evidence plan: [`parano1d-demo-storyboard.md`](parano1d-demo-storyboard.md);
 - registration cover: [`../assets/parano1d/cover.png`](../assets/parano1d/cover.png);
 - registration logo: [`../assets/parano1d/logo.png`](../assets/parano1d/logo.png).
 

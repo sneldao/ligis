@@ -511,6 +511,16 @@ budget. At the observed rough price, a 5 NOID mandate budget is about $1 and
 are illustrations, not a purchase recommendation. Any acquisition or mainnet
 spend requires explicit user approval.
 
+## Demo storyboard and evidence plan — 2026-12-25
+
+The pre-build three-minute storyboard and capture plan lives in
+[`../parano1d-demo-storyboard.md`](../parano1d-demo-storyboard.md). It is a
+creative/evidence document only: no adapter implementation, video composition,
+funded transaction or submission action has started. Its central capture
+requirements are the valid GO, evidence STOP with no chain spend, direct
+bypass outcome, recovery path if implemented, independent verification output,
+and explicit existing-vs-January truth tags.
+
 ## Questions still open
 
 - Does the Noidium public test network support ABI 3 contract creation,
