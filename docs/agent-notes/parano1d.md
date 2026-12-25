@@ -419,6 +419,10 @@ Verified public-read facts:
 - Noidium says wallet keys and signing remain local, and server-assisted
   proving jobs are masked. Treat the service as an availability/censorship
   dependency even if the key-custody claim is correct.
+- Its security documentation links `github.com/noidium/noidium-wallet-oss` as
+  the open wallet core, but that repository returned 404 on 2026-12-25 and
+  `noidium.com/source` said “Source code coming soon.” Do not treat the wallet
+  cryptography as source-audited until that inconsistency is resolved.
 - Do not enable or configure Noidium MCP unless the user explicitly asks. The
   public REST evidence above does not require MCP.
 
