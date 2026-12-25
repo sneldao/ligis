@@ -186,6 +186,25 @@ plan inside the January window:
    contract system has little arbitrary data capacity?
 7. Does allowance or period-budget better match the procurement mandate shape?
 
+Initial answers from the December 25 remote probe:
+
+1. **Yes.** A disposable Daytona mainnet node became contract-active in about
+   70 seconds through snapshot sync. It reported mainnet height 426115, ABI 3,
+   runtime available and active at the next block.
+2. Contract term creation is free/local. Exact funding and call costs still
+   require the real transaction shape, but simple format-level fee probes were
+   about 0.009–0.0122 NOID at the observed low State occupancy.
+3. **Use a clearly labelled operator node as the baseline.** The hackathon
+   browser wallet has generic signing machinery, but its public contract flow
+   is hard-coded around voting vaults; arbitrary Ligis mandate calls remain
+   unproven.
+4. **Period budget remains the default product fit** for a mandate; allowance
+   is the simpler one-order fallback.
+
+The other questions remain open because they require authority/custody design,
+funded transactions or browser-wallet investigation. Full measurements are in
+[`agent-notes/parano1d.md`](agent-notes/parano1d.md).
+
 ## Explicitly out of scope
 
 - Porting all existing Ligis chains or showcases.
@@ -212,8 +231,10 @@ plan inside the January window:
 
 ## Open operational questions
 
-- Whether the hackathon expects mainnet usage, and how much NOID is needed for
-  the demo budget and fees.
+- Whether Noidium's public test network supports ABI 3 contracts and node/P2P
+  access; its addresses are available only on request. If it does not, choose
+  an explicitly approved route for a small mainnet NOID demo balance. Network
+  access is no longer a blocker after the Daytona probe.
 - Whether the public web demo can integrate the hackathon/native wallet in a
   noncustodial way, or whether a clearly labelled operator treasury is more
   honest for the first slice.

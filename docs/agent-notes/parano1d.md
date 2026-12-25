@@ -118,7 +118,8 @@ Amounts:
 - Do not pass u64 values through JavaScript `Number`.
 
 Use block heights for deadlines. The isolated node reported
-`next_block_time_seconds: 20` at height 0; do not infer mainnet timing from it.
+`next_block_time_seconds: 20` at height 0; the synced mainnet probe reported
+the protocol target of 30 seconds. Treat wall-clock timing as approximate.
 
 ## Template selection
 
@@ -255,6 +256,16 @@ Receipt limits:
 
 ## Authority-model options to test
 
+Source-checked against the v2.1.0 CLI: allowance and budget constructors set
+`recovery_key` to the node wallet's active address; contract-call requests also
+set `expected_authority` to that active address. Therefore a spending call must
+be authorized by a wallet whose active address is the spending key, while a
+recovery call must be authorized by a wallet whose active address is the
+recovery key. Meaningful separation needs two independent wallet
+secrets/nodes, a browser/noncustodial signer, or a custom signing integration.
+Different address indexes inside one master wallet are operational separation
+only, not custody separation.
+
 1. **Single operator wallet, separate key indexes** — easiest CLI path because
    constructors set `recovery_key` to the active wallet owner and accept a
    supplied `spending_key`. Weaker operational separation if both indexes are
@@ -298,23 +309,168 @@ broadcasts. The registered wallet was not used.
   version from the node's protocol response. Separate indexes in one wallet
   do not demonstrate independent custody.
 
-Next: use a synced, active node or an organizer-supported test environment.
-Check both activation and runtime availability. Price funding with the real
-input/output counts and preview payout and recovery fees against live state;
-`--max-fee` is a ceiling, not a quote. Obtain explicit approval before any
-mainnet spend. Settlement, rejection, recovery and receipt verification remain
-untested. Keep substantive implementation inside the January 1-14 build window.
+Next: reproduce the synced-node probe near the build window or use a small
+persistent operator node. Price funding with the real input/output counts and
+preview payout and recovery fees against live state; `--max-fee` is a ceiling,
+not a quote. Obtain explicit approval before any mainnet spend. Settlement,
+rejection, recovery and receipt verification remain untested. Keep substantive
+implementation inside the January 1-14 build window.
+
+## Daytona mainnet sync probe — 2026-12-25 UTC
+
+This probe answers the network-access question. It used a fresh disposable
+Daytona `node22` Linux x86_64 sandbox with 4 CPU cores, 8 GiB memory and 20
+GiB disk, auto-deleting after two hours. The registered wallet was not used;
+there were no funds, transactions, mining or public RPC exposure. Machine-readable
+probe facts are in
+[`../parano1d-evidence/mainnet-probe-2026-12-25.json`](../parano1d-evidence/mainnet-probe-2026-12-25.json).
+
+- Core v2.1.0 Linux x86_64 archive downloaded inside the sandbox:
+  108,528,718 bytes; `sha256sum --check` passed. `--check-hardware` again
+  ended in `NODE READY`.
+- The node started at 02:59:55 UTC with normal DNS seeding, loopback-only P2P
+  and RPC listeners. It had 3 peers within seconds and 10 peers when checked
+  after synchronization.
+- Snapshot sync selected boundary height 426090 with 135 state segments. The
+  node staged 90,331,080 bytes of boundary headers, downloaded 5,859,693
+  canonical state bytes (1,757,879 bytes on the wire after compression),
+  installed the state, then applied a 25-block exact suffix.
+- Initial sync readiness was logged at 03:01:05 UTC at height 426115, about
+  70 seconds after process start. The node followed height 426117 before a
+  clean one-second shutdown at 03:01:56 UTC.
+- Peak observed RSS during/just after synchronization was about 2.9 GiB
+  (`VmHWM` 3,025,820 kB). Do not treat this as a steady-state service limit;
+  it is a point-in-time probe measurement. Node data was 406 MiB after clean
+  shutdown. These figures make a short-lived remote mainnet node practical.
+- At height 426115, `paranoid_getContractProtocol` returned
+  `active_at_next_block: true`, `runtime_available: true`,
+  `activation_height: 210537`, `next_block_time_seconds: 30`, ABI 3,
+  16 instructions, two persistent registers, and the documented Small, Large
+  and Native classes.
+- `paranoid_getNativeProtocol` also returned active/available at height
+  426115, with native activation height 279370.
+- Live State then had 85,346 active UTXOs, about 0.51% of the 2^24 slot
+  space. `parano1d-cli state` reported 27.0 MB materialized RAM and 4.1 MB
+  encoded state.
+- Format-level fee probes at that occupancy returned 9,000 μNOID for one
+  input, two outputs and one net-new slot, and 12,200 μNOID for one input,
+  three outputs and two net-new slots. The first breakdown was base 5,000,
+  input/output 1,500, state growth 2,500. These are not exact contract funding
+  or call quotes; use the real transaction shape and previewed call.
+
+Operational conclusion: do not keep a node running for weeks just for the
+hackathon. A fresh remote mainnet node can be recreated close to the build/demo
+window. The remaining environment question is contract-capable test access or a
+small funded NOID balance, not node access.
+
+## Hackathon browser-wallet contract reach — 2026-12-25 UTC
+
+Source: inspection of the public static `app.js`, `wallet.js`, `worker.js` and
+API status responses. No authenticated session, wallet secret or transaction
+was used.
+
+- The browser loads a pinned `wallet.wasm` whose SHA-256 must be
+  `5ffe9fbd09dc7fc3486539c9b2ebab8c22361765a296bfd0a651fdef25cf2a82`. Wallet
+  operations run in a Web Worker; the master secret remains in browser memory
+  or the encrypted local vault.
+- The WASM operation map includes generic `prepare`, `begin`, `finish`,
+  `review` and `cancel` operations, plus address/metadata helpers,
+  `createVault`, `inspectNative` and the hackathon-specific `voteVault`.
+- The generic authorization path can sign any operation supplied by the backend
+  after `review` validates it. Therefore the signing core is not inherently
+  limited to ordinary payments.
+- The public hackathon UI is limited. It hard-codes `voteVault` construction
+  and uses `/api/plan/contract` only for terminal voting-vault recovery. It
+  does not expose constructors or arbitrary payout calls for
+  `allowance_wallet` / `period_budget_wallet`.
+- `/api/status` exposes native-finance protocol state but not the ABI 3
+  contract protocol. The presence of `/api/plan/contract` is therefore not
+  evidence of a documented general-purpose contract API.
+- A noncustodial browser demo may still be possible if the backend accepts
+  externally created openings and arbitrary contract calls, but that requires
+  organizer documentation/blessing or a careful funded test. Until then, plan
+  the judge-reproducible baseline around a documented operator node and treat
+  browser signing as an enhancement.
+
+## Noidium public infrastructure notes — 2026-12-25 UTC
+
+Noidium describes itself as part of Parano1d and operates a public data API,
+web wallet, Chrome extension, explorer and wallet API. This is useful ecosystem
+infrastructure, but do not make it the only judge-reproduction path: keep the
+documented Core node/CLI flow as the independent baseline.
+
+Verified public-read facts:
+
+- `GET https://api.noidium.com/v1/wallet/network` reported mainnet chain id
+  `860e70453390bf815718e933aa4927167a13d098b0151391eefd722ee1add610`, matching
+  the genesis/best hash seen on the fresh Core node at height 0, and tip/index
+  height 426127 shortly after the Daytona probe.
+- The same response reported a 200,000 μNOID wallet fee ceiling, relay floor
+  5,000 μNOID, server-assisted proving availability, 2 MiB maximum proving
+  jobs and 30-minute plan TTLs.
+- `GET /v1/mempool/fees` was live and reported current fee-rate percentiles.
+- OpenAPI 3.1 exposes `/v1/receipts/verify` and `/v1/tx/{txid}/receipt`. These
+  may let a judge inspect or verify receipt evidence without syncing Core, but
+  the exact receipt input/output shape still needs a small test after we have a
+  real transaction.
+- Public reads need no API key. Wallet write/plan/prove/submit endpoints are
+  not open to arbitrary browser origins; server/extension use or partner CORS
+  registration is required.
+- Noidium says wallet keys and signing remain local, and server-assisted
+  proving jobs are masked. Treat the service as an availability/censorship
+  dependency even if the key-custody claim is correct.
+- Do not enable or configure Noidium MCP unless the user explicitly asks. The
+  public REST evidence above does not require MCP.
+
+Important limitation: the inspected public OpenAPI had no ABI 3 contract or
+object endpoints. Its wallet API covers ordinary payments, native token/NFT
+operations and staking. It does not currently remove the need for a Core node
+or custom adapter for `allowance_wallet` / `period_budget_wallet`.
+
+## Test network and NOID acquisition notes — 2026-12-25 UTC
+
+Initial inspection of Core and BEYONDQUANTUM materials did not find an
+organizer faucet. However, Noidium's developer documentation says a **public
+test network** runs the same API with test coins that have no value. Its host
+addresses are intentionally provided on request through `support@noidium.com`
+or the Noidium Discord; its keys use the `nk_test_` prefix. Mainnet and the
+test network share the same genesis chain id, so clients must distinguish them
+by validating header proof-of-work difficulty and height pins rather than
+trusting a host or chain id alone.
+
+This is a strong candidate for January development and dry-run evidence, but
+three facts are unconfirmed: whether the test network is at a contract-active
+height, whether ABI 3 contracts are enabled there, and whether Noidium will
+share node/P2P seed details or only API access. Do not claim testnet contract
+support until verified. Sending the access request is a user-approved external
+action; it has not been sent.
+
+SafeTrade lists a NOID/USDT market for real mainnet NOID. Public market
+snapshots around this probe showed roughly $0.19 per NOID and tens of thousands
+of dollars of 24-hour volume, but price, liquidity, withdrawal status,
+withdrawal fee, minimums, jurisdiction and account requirements must be
+rechecked before any purchase. Do not use the community atomic-swap software
+by default; it requires a counterparty and has meaningful operational risk.
+
+Network fees measured above are small compared with a deliberately visible demo
+budget. At the observed rough price, a 5 NOID mandate budget is about $1 and
+20 NOID about $4, before exchange/withdrawal costs and price movement. Those
+are illustrations, not a purchase recommendation. Any acquisition or mainnet
+spend requires explicit user approval.
 
 ## Questions still open
 
-- Is there any organizer-supported test environment, or is every meaningful
-  contract demo necessarily mainnet?
+- Does the Noidium public test network support ABI 3 contract creation,
+  funding, calls and receipts, and can we access it through a node/P2P seed
+  rather than only the public API?
 - Does the hackathon backend expose a documented contract-creation/proving API,
   or only the voting-lock flow used by its wallet?
 - Can the browser wallet sign arbitrary ABI 3 contract calls if given opening
   terms, or is its contract path hard-coded to voting vault recovery?
-- What is the cheapest reliable way to obtain a small NOID demo balance?
-- Can a judge verify a receipt using a public/service node without downloading
-  the full core?
+- If real mainnet evidence is needed, which funding route does the user prefer:
+  SafeTrade purchase/withdrawal, an organizer allocation if offered, or another
+  explicitly approved source?
+- Does `/v1/receipts/verify` accept exported Core receipt hex directly, and is
+  hosted Noidium verification acceptable supplementary evidence for judges?
 - Does the fixed recipient represent the exact payee address format used by the
   CLI constructors and browser wallet consistently?

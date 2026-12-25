@@ -1,0 +1,141 @@
+{
+  "evidence_type": "parano1d_mainnet_access_probe",
+  "recorded_utc": "2026-12-25T03:20:00Z",
+  "scope": {
+    "pre_build_research_only": true,
+    "registered_wallet_used": false,
+    "funds_or_transactions": false,
+    "mining": false,
+    "public_rpc_exposure": false
+  },
+  "environment": {
+    "provider": "Daytona sandbox",
+    "image": "node22",
+    "cpu_cores": 4,
+    "memory_mib": 8192,
+    "disk_mib": 20480,
+    "lifecycle": "ephemeral; two-hour auto-delete"
+  },
+  "release": {
+    "version": "2.1.0",
+    "archive": "parano1d-core-v2.1.0-linux-x86_64.tar.gz",
+    "archive_bytes": 108528718,
+    "sha256_check": "passed",
+    "hardware_backend": "avx512bw+vpclmul",
+    "hardware_result": "NODE READY"
+  },
+  "sync": {
+    "process_start_utc": "2026-12-25T02:59:55Z",
+    "initial_sync_ready_utc": "2026-12-25T03:01:05Z",
+    "approximate_seconds": 70,
+    "snapshot_boundary_height": 426090,
+    "snapshot_segments": 135,
+    "boundary_header_bytes": 90331080,
+    "canonical_state_download_bytes": 5859693,
+    "wire_payload_bytes": 1757879,
+    "post_snapshot_tail_blocks": 25,
+    "ready_height": 426115,
+    "last_observed_height_before_shutdown": 426117,
+    "peers_after_sync": 10,
+    "clean_shutdown_seconds": 1
+  },
+  "resources": {
+    "peak_rss_kib_observed": 3025820,
+    "peak_rss_gib_approx": 2.9,
+    "node_data_mib_after_shutdown": 406,
+    "measurement_caveat": "point-in-time probe; not a steady-state service limit"
+  },
+  "contract_protocol_at_height_426115": {
+    "tip_height": 426115,
+    "activation_height": 210537,
+    "active_at_next_block": true,
+    "runtime_available": true,
+    "next_block_time_seconds": 30,
+    "abi_version": 3,
+    "instructions": 16,
+    "persistent_registers": 2,
+    "classes": [
+      {
+        "class": "small",
+        "pages": 63,
+        "live_inputs": 504,
+        "contract_calls": 63
+      },
+      {
+        "class": "large",
+        "pages": 206,
+        "live_inputs": 504,
+        "contract_calls": 63
+      },
+      {
+        "class": "native",
+        "pages": 63,
+        "live_inputs": 504,
+        "contract_calls": 63
+      }
+    ]
+  },
+  "native_protocol_at_height_426115": {
+    "activation_height": 279370,
+    "active_at_next_block": true,
+    "runtime_available": true
+  },
+  "state_at_probe": {
+    "active_utxos": 85346,
+    "slot_space_log2": 24,
+    "occupancy_fraction_approx": 0.0051,
+    "materialized_ram_mb_reported": 27.0,
+    "encoded_state_mb_reported": 4.1
+  },
+  "format_level_fee_probes_micronoid": [
+    {
+      "n_inputs": 1,
+      "n_outputs": 2,
+      "net_new_slots": 1,
+      "fee_micronoid": 9000,
+      "breakdown": {
+        "base": 5000,
+        "input": 100,
+        "output": 1400,
+        "io": 1500,
+        "state_growth": 2500,
+        "relay_floor": 5000,
+        "burned": 2500,
+        "miner_claimable": 6500
+      }
+    },
+    {
+      "n_inputs": 1,
+      "n_outputs": 3,
+      "net_new_slots": 2,
+      "fee_micronoid": 12200
+    }
+  ],
+  "noidium_public_api_observations": {
+    "network_endpoint": "https://api.noidium.com/v1/wallet/network",
+    "network": "mainnet",
+    "chain_id": "860e70453390bf815718e933aa4927167a13d098b0151391eefd722ee1add610",
+    "observed_tip_height": 426127,
+    "observed_index_height": 426127,
+    "noid_usd_observed": 0.194,
+    "wallet_fee_ceiling_micronoid": "200000",
+    "relay_floor_max_micronoid": 5000,
+    "server_assisted_proving": true,
+    "openapi_has_abi3_contract_endpoints": false,
+    "receipt_endpoints_seen": ["/v1/receipts/verify", "/v1/tx/{txid}/receipt"]
+  },
+  "hackathon_wallet_static_inspection": {
+    "wallet_wasm_sha256": "5ffe9fbd09dc7fc3486539c9b2ebab8c22361765a296bfd0a651fdef25cf2a82",
+    "generic_signing_operations_seen": [
+      "prepare",
+      "begin",
+      "finish",
+      "review",
+      "cancel"
+    ],
+    "contract_specific_operation_seen": "voteVault",
+    "public_ui_supports_arbitrary_allowance_or_budget": false,
+    "api_status_exposes_contract_protocol": false
+  },
+  "notes": "Operational evidence only. No wallet secret, device password, private contact details or session material are stored here. Fee probes are format-level estimates, not exact contract funding or call quotes."
+}
