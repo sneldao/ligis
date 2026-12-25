@@ -12,6 +12,7 @@ import {
   isCasperChain,
 } from "@/lib/chain-router";
 import { getChain, type ChainNetwork } from "@/lib/network";
+import { SITE_DESCRIPTION } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -70,8 +71,7 @@ export default async function HomePage({
             "@context": "https://schema.org",
             "@type": "WebApplication",
             name: "Ligis",
-            description:
-              "Evidence-based payment control for autonomous finance: every payment is checked against what the agent was actually hired to do before money moves. Right payee, right amount, in scope, plus a verified-payee credential read — one call returns GO or STOP with full provenance.",
+            description: SITE_DESCRIPTION,
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Web",
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -83,7 +83,7 @@ export default async function HomePage({
         <HeroStage />
         <div className="mx-auto max-w-5xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-20">
           <header className="flex flex-col items-start gap-2 text-xs sm:flex-row sm:items-baseline sm:justify-between">
-            <p className="eyebrow">Try it on a live registry</p>
+            <p className="eyebrow">Stateless check · live registry</p>
             <ChainBadge
               chain={chain}
               live={stats.ok || Boolean(stats.preview)}
@@ -94,6 +94,10 @@ export default async function HomePage({
             <h2 className="display max-w-2xl text-4xl leading-[1.05] text-ink sm:text-5xl">
               Gate the payment.
             </h2>
+            <p className="mt-4 max-w-prose text-ink-soft">
+              Check the payee, amount, scope and credentials for a single
+              request. This gate does not look up invoices or previous payouts.
+            </p>
             <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-quiet">
               {stats.ok ? (
                 <>

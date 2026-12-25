@@ -17,20 +17,21 @@ hides the final button until server time reaches 2027-01-01T00:00:00Z. See
 
 ## Current readiness
 
-| Requirement                              | Current state  | Before-deadline action                                                |
-| ---------------------------------------- | -------------- | --------------------------------------------------------------------- |
-| Accepted project                         | Done           | Keep the entry eligible and accurate.                                 |
-| Connected GitHub profile                 | Done           | Keep `sneldao` connected.                                             |
-| Public GitHub repository                 | Done           | Keep source, setup instructions and January evidence public.          |
-| Website or working live product          | Partial        | `https://ligis.vercel.app/` is linked; add the Parano1d demo surface. |
-| Team/author X link                       | Partial        | `@papajimjams` is linked; confirm final public team identity.         |
-| Product demo up to three minutes         | Missing        | Record after the January vertical slice works.                        |
-| Working product                          | Missing        | Build only inside January 1–14.                                       |
-| Parano1d integration explanation         | Drafted        | Update with exact implemented behavior and evidence.                  |
-| Build-period work explanation            | Drafted        | Finalize with dated January commits and artifacts.                    |
-| Pre-existing-work disclosure             | Draft needed   | Use `parano1d-preexisting-work-disclosure.md` as the starting draft.  |
-| Setup instructions sufficient for judges | Partial        | Add the exact adapter/node/funding/receipt path after implementation. |
-| Public accessibility of all four links   | Not re-checked | Re-check in a clean browser immediately before submission.            |
+| Requirement                              | Current state  | Before-deadline action                                                                                                                             |
+| ---------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accepted project                         | Done           | Keep the entry eligible and accurate.                                                                                                              |
+| Connected GitHub profile                 | Done           | Keep `sneldao` connected.                                                                                                                          |
+| Public GitHub repository                 | Done           | Keep source, setup instructions and January evidence public.                                                                                       |
+| Website or working live product          | Partial        | `https://ligis.vercel.app/` is linked; add the Parano1d demo surface.                                                                              |
+| Team/author X link                       | Partial        | `@papajimjams` is linked; confirm final public team identity.                                                                                      |
+| Product demo up to three minutes         | Missing        | Record after the January vertical slice works.                                                                                                     |
+| Working product                          | Missing        | Build only inside January 1–14.                                                                                                                    |
+| Parano1d integration explanation         | Drafted        | Update with exact implemented behavior and evidence.                                                                                               |
+| Build-period work explanation            | Drafted        | Finalize with dated January commits and artifacts.                                                                                                 |
+| Pre-existing-work disclosure             | Draft          | Review and correct `parano1d-preexisting-work-disclosure.md` against the actual repo state.                                                        |
+| Attempt-trace and receipt verification   | Missing        | Before filming: confirm the trace shows no second submission while unresolved, the original's confirmation, and an independently verified receipt. |
+| Setup instructions sufficient for judges | Partial        | Add the exact adapter/node/funding/receipt path after implementation.                                                                              |
+| Public accessibility of all four links   | Not re-checked | Re-check in a clean browser immediately before submission.                                                                                         |
 
 ## Permissible December preparation
 
@@ -39,6 +40,7 @@ These are organization and eligibility tasks, not the judged implementation:
 - finish the pre-existing-work disclosure draft;
 - decide whether `@papajimjams` remains the public team identity;
 - use [`parano1d-demo-storyboard.md`](parano1d-demo-storyboard.md) as the three-minute demo outline and evidence-capture checklist;
+- follow [`parano1d-field-plan.md`](parano1d-field-plan.md) for community actions, dates and evidence criteria;
 - prepare the repository hygiene checklist for January;
 - resolve test-network access and funding policy;
 - draft, but do not need to publish, short project updates;
@@ -72,16 +74,8 @@ These are organization and eligibility tasks, not the judged implementation:
 
 ## Optional public updates
 
-Updates are optional, public, and limited to one 280-character update every 24
-hours. Do not publish one without explicit approval. Draft for the first
-pre-build update:
-
-```text
-Pre-build milestone: Ligis is accepted for BEYONDQUANTUM. We are validating ABI 3 mandate testing paths and preparing the evidence-bound payment demo; substantive Parano1d integration starts in the Jan 1–14 build window.
-```
-
-Draft for the first build-window update, to be rewritten against real progress:
-
-```text
-Build started: Ligis is mapping an approved order to a bounded Parano1d mandate, with Ligis evidence deciding whether payment may happen and the contract enforcing the hard budget boundary.
-```
+Updates are optional and public: at most one 280-character update every 24
+hours, never posted without explicit approval. The first-update draft, the
+follow-up artifact order and the community-action calendar live in
+[`parano1d-field-plan.md`](parano1d-field-plan.md). Each update should attach
+one real artifact and drop any claim that is not yet proved.

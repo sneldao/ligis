@@ -2,12 +2,15 @@ export default function HomeLoading() {
   return (
     <main className="mx-auto max-w-5xl px-5 pt-24 pb-12 sm:px-8 sm:pt-36 sm:pb-24">
       <header className="flex items-baseline justify-between text-xs">
-        <p className="eyebrow">Ligis · the trust gate for autonomous payments</p>
+        <p className="eyebrow">Ligis · payment control for finance agents</p>
         <div className="skeleton h-3 w-32" aria-hidden />
       </header>
 
       <section className="mt-14 sm:mt-16">
-        <div className="skeleton display h-[56px] w-full max-w-3xl sm:h-[72px] lg:h-[84px]" aria-hidden />
+        <div
+          className="skeleton display h-[56px] w-full max-w-3xl sm:h-[72px] lg:h-[84px]"
+          aria-hidden
+        />
         <div className="mt-7 space-y-3">
           <div className="skeleton h-5 w-full max-w-xl" aria-hidden />
           <div className="skeleton h-5 w-4/5 max-w-lg" aria-hidden />

@@ -20,6 +20,21 @@ That is the whole product in one paragraph. Everything else in this doc is
 the supporting vocabulary, the measured claims, and the words we use to
 say it.
 
+The question the product answers: **your agent has permission to spend —
+should it pay this invoice again?** The procurement controller holds order
+and payment history, so it can hold an amount committed and stop a fresh
+request for the same invoice while the first outcome is unknown. The public
+stateless gate is a different, narrower check: it looks at one request —
+payee, amount, scope, credentials — and knows nothing about invoices or
+previous payouts. Neither is a claim of universal exactly-once delivery;
+the controller decides on the evidence it has.
+
+GitHub repository description:
+
+```text
+Payment control for finance agents. Ligis checks invoices against approved orders and payment history before authorizing a payout.
+```
+
 ## What Ligis is, and is not
 
 **Is.** A payment authorization and execution layer for finance agents.

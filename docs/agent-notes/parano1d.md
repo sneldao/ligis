@@ -514,12 +514,18 @@ spend requires explicit user approval.
 ## Demo storyboard and evidence plan — 2026-12-25
 
 The pre-build three-minute storyboard and capture plan lives in
-[`../parano1d-demo-storyboard.md`](../parano1d-demo-storyboard.md). It is a
-creative/evidence document only: no adapter implementation, video composition,
-funded transaction or submission action has started. Its central capture
-requirements are the valid GO, evidence STOP with no chain spend, direct
-bypass outcome, recovery path if implemented, independent verification output,
-and explicit existing-vs-January truth tags.
+[`../parano1d-demo-storyboard.md`](../parano1d-demo-storyboard.md), and the
+field/competition plan with metrics, outreach drafts and evidence criteria is
+in [`../parano1d-field-plan.md`](../parano1d-field-plan.md). Both are
+creative/planning documents only: no adapter implementation, video
+composition, funded transaction or submission action has started. The central
+capture sequence is the valid GO with one submission, the unresolved-retry
+STOP, the reconciled original plus already-paid STOP, the direct bypass
+outcome, recovery if implemented, independent verification output, and
+explicit existing-vs-January truth tags.
+
+The narrow Noidium test-network access request sent 2026-12-25 is still
+pending a reply, and no NOID has been acquired, approved or spent.
 
 ## Questions still open
 

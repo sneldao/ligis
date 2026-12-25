@@ -21,7 +21,12 @@ The following existed before the build window:
 - existing public web surfaces, including `https://ligis.vercel.app/` and its
   gate/demo pages;
 - prior hackathon documentation, evidence artifacts and deployment scripts;
+- existing procurement fixture cases and retry/ambiguity tests
+  (`packages/procurement/test/procurement.test.ts`);
 - BEYONDQUANTUM registration copy, cover artwork and logo;
+- December 2026 positioning and planning material: the field/competition
+  analysis, competitive positioning copy, demo storyboard, community-update
+  and partner-outreach drafts (unsent);
 - read-only Parano1d feasibility research, public-source analysis, public API
   analysis, network-access research and documentation of test-environment
   constraints;
@@ -42,7 +47,8 @@ completed during the build window:
   contract terms;
 - object creation, funding, exact-instance discovery, preview-bound calls,
   status reads and receipt export/verification;
-- the valid-GO, STOP, bypass-constraint and recovery judge path;
+- the GO, unresolved-retry STOP, already-paid STOP, bypass-constraint and
+  conditional recovery judge path;
 - the public evidence surface used for the demo;
 - setup instructions and negative-path tests specific to the Parano1d
   integration;

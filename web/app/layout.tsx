@@ -4,7 +4,11 @@ import localFont from "next/font/local";
 import { ConditionalProviders } from "@/components/ConditionalProviders";
 import { CommandPalette } from "@/components/CommandPalette";
 import { GlobalDock } from "@/components/GlobalDock";
-import { SITE_URL } from "@/lib/site";
+import {
+  SITE_DESCRIPTION as DESCRIPTION,
+  SITE_TITLE as TITLE,
+  SITE_URL,
+} from "@/lib/site";
 import "./globals.css";
 
 const LIGIS_FAVICON = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -40,10 +44,6 @@ const jetbrains = localFont({
   display: "swap",
 });
 
-const TITLE = "Ligis — gate the payment before your agent makes it";
-const DESCRIPTION =
-  "Evidence-based payment control for autonomous finance: every payment is checked against what the agent was actually hired to do before money moves. Right payee, right amount, in scope, plus a verified-payee credential read — one call returns GO or STOP with full provenance.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/opengraph-image",
-        alt: "Ligis — gate the payment before money moves",
+        alt: TITLE,
       },
     ],
   },

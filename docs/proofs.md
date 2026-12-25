@@ -21,11 +21,17 @@ CI on every push and weekly cron.
 
 ### 2. The procurement controller — order-bound payment control
 
-`pnpm demo:airwallex` — order in, payment decision (GO/STOP/REVIEW),
-executor holds Airwallex credentials, decision linked to transfer and
-settlement. Last verified run: 2026-11-27
-(`scripts/lastrun/airwallex-procurement-demo.lastrun.txt`).
-**Freshness rule: re-run before citing in any external document.**
+A payout times out. Ligis holds the amount committed and blocks a second
+request for the same invoice while the outcome is unknown; only after
+reconciliation and fresh checks does a replacement get GO, and an already
+paid invoice stays blocked. Verify from a checkout with dependencies
+installed — no wallet or payment credentials needed:
+
+```sh
+node --import tsx --test packages/procurement/test/procurement.test.ts
+```
+
+On 2026-12-25 all 19 procurement tests passed against fixtures, including the paid-invoice, ambiguous-transfer and concurrent-request cases. This is not live settlement. The separate `pnpm demo:airwallex` command can use the Airwallex sandbox when credentials are configured. Its [archived fixture transcript](../scripts/lastrun/airwallex-procurement-demo.lastrun.txt) is a different run, not fresh evidence. Re-run before citing it externally.
 
 ### 3. The Jev intent layer — reflexes on the payment path
 

@@ -1,7 +1,7 @@
 # Ligis
 
-> **Evidence-based payment control for autonomous finance.**
-> **Ligis makes sure finance agents pay for what the business actually authorized, not simply what an agent requests.**
+> **Payment control for finance agents.**
+> **Your agent has permission to spend. Should it pay this invoice again?**
 > **Order-bound checks (supplier destination, price tolerance, duplicate invoice, unresolved retry, mandate) enforced on the Airwallex payout path.**
 > **Also live:** the stateless pre-payment gate on Pharos + Casper + Monad (right payee, right amount, in scope, verified payee).
 > **Hackathon and program entries:** indexed in [`docs/hackathons/`](docs/hackathons/README.md); evidence in [`docs/proofs.md`](docs/proofs.md).
@@ -13,7 +13,7 @@ Ligis to pay against that order, and `packages/procurement` checks the
 request against the order and its payment history, returning `GO`, `STOP`
 or `REVIEW`. Ligis's executor holds the Airwallex credentials and calls
 `transfers/create` only on `GO`. Each decision is linked to its transfer
-and final settlement state. Run it: `pnpm demo:airwallex`.
+and final settlement state. The full `pnpm demo:airwallex` demo can use the Airwallex sandbox when credentials are configured.
 
 **The stateless gate.** A single API call — `POST /api/gate` — returns `GO` or
 `STOP` before your agent's wallet pays a stranger. Decisions are built
@@ -21,6 +21,16 @@ from four signals — right payee, right amount, in scope, verified payee —
 evaluated concurrently, with the chain-agnostic credential read as one
 of them, never the whole answer. Positioning, glossary, and measured
 claims: [`docs/positioning.md`](docs/positioning.md).
+
+### Check the retry case without moving money
+
+A payout times out. The supplier and amount still match, and there is room in the budget. The controller keeps the amount committed and stops a fresh request for the same invoice while the outcome is unknown. A confirmed failure allows a replacement after fresh checks. An already paid invoice stays blocked.
+
+After `pnpm install`, run the [procurement tests](packages/procurement/test/procurement.test.ts) with the in-memory ledger and fixture rail. No wallet or payment credentials are needed:
+
+```sh
+node --import tsx --test packages/procurement/test/procurement.test.ts
+```
 
 ## Quick start
 

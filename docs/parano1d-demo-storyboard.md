@@ -5,20 +5,23 @@
 > demo surface, video composition, funded network use, or final submission.
 > **Target:** 174–178 seconds, never over the three-minute cap.
 
-The working film title is **“The payment that hit the wall.”**
+The working film title is **“One invoice. One payment.”**
 
-Its job is not to make Parano1d look like a generic payment rail. Its job is
-to make the judge feel the central split in the first ten seconds and remember
-it after the video ends:
+Its job is to make the judge answer the central question before the reveal:
+the response to a payout is missing and the budget could cover a second
+payment — would you press Pay again? The split the film must leave behind:
 
 > **Ligis asks whether the payment may happen. Parano1d asks whether it can
 > stay inside the mandate.**
 
 The film must never imply that consensus understands invoices, suppliers or
-business evidence. It shows two different failure catches:
+business evidence, and never that a missing response means a failed payment.
+It shows three different catches:
 
-1. Ligis catches evidence failures before money is offered.
-2. Parano1d catches mandate escapes even when Ligis is bypassed.
+1. Ligis catches evidence failures before money is offered — including a
+   fresh request for the same invoice while the first is unresolved.
+2. Reconciliation, not a blind retry, resolves a missing response.
+3. Parano1d catches mandate escapes even when Ligis is bypassed.
 
 ## 1. What we reviewed and what to reuse
 
@@ -27,13 +30,14 @@ business evidence. It shows two different failure catches:
 | Ligis cross-chain demo (`video/ligis-demo/ligis-demo.mp4`, 1:48)                     | Restrained editorial typography; mono evidence panels; Playwright captures; segmented ElevenLabs voiceover; exact on-chain claims    | Keep the Ligis visual authority and exact-evidence discipline, but add more motion and a stronger narrative device                    |
 | Ligis GenLayer tank (`videos/ligis-genlayer-tank/ligis-genlayer-tank.mp4`, 1:00)     | Short thesis statements, GO/STOP contrast, very little wasted time                                                                   | Keep the compression. One sentence per idea; no architecture tourism                                                                  |
 | Ligis Vultr Arena capture (`videos/ligis-vultr-arena/capture/arena.mp4`, 43s silent) | Live adversarial flow, “write the attack yourself,” exact event timings in `events.json`, judge responses preserved as JSON          | Make the bypass attempt feel interactive and dangerous; capture timing markers for edit/sound synchronization                         |
-| Slopstream final demo (61s)                                                          | Immediate problem hook, bold type, short real-product clips, simple endcard, deterministic ffmpeg assembly                           | Open with the hostile payment before explaining anything; interleave real UI early rather than saving it all for the middle           |
+| Slopstream final demo (61s)                                                          | Immediate problem hook, bold type, short real-product clips, simple endcard, deterministic ffmpeg assembly                           | Open with the unanswered payout before explaining anything; interleave real UI early rather than saving it all for the middle         |
 | FutureSelves demos (98s and 2:09)                                                    | HyperFrames subcompositions, consistent motif, ambient sound, word-timed captions, deliberate negative space                         | Use HyperFrames as the final composition system; use captions and breathing room instead of dense narration                           |
 | DataBard / Elcaro review films                                                       | Top scene index, persistent bottom narration strip, small evidence chips, memorable turns (“Go means go”), deterministic/model split | Use scene labels such as `MAY? / EVIDENCE` and `CAN? / MANDATE`; keep a quiet bottom caption strip so judges never get lost           |
 | Recliner Agentware postmortem                                                        | The loss was partly an evidence-packaging loss: strong machinery was not obvious enough to judges                                    | Treat evidence presentation as part of the product demo. The artifact trail must be visible, timestamped and independently verifiable |
 
 The synthesis: **DataBard's clarity, FutureSelves' pacing, Arena's adversarial
-proof, Slopstream's hook, and Ligis's editorial restraint.**
+proof, Slopstream's hook, and Ligis's editorial restraint — pointed at one
+question the viewer can answer: would you press Pay again?**
 
 ## 2. Creative concept
 
@@ -47,14 +51,16 @@ left-to-right through two worlds:
 - **Night world — Parano1d / mandate**: dark stage, mono object state, hard
   horizontal budget rail. Question at the top: `CAN?`
 
-The same ledger strip is used in all four payment moments:
+The same ledger strip is used in all five payment moments:
 
-1. valid payment — crosses both worlds;
-2. evidence failure — stops in the paper world and never reaches the night
-   world;
-3. bypass attempt — jumps directly into the night world and hits the budget
-   rail;
-4. recovery — the remaining balance returns to the business side.
+1. valid payment — crosses both worlds once;
+2. unresolved retry — a second strip for the same invoice stops in the paper
+   world while the first strip's outcome is still unknown;
+3. paid duplicate — after the original reconciles, the retry stops for a
+   different reason: the invoice is already paid;
+4. bypass attempt — a strip jumps directly into the night world and hits the
+   budget rail;
+5. recovery — the remaining balance returns to the business side.
 
 That recurring strip makes the security model legible without a diagram-heavy
 explainer. The “wall” is not a metaphorical red cross; it is the visible
@@ -129,20 +135,21 @@ Sound:
 ## 4. Timed storyboard
 
 The timing assumes a 174–178 second final cut. If the implementation evidence
-runs long, compress scene 2 first, then scene 7. Never compress the bypass
-proof so far that judges cannot tell what happened.
+runs long, compress the split (0:10–0:28) first, then the bypass tail
+(1:46–2:20). Never compress the STOP/reconciliation proof so far that judges
+cannot tell a second submission never happened.
 
-|      Time | Scene                             | Picture                                                                                                                                                                                                              | Narration purpose                                                                                                           | Required evidence on screen                                                                                                                         |
-| --------: | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00–0:10 | **Cold open — the wall**          | Night stage. A mono payment strip marked `DIRECT CALL / GATE SKIPPED` accelerates toward the terracotta budget rail. Freeze on impact.                                                                               | “This payment never asks Ligis. It goes straight for the budget.”                                                           | Placeholder-only in the opening: `over-cap attempt`; exact amount appears later. Do not invent a rejection receipt for the hook.                    |
-| 0:10–0:28 | **The split**                     | Match-cut backward from the frozen strip. Screen divides: paper `MAY? / EVIDENCE` and night `CAN? / MANDATE`. Title: “Ligis on Parano1d.”                                                                            | State the thesis: evidence decides whether payment may happen; the contract decides it cannot exceed the mandate.           | Small tags: `EXISTING LIGIS` and `JANUARY BUILD`.                                                                                                   |
-| 0:28–0:47 | **The mandate becomes an object** | A business order/mandate in the existing Ligis world transforms into compact contract terms. Show the template name and authority split without exposing secrets.                                                    | A narrow approved order is mapped to a bounded Parano1d period-budget object; spending and recovery authority are separate. | Order/mandate id, `period_budget_wallet` or fallback `allowance_wallet`, opening hex/terms, authority-model diagram.                                |
-| 0:47–1:22 | **Act I — valid invoice**         | Evidence rows resolve one at a time: right payee, right amount, no duplicate, retry state clean. `GO` in sage. The payment strip crosses into the night world, stays below the rail, and the object receipt appears. | The honest payment is not merely allowed; it is bounded, settled and receipted.                                             | Ligis decision artifact, funding/inclusion evidence, accepted call/payment receipt, object state after settlement.                                  |
-| 1:22–1:46 | **Act II — evidence failure**     | The same flow restarts, but one fact changes: wrong payee or inflated amount. The affected row turns revoke. The strip stops in the paper world.                                                                     | Ligis stops evidence failures before any chain spend. The key proof is the non-event.                                       | STOP decision with plain-language reason; before/after object state or ledger showing no spend.                                                     |
-| 1:46–2:20 | **Act III — bypass attempt**      | “Now cheat.” A terminal/direct-call path skips Ligis. The strip jumps straight into the night world and hits the rail. Hold long enough to read the exact error/status and object state.                             | No policy server is involved. The contract itself is the hard boundary.                                                     | Raw direct-call command shape (redacted as needed), exact rejection/constraint outcome, before/after object state, block/height/tx evidence if any. |
-| 2:20–2:36 | **Act IV — recovery**             | Authority split returns. The business recovery side closes or recovers the unused balance; the agent spending side cannot perform that action.                                                                       | Spending authority was bounded; control never left the business.                                                            | Recovery transaction/receipt, authority labels, final object state. Only include if actually implemented.                                           |
-| 2:36–2:52 | **The receipt wall**              | A fast but readable montage: decision JSON, opening hex, funding receipt, GO receipt, STOP no-spend proof, bypass outcome, recovery receipt, independent verify command.                                             | Every claim is an artifact, not a narration claim.                                                                          | Artifact filenames and hashes/ids; independent verification output.                                                                                 |
-| 2:52–2:58 | **Endcard**                       | Quiet paper endcard. One sentence, then project/repo/live links. Leave 2–4 seconds of silence/room tone.                                                                                                             | “Evidence decides. The mandate holds.”                                                                                      | Final disclosure line: substantive Parano1d integration built January 1–14; pre-existing Ligis surfaces disclosed.                                  |
+|      Time | Scene                               | Picture                                                                                                                                                                         | Narration purpose                                                                                                | Required evidence on screen                                                                                                                         |
+| --------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:10 | **Cold open — Pay again?**          | Paper. Same invoice, same amount, plenty of budget. The first response is missing. Freeze on “Pay again?” before the second strip crosses.                                      | The viewer answers before the film does.                                                                         | Placeholder-only: `first response missing`. Use actual footage later in the edit, never a fabricated outage.                                        |
+| 0:10–0:28 | **The split**                       | `MAY? / EVIDENCE` and `CAN? / MANDATE` divide; rewind to the order. Title: “Ligis on Parano1d.”                                                                                 | Evidence decides whether payment may happen; the contract bounds the money.                                      | Small tags: `EXISTING LIGIS` and `JANUARY BUILD`.                                                                                                   |
+| 0:28–0:47 | **The mandate becomes an object**   | The approved order transforms into compact contract terms; label who controls spending and recovery authority.                                                                  | Distinguish a single operator wallet from actual independence: label who really controls spending and recovery.  | Order/mandate id, `period_budget_wallet` or fallback `allowance_wallet`, opening terms, authority labels.                                           |
+| 0:47–1:22 | **Act I — GO, one submission**      | Evidence rows resolve; `GO`; the strip crosses; exactly one submission leaves.                                                                                                  | A lost acknowledgement is not a failure; the commitment is retained, not retried.                                | Ligis decision artifact, submission/call id. If the response is deliberately delayed, tag `CONTROLLED FAULT` — never “network failure.”             |
+| 1:22–1:46 | **Act II — same invoice, retried**  | A second strip for the same invoice stops in paper: unresolved. The original reconciles to its receipt; another retry stops again: already paid.                                | Count one submission, not zero balance movement: the original may confirm during STOP.                           | Unresolved STOP and paid-duplicate STOP reasons; the reconciliation artifact. Terminal failure/replacement is an alternative branch, not this path. |
+| 1:46–2:20 | **Act III — bypass over the limit** | “Now cheat.” The strip jumps straight into the night world and hits the rail. Hold long enough to read where enforcement occurred.                                              | Distinguish local preview refusal, submission and confirmed outcome; an in-limit bypass could still get through. | Raw direct-call shape (redacted as needed), exact outcome and enforcement point, before/after object state, block/height/tx evidence if any.        |
+| 2:20–2:36 | **Act IV — recovery**               | The recovery authority closes or recovers the remainder; the spending side cannot.                                                                                              | Only if proved — name the actual operator, no custody overclaim.                                                 | Recovery transaction/receipt, authority labels, final object state. Only include if actually demonstrated.                                          |
+| 2:36–2:52 | **The receipt wall**                | Fast but readable montage: decision JSON, opening hex, funding receipt, attempt trace, reconciliation, both STOP reasons, bypass outcome, recovery, independent verify command. | Every claim is an artifact, not a narration claim.                                                               | Artifact filenames and hashes/ids; independent verification output.                                                                                 |
+| 2:52–2:58 | **Endcard**                         | Quiet paper endcard. One sentence, then project/repo/live links. Leave 2–4 seconds of silence/room tone.                                                                        | “One invoice. One payment.”                                                                                      | Final disclosure line: substantive Parano1d integration built January 1–14; pre-existing Ligis surfaces disclosed.                                  |
 
 The preferred final duration is about **2:55–2:58**. The table is a maximum
 envelope, not a mandate to fill the cap; the edit should leave air rather than
@@ -155,71 +162,55 @@ implemented behavior and evidence before recording. If the contract constrains
 rather than explicitly rejects, say exactly that.
 
 ```text
-This payment never asks Ligis.
-It goes straight for the budget.
-Watch what happens.
+One invoice. Enough budget to pay it twice.
+The first request timed out. Would you press Pay again?
 
-It does not get through.
+A budget tells us how much an agent can spend. It cannot tell us whether this supplier is still owed money.
+Ligis checks the order and its payment history. Parano1d enforces the limits on the funds.
 
-Ligis on Parano1d is built on a simple split.
-Evidence decides whether a payment may happen.
-The contract decides it can never exceed the mandate.
+Here is the approved order. One supplier, an agreed price and a deadline.
+Here are the funded terms: [template and actual limits].
+[Who controls spending and recovery.]
 
-A business approves one narrow order:
-this supplier, this amount, this period.
-Ligis already knows how to test that evidence.
-In the January build, the approved mandate is also opened as a
-Parano1d [period-budget / allowance] object,
-with spending authority separated from recovery authority.
+The destination matches. The amount is right. No earlier attempt is outstanding.
+Ligis says GO. Watch the first request leave.
+[Describe the actual missing or delayed response and any controlled fault.]
+We do not know yet whether the payment went through. The money stays committed.
 
-First, the honest case.
-The invoice matches the supplier.
-The amount is inside the mandate.
-It is not a duplicate, and the retry state is clean.
-Ligis returns GO.
-Only then does the agent call the funded object.
-The payment settles inside the budget —
-and the receipt is exported.
+Now the agent tries again. New request, same invoice.
+There is room in the budget. Ligis still says STOP.
+Watch the submission count. Just one.
+[Show how the original was reconciled and verified.]
+Try once more. Still STOP, but the reason has changed. This invoice is paid.
 
-Now change one fact.
-The payee is wrong.
-Ligis stops before any chain spend.
-The important evidence is the non-event:
-object state before and after is unchanged.
+What if the agent skips Ligis altogether?
+A payment inside the limits could still get through. This one asks for more than the mandate allows.
+[Exact outcome and where enforcement occurred.]
+[Recovery authority, timing and verified result, if demonstrated.]
 
-Now the hostile case.
-The agent skips Ligis entirely
-and calls Parano1d directly for more than the remaining mandate.
-There is no policy server to save it.
-The contract itself is the boundary.
-[exact enforced outcome, copied from the actual receipt or error].
-The object state proves the budget held.
-
-When the business is done, the recovery authority closes the loop
-and reclaims the unused balance.
-Spending authority was bounded.
-Control never left the business.
-
-Every step leaves a judge-readable artifact:
-decision, opening hex, funding receipt, accepted call,
-STOP with no spend, bypass outcome, recovery,
-and an independent verification command.
-
-Ligis: evidence-bound agent payments on Parano1d.
-Evidence decides.
-The mandate holds.
+Follow the invoice back to the decision, the funded contract and the receipt.
+[Independent verification result.]
+One invoice. One payment.
 ```
 
 Recording guidance:
 
-- the skeleton is 274 words, about 2:10–2:17 at a calm 120–130 wpm; that is
-  intentional, leaving roughly 40 seconds for evidence moments, impact pauses
-  and captions to breathe;
-- approximately 260–290 spoken words is enough; silence is part of the demo;
-- speak at a calm technical-documentary pace, not a launch-trailer pace;
-- leave a half-beat after “It does not get through,” “Now cheat,” and “The
-  important evidence is the non-event”;
-- never read hex or long ids aloud; let captions and evidence chips carry them.
+- speak at a calm technical-documentary pace; silence and the evidence pauses
+  are part of the demo, not a budget to fill;
+- keep every bracketed placeholder until its artifact exists — a placeholder
+  is a slot for real evidence, never a licence to invent a claim;
+- leave a half-beat after “Would you press Pay again?”, “Ligis still says
+  STOP,” and “This invoice is paid.”;
+- never read hex, addresses or long ids aloud; let captions and evidence
+  chips carry them;
+- keep one continuous take for the security-critical moments — the GO
+  submission, both STOPs, the reconciliation and the bypass outcome;
+- if the unresolved sequence cannot be proven on the chosen network, show the
+  existing unresolved-attempt fixture separately. On the real network, show
+  one confirmed payment and a subsequent duplicate request stopped by Ligis
+  **before** submission. Never pay the duplicate or imply the chain detects
+  invoices. Label both sources; do not splice them into one run. If no
+  evidence exists, remove the claim rather than staging it.
 
 ## 6. Evidence-capture matrix
 
@@ -227,24 +218,25 @@ Create a January evidence directory such as
 `docs/parano1d-evidence/demo-YYYY-MM-DD/`. Exact filenames can change, but the
 artifact roles should not.
 
-| Artifact                          | Capture                                                                                                         | Why it matters                                                   |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `00-run-manifest.json`            | Date/time, git commit, dirty-tree state, node/network/height/ABI, template, demo account roles, artifact hashes | Proves when and how the demo was produced                        |
-| `01-order-mandate.json`           | Narrow order/mandate input used by the demo; no secrets                                                         | Connects the business evidence to the contract object            |
-| `02-contract-terms.hex` + `.json` | Exact opening hex/terms and template parameters                                                                 | Judges can inspect the actual mandate shape                      |
-| `03-funding-receipt.json`         | Funding transaction/id, inclusion/confirmation evidence, amount and fee                                         | Proves the object was really funded                              |
-| `04-valid-decision.json`          | Ligis GO decision and signal ledger before chain call                                                           | Separates evidence enforcement from chain enforcement            |
-| `05-valid-chain-receipt.json`     | Accepted payment/call receipt and post-call object state                                                        | Proves valid spend settled inside the mandate                    |
-| `06-stop-decision.json`           | Ligis STOP decision and reason for wrong payee/amount/duplicate case                                            | Proves evidence-layer catch                                      |
-| `07-stop-no-spend.json`           | Object/ledger state before and after STOP                                                                       | Proves no chain spend followed the evidence failure              |
-| `08-bypass-attempt.json`          | Direct over-budget request parameters and path that skips Ligis                                                 | Defines the hostile test precisely                               |
-| `09-bypass-outcome.json`          | Exact error/status/receipt/object diff for the bypass                                                           | The central Parano1d proof                                       |
-| `10-recovery-receipt.json`        | Recovery/close transaction and final object state                                                               | Proves business recovery path, if implemented                    |
-| `11-independent-verification.txt` | Command and output verifying receipts without the originating UI                                                | Makes the evidence inspectable rather than theatrical            |
-| `12-authority-model.json`         | Public authority roles and key separation; no private key material                                              | Prevents custody overclaiming                                    |
-| `13-build-window.log`             | January timestamps, commit ids and artifact creation times                                                      | Supports the build-period disclosure                             |
-| `capture/events.json`             | Timestamped UI/terminal events: go shown, stop shown, bypass sent, outcome shown, recovery shown                | Aligns edit cuts, captions and sound cues like the Arena capture |
-| `capture/*.log` / `*.txt`         | Raw terminal and app logs with secrets redacted                                                                 | Backup evidence when a screen capture is ambiguous               |
+| Artifact                          | Capture                                                                                                                                                                                                                  | Why it matters                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `00-run-manifest.json`            | Date/time, git commit, dirty-tree state, node/network/height/ABI, template, demo account roles, artifact hashes                                                                                                          | Proves when and how the demo was produced                                                            |
+| `01-order-mandate.json`           | Narrow order/mandate input used by the demo; no secrets                                                                                                                                                                  | Connects the business evidence to the contract object                                                |
+| `02-contract-terms.hex` + `.json` | Exact opening hex/terms and template parameters                                                                                                                                                                          | Judges can inspect the actual mandate shape                                                          |
+| `03-funding-receipt.json`         | Funding transaction/id, inclusion/confirmation evidence, amount and fee                                                                                                                                                  | Proves the object was really funded                                                                  |
+| `04-valid-decision.json`          | Ligis GO decision and signal ledger before chain call                                                                                                                                                                    | Separates evidence enforcement from chain enforcement                                                |
+| `05-valid-chain-receipt.json`     | Eventual accepted payment/call receipt and post-call object state                                                                                                                                                        | Proves the original attempt settled — not proof at GO; a missing response leaves the outcome unknown |
+| `06-stop-unresolved.json`         | Ligis STOP decision and reason while the first attempt on the same invoice is unresolved (new request id)                                                                                                                | Proves the evidence layer blocks a second payout, not just a replay                                  |
+| `07-stop-duplicate.json`          | Ligis STOP decision with the distinct already-paid reason after the original reconciles                                                                                                                                  | Separates “unresolved” from “paid” — different STOP reasons, both evidence-layer                     |
+| `08-bypass-attempt.json`          | Direct over-budget request parameters and path that skips Ligis                                                                                                                                                          | Defines the hostile test precisely                                                                   |
+| `09-bypass-outcome.json`          | Exact error/status/receipt/object diff for the bypass                                                                                                                                                                    | The central Parano1d proof                                                                           |
+| `10-recovery-receipt.json`        | Recovery/close transaction and final object state                                                                                                                                                                        | Proves business recovery path, if implemented                                                        |
+| `11-independent-verification.txt` | Command and output verifying receipts without the originating UI                                                                                                                                                         | Makes the evidence inspectable rather than theatrical                                                |
+| `12-authority-model.json`         | Public authority roles and key separation; no private key material                                                                                                                                                       | Prevents custody overclaiming                                                                        |
+| `13-build-window.log`             | January timestamps, commit ids and artifact creation times                                                                                                                                                               | Supports the build-period disclosure                                                                 |
+| `14-reconciliation.json`          | Correlation ids for the first request and its retry, request state/time, retained commitment, submission count = 1; then the separate post-settlement duplicate check and both STOP reasons (unresolved vs already-paid) | Binds the two attempts to one invoice and proves no second submission                                |
+| `capture/events.json`             | Timestamped UI/terminal events: go shown, retry request shown, unresolved stop, reconciliation shown, paid-duplicate stop, bypass submitted (only if actually broadcast), outcome shown, recovery shown                  | Aligns edit cuts, captions and sound cues like the Arena capture                                     |
+| `capture/*.log` / `*.txt`         | Raw terminal and app logs with secrets redacted                                                                                                                                                                          | Backup evidence when a screen capture is ambiguous                                                   |
 
 Evidence rules:
 
@@ -260,16 +252,17 @@ Evidence rules:
 
 ### Capture surfaces
 
-| Shot                 | Preferred capture                                                                                     | Backup                                                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Cold open            | Re-time the real bypass outcome in the edit; use actual terminal/object footage for the impact moment | Use a stylized ledger-strip recreation only if the real outcome is visually illegible, and label it as a recreation |
-| Mandate setup        | Browser capture of the actual January demo surface                                                    | High-res terminal capture of the exact mapping command plus formatted terms                                         |
-| Valid GO             | One continuous browser/terminal take from decision through object receipt                             | Split into decision take and chain receipt take, with the same mandate id visible in both                           |
-| Evidence STOP        | One continuous take from mutated invoice through STOP, followed by object-state before/after          | Static artifact panels with hairline transitions                                                                    |
-| Bypass               | Continuous terminal take: prepare, submit/directly call, outcome, object state                        | Browser capture if the node/wallet surface is more legible                                                          |
-| Recovery             | Continuous terminal/wallet take with independent authority label                                      | Artifact montage if wallet UX is too noisy                                                                          |
-| Verification         | Terminal take of the independent command and output                                                   | Typed transcript plus the raw output artifact                                                                       |
-| Endcard/receipt wall | HyperFrames composition fed by real artifact filenames and values                                     | ffmpeg deterministic text overlays as fallback                                                                      |
+| Shot                 | Preferred capture                                                                                              | Backup                                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Cold open            | Paper-world freeze on “Pay again?”; use real missing-response footage from the run                             | Stylized ledger-strip recreation only if the real footage is illegible — labelled as a recreation; never a fabricated outage          |
+| Mandate setup        | Browser capture of the actual January demo surface                                                             | High-res terminal capture of the exact mapping command plus formatted terms                                                           |
+| Valid GO             | One continuous browser/terminal take from decision through the single submission                               | Split into decision take and submission take, with the same mandate/invoice id visible in both                                        |
+| Retry STOPs          | One continuous take: fresh request for the same invoice → unresolved STOP → reconciliation → already-paid STOP | Split takes that keep correlation ids visible; a clearly tagged fixture for the decision side only if the network cannot reproduce it |
+| Reconciliation       | Terminal/artifact take of the attempt trace: correlation ids, retained commitment, submission count            | `14-reconciliation.json` panel with hairline transitions                                                                              |
+| Bypass               | Continuous terminal take: prepare, submit/directly call, outcome, object state                                 | Browser capture if the node/wallet surface is more legible                                                                            |
+| Recovery             | Continuous terminal/wallet take with independent authority label                                               | Artifact montage if wallet UX is too noisy                                                                                            |
+| Verification         | Terminal take of the independent command and output                                                            | Typed transcript plus the raw output artifact                                                                                         |
+| Endcard/receipt wall | HyperFrames composition fed by real artifact filenames and values                                              | ffmpeg deterministic text overlays as fallback                                                                                        |
 
 ### Recording rules carried forward from prior demos
 
@@ -282,8 +275,9 @@ Evidence rules:
   the outcome has been visible long enough to read.
 - Save raw takes before cropping or punch-in editing.
 - Record an event-timing file during capture, as the Arena demo did, so GO,
-  STOP, bypass submit, outcome and recovery can be hit precisely with sound
-  and captions.
+  the retry request, both STOPs, the reconciliation, bypass submit (if
+  broadcast), outcome and recovery can be hit precisely with sound and
+  captions.
 - Do not perform funded mainnet actions until the user explicitly approves the
   funding route, amount and custody model.
 
@@ -293,6 +287,10 @@ Use **HyperFrames** for the final composition. It is already the strongest
 local fit from the FutureSelves work: deterministic HTML/GSAP timelines,
 subcompositions, caption timing, lint/inspect/snapshot/render workflow, and a
 1080p MP4 output path.
+
+HyperFrames Pro is available only for sanitized media and only after explicit
+approval. Do not upload raw captures, secrets or spend render credits during
+December.
 
 Recommended January pipeline:
 
@@ -354,6 +352,13 @@ workflow.
 - **No custody overclaim.** Label operator wallet/node use honestly. Do not
   imply independent browser recovery unless arbitrary contract signing is
   implemented and proven.
+- **No unresolved bluff.** If a timeout cannot be reproduced on the chosen
+  network, show the existing unresolved-attempt fixture
+  separately. On the real network, show one confirmed payment and a
+  subsequent duplicate request stopped by Ligis **before** submission. Never
+  pay the duplicate or imply the chain detects invoices. Label both sources;
+  do not splice them into one run. If no evidence exists, the claim leaves
+  the film.
 - **No consensus overclaim.** Parano1d bounds money; it does not know whether
   an invoice is genuine. Ligis evidence handles that layer.
 - **Pre-existing work visible.** Keep `EXISTING LIGIS` and `JANUARY BUILD`

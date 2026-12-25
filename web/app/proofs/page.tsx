@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 const BENCH = [
   {
+    id: "gate",
     name: "The production gate",
     claim:
       "Live credential verification under on-chain accreditation enforcement. Pick the casper-testnet samples: the verified agent passes, the rwa.accredited fixture passes only because its issuer is accredited on-chain.",
@@ -26,14 +27,17 @@ const BENCH = [
     action: "Try it",
   },
   {
+    id: "procurement",
     name: "The procurement controller",
     claim:
-      "Order-bound payment control: an agent asks to pay against what the business agreed to buy, and the controller returns GO, STOP or REVIEW against the order and its payment history — never a prompt, deterministic code. Terminal demo: pnpm demo:airwallex.",
-    freshness: "Last verified run 2026-11-27.",
-    href: null,
-    action: null,
+      "A payout times out. Ligis keeps the amount committed against the budget and blocks a second request for the same invoice. In the fixture, the first transfer then fails. Only after reconciliation and fresh checks does a replacement get GO.",
+    freshness:
+      "Fixture rail, not live settlement. From the repository after pnpm install: node --import tsx --test packages/procurement/test/procurement.test.ts",
+    href: "https://github.com/sneldao/ligis/blob/main/packages/procurement/test/procurement.test.ts#L258-L303",
+    action: "Read the retry test",
   },
   {
+    id: "intent",
     name: "The intent layer",
     claim:
       "Every gate decision carries a typed GO/STOP intent verdict from Jev — scope consistency, amount plausibility, payee match, request normality — measured at 75–160 ms in production, failing open to SKIPPED rather than a silent GO.",
@@ -129,14 +133,18 @@ export default function ProofsPage() {
       <Rule className="mt-14" />
       <ol className="mt-10 flex flex-col gap-12">
         {BENCH.map((b, i) => (
-          <li key={b.name} className="flex flex-col gap-2">
+          <li
+            key={b.name}
+            id={b.id}
+            className="flex scroll-mt-28 flex-col gap-2"
+          >
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-terra">
               Artifact {i + 1} · {b.name}
             </p>
             <p className="font-serif text-lg leading-relaxed text-ink">
               {b.claim}
             </p>
-            <p className="font-mono text-[11px] leading-relaxed text-ink-quiet">
+            <p className="font-mono text-[11px] leading-relaxed break-words text-ink-quiet">
               {b.freshness}
             </p>
             {b.href ? (

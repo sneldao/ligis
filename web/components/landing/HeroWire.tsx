@@ -14,8 +14,14 @@ const TRAFFIC: WireItem[] = [
   {
     vendor: "Northwind Data",
     amount: "$1,200",
-    note: "Contracted payee, in budget",
+    note: "INV-42 · Order matches",
     verdict: "GO",
+  },
+  {
+    vendor: "Northwind Data",
+    amount: "$1,200",
+    note: "INV-42 · Retry on hold",
+    verdict: "STOP",
   },
   {
     vendor: "Kestrel Compute",
@@ -75,14 +81,14 @@ export function HeroWire() {
     >
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-fog-quiet">
-          Agent payments · sample traffic
+          Sample invoice checks
         </span>
         <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-fog-quiet">
           <span
             className="size-1.5 motion-safe:animate-pulse rounded-full bg-signal"
             aria-hidden
           />
-          Gate
+          Ligis
         </span>
       </div>
 

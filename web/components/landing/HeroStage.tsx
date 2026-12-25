@@ -15,34 +15,40 @@ export function HeroStage() {
             className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal"
             style={{ ["--cascade-step" as string]: 0 }}
           >
-            Ligis · trust gate for agent payments
+            Ligis · payment control for finance agents
           </p>
           <h1
             id="hero-title"
             className="text-balance font-sans text-5xl font-medium leading-[1.02] tracking-tight text-fog sm:text-6xl lg:text-7xl"
             style={{ ["--cascade-step" as string]: 1 }}
           >
-            Your agent can be talked into anything.
+            Should your agent pay twice?
           </h1>
           <p
             className="max-w-md text-pretty text-lg leading-relaxed text-fog-quiet"
             style={{ ["--cascade-step" as string]: 2 }}
           >
-            Ligis checks every payment against what the agent was actually hired
-            to do: right payee, right amount, in scope, plus a verified-payee
-            credential read. <span className="text-good">GO</span> or{" "}
-            <span className="text-loss">STOP</span> before money moves.
+            The first payout timed out. The invoice still fits the budget. Ligis
+            checks the order and payment history, then blocks a second payout
+            until the first is resolved.
           </p>
           <div
             className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2"
             style={{ ["--cascade-step" as string]: 3 }}
           >
             <HeroCtaCounter
-              bucket="hero:gate"
-              href="#gate"
+              bucket="hero:proofs"
+              href="/proofs#procurement"
               className="font-mono text-xs uppercase tracking-[0.14em] text-fog underline decoration-terra decoration-2 underline-offset-8 transition-colors hover:text-terra-soft hover:decoration-terra-soft"
             >
-              Try the gate →
+              See the retry test →
+            </HeroCtaCounter>
+            <HeroCtaCounter
+              bucket="hero:gate"
+              href="#gate"
+              className="font-mono text-xs uppercase tracking-[0.14em] text-fog-quiet underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-fog hover:decoration-terra"
+            >
+              Try the stateless gate
             </HeroCtaCounter>
             <HeroCtaCounter
               bucket="hero:field"
@@ -51,25 +57,20 @@ export function HeroStage() {
             >
               Browse the live registry
             </HeroCtaCounter>
-            <HeroCtaCounter
-              bucket="hero:proofs"
-              href="/proofs"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-fog-quiet underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-fog hover:decoration-terra"
-            >
-              Inspect the evidence
-            </HeroCtaCounter>
           </div>
           <p
             className="pt-4 font-mono text-[11px] leading-relaxed text-fog-quiet"
             style={{ ["--cascade-step" as string]: 4 }}
           >
-            Judged by Jev (TypeSafe) and Vultr Inference · measured live under
+            The{" "}
             <Link
               href="/gate"
-              className="ml-1 underline decoration-rule decoration-1 underline-offset-4 hover:decoration-fog"
+              className="underline decoration-rule decoration-1 underline-offset-4 hover:decoration-fog"
             >
               /gate
-            </Link>
+            </Link>{" "}
+            check is stateless. Invoice history lives in the procurement
+            controller.
           </p>
         </div>
         <div className="landing-cascade">

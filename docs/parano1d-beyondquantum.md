@@ -15,7 +15,8 @@ Registration working materials:
 - operational/spike notes: [`agent-notes/parano1d.md`](agent-notes/parano1d.md);
 - three-minute demo storyboard/evidence plan: [`parano1d-demo-storyboard.md`](parano1d-demo-storyboard.md);
 - registration cover: [`../assets/parano1d/cover.png`](../assets/parano1d/cover.png);
-- registration logo: [`../assets/parano1d/logo.png`](../assets/parano1d/logo.png).
+- registration logo: [`../assets/parano1d/logo.png`](../assets/parano1d/logo.png);
+- field/competition plan: [`parano1d-field-plan.md`](parano1d-field-plan.md).
 
 ## Decision
 
@@ -66,24 +67,9 @@ Reference docs:
 
 ## Competitive position
 
-The public catalogue snapshot on 2026-12-24 already contains adjacent agent
-payment concepts, including Mandate, Aegis Agent SDK, ProofGuard and a
-governed agent treasury. Treat those as the direct competition.
+**One invoice, two attempts.** A valid payee and enough budget for two payments do not make the second payment justified. Show a new request for the same invoice while the first outcome is unknown, then reconcile. A same-key transport replay is a different problem.
 
-Ligis must not position itself as another spend-cap SDK. The differentiator is
-the combination:
-
-1. **order/evidence binding** — the payment is checked against what the
-   business actually agreed to buy;
-2. **chain-enforced hard boundary** — even a compromised or prompt-injected
-   agent cannot exceed the funded mandate;
-3. **verifiable receipts** — decision, contract call, payment and recovery are
-   independently inspectable;
-4. **existing product depth** — procurement controller, live gate, x402/MCP
-   surfaces and prior multi-chain evidence work.
-
-If the demo only proves “a cap exists,” it loses. It must prove “the evidence
-layer and the chain layer catch different failures.”
+[The field plan](parano1d-field-plan.md) covers the December snapshot, partner discovery and community voting. Leash and Governed Agent Treasury are direct Finance rivals. Mandate, Aegis Agent SDK and ProofGuard are adjacent Tools entries, not Finance rivals. A spending cap or invoice check alone is not unique. Show how the decision changes when the evidence changes and what the contract can still enforce without Ligis.
 
 ## Smallest credible build
 
@@ -113,14 +99,23 @@ Proposed vertical slice:
 
 ## Four-act judge demo
 
-1. **Valid invoice** — correct supplier, amount inside tolerance, no duplicate:
-   Ligis returns GO; the Parano1d payment/call settles; receipt appears.
-2. **Evidence failure** — wrong payee, inflated amount, duplicate invoice or an
-   unresolved prior attempt: Ligis returns STOP before any chain spend.
-3. **Bypass attempt** — the agent skips Ligis and tries to spend beyond the
-   mandate: the Parano1d contract remains the hard boundary.
-4. **Recovery** — the business recovery authority closes or recovers the unused
-   mandate balance; the receipt trail shows the complete lifecycle.
+1. **Valid invoice, one submission** — correct supplier, amount inside
+   tolerance, no duplicate, no outstanding attempt: Ligis returns GO; the agent
+   submits one Parano1d call. A missing or delayed acknowledgement is not a
+   failure: the commitment is retained and the outcome is reconciled, never
+   retried blind.
+2. **Same invoice, fresh request** — a new request for the same invoice
+   arrives while the first outcome is unknown: Ligis returns STOP with no
+   second submission, the original is reconciled to its receipt, and a later
+   retry returns the distinct already-paid STOP.
+3. **Bypass attempt** — the agent skips Ligis and requests more than the
+   mandate allows: the contract remains the hard boundary. Show where
+   enforcement actually occurred — local preview refusal, submission or
+   confirmed outcome — and say plainly that an in-limit unauthorized payment
+   can still get through without Ligis.
+4. **Recovery** — the business recovery authority closes or recovers the
+   unused mandate balance. Include only if actually demonstrated, with the
+   real operator named and no custody overclaim.
 
 The demo should explicitly label what is enforced by Ligis, what is enforced by
 Parano1d, and what remains operational trust (for example, who controls the
@@ -256,10 +251,15 @@ These are planning decisions, not implemented hackathon work:
 
 - exact opening hex / contract terms used in the demo;
 - funding transaction and confirmed inclusion evidence;
-- valid payment/call receipt;
-- Ligis STOP evidence with no chain spend;
-- bypass-attempt rejection or constraint evidence;
-- recovery transaction and exported receipt;
+- the eventual payment/call receipt for the valid attempt — proof of
+  settlement, not proof at GO;
+- the attempt trace: correlation ids, request state/time and retained
+  commitment, proving one submission while the first outcome was unresolved;
+- unresolved-attempt STOP evidence with no second submission;
+- reconciliation of the original to its receipt, then a separate
+  already-paid STOP;
+- bypass-attempt outcome evidence with the enforcement point named;
+- recovery transaction and exported receipt, if performed;
 - independent receipt verification command;
 - timestamps proving what was built January 1–14;
 - setup instructions sufficient for a judge to reproduce the flow.
