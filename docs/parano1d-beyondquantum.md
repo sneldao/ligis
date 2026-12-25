@@ -188,22 +188,44 @@ plan inside the January window:
 
 Initial answers from the December 25 remote probe:
 
-1. **Yes.** A disposable Daytona mainnet node became contract-active in about
-   70 seconds through snapshot sync. It reported mainnet height 426115, ABI 3,
-   runtime available and active at the next block.
-2. Contract term creation is free/local. Exact funding and call costs still
-   require the real transaction shape, but simple format-level fee probes were
-   about 0.009–0.0122 NOID at the observed low State occupancy.
-3. **Use a clearly labelled operator node as the baseline.** The hackathon
-   browser wallet has generic signing machinery, but its public contract flow
-   is hard-coded around voting vaults; arbitrary Ligis mandate calls remain
-   unproven.
-4. **Period budget remains the default product fit** for a mandate; allowance
-   is the simpler one-order fallback.
+- **Q1: yes.** A disposable Daytona mainnet node became contract-active in
+  about 70 seconds through snapshot sync. It reported mainnet height 426115,
+  ABI 3, runtime available and active at the next block.
+- **Q2:** contract term creation is free/local. Exact funding and call costs
+  still require the real transaction shape, but simple format-level fee probes
+  were about 0.009–0.0122 NOID at the observed low State occupancy.
+- **Q4: use a clearly labelled operator node as the baseline.** The hackathon
+  browser wallet has generic signing machinery, but its public contract flow is
+  hard-coded around voting vaults; arbitrary Ligis mandate calls remain
+  unproven.
+- **Q7: period budget remains the default product fit** for a mandate;
+  allowance is the simpler one-order fallback.
 
 The other questions remain open because they require authority/custody design,
 funded transactions or browser-wallet investigation. Full measurements are in
 [`agent-notes/parano1d.md`](agent-notes/parano1d.md).
+
+## Working pre-build decisions — 2026-12-25
+
+These are planning decisions, not implemented hackathon work:
+
+- **Contract shape:** start with `period_budget_wallet`; keep
+  `allowance_wallet` as the simpler fallback for one fixed supplier/order.
+- **Network order:** first verify whether Noidium's public test network is
+  contract-active and accessible enough for development. If not, recreate a
+  short-lived Daytona mainnet node during the build window rather than keeping
+  infrastructure running for weeks.
+- **Authority model:** do not present different indexes in one master wallet as
+  custody separation. The minimum honest demo must label a single operator
+  wallet as such. The stronger demo uses independent spending and recovery
+  secrets, with browser/noncustodial recovery only after arbitrary contract
+  signing is proven or documented.
+- **Funding:** no NOID purchase or mainnet spend has been approved or made.
+  Request test-network access first; use SafeTrade or another source only after
+  explicit user approval of amount, cost, exchange/withdrawal risk and custody.
+- **Implementation freeze:** no adapter, demo surface or product integration
+  before January 1. The remaining December work is access resolution, copy,
+  disclosure and reproducibility planning.
 
 ## Explicitly out of scope
 
