@@ -10,6 +10,11 @@ project page and chooses **Submit project** when the work is ready. After the
 first submission, saved edits continue updating the same Submitted entry until
 the deadline; the saved version at the deadline is retained for judging.
 
+Public API/client evidence on 2026-12-25 confirms that Ligis is Accepted with
+`final_submission=false`, the demo field is empty, and the application bundle
+hides the final button until server time reaches 2027-01-01T00:00:00Z. See
+[parano1d-evidence/submission-flow-2026-12-25.json](parano1d-evidence/submission-flow-2026-12-25.json).
+
 ## Current readiness
 
 | Requirement                              | Current state  | Before-deadline action                                                |

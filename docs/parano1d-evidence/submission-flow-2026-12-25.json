@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-25",
+  "scope": "Public hackathon API, rules page, schedule page and client application bundle only. No project edit, update post, wallet action or submission attempt.",
+  "event_api": {
+    "url": "https://hackathon.parano1d.org/api/event",
+    "rules_version": "1.4",
+    "rules_updated": "2026-12-14",
+    "server_time_observed": "2026-12-25T15:15:39.111Z",
+    "registration_closes": "2027-01-01T00:00:00Z",
+    "building_starts": "2027-01-01T00:00:00Z",
+    "submission_closes": "2027-01-15T00:00:00Z",
+    "voting_starts": "2027-01-15T00:00:00Z",
+    "voting_ends": "2027-01-22T00:00:00Z",
+    "judging_ends": "2027-01-29T00:00:00Z",
+    "results": "2027-01-29T00:00:00Z"
+  },
+  "project_api_observed": {
+    "url": "https://hackathon.parano1d.org/api/projects/ligis-becc7b17",
+    "accepted": true,
+    "registration_status": "accepted",
+    "application_status": "accepted",
+    "final_submission": false,
+    "hidden": false,
+    "website": "https://ligis.vercel.app",
+    "repository": "https://github.com/sneldao/ligis",
+    "demo": "",
+    "pitch_video": "",
+    "updated": "2026-12-24T23:44:00.453Z"
+  },
+  "application_bundle_observations": {
+    "asset": "https://hackathon.parano1d.org/assets/application.js",
+    "final_submit_button_condition": "accepted && !hidden && server time >= building_starts_ms && server time < submission_closes_ms",
+    "final_required_link_fields": [
+      "website",
+      "repository",
+      "x_account",
+      "demo"
+    ],
+    "final_submit_flag": "final_submission=true",
+    "post_submit_behavior": "saved edits update the same Submitted entry until the final deadline",
+    "client_side_interpretation_confirmed": "the Submit project button is hidden before the build window even for an accepted project"
+  },
+  "rules_observations": {
+    "same_project_page": true,
+    "track_selection_closes_with_registration": true,
+    "submission_requires_working_product": true,
+    "demo_max_minutes": 3,
+    "repository_must_contain_source_and_setup_instructions": true,
+    "private_empty_or_readme_only_repositories_do_not_qualify": true,
+    "all_four_links_must_be_public_and_project_owned": true,
+    "authors_may_post_one_public_update_of_up_to_280_characters_every_24_hours": true
+  },
+  "planning_interpretation": "Actual final submission cannot and should not be performed before 2027-01-01T00:00:00Z. December work should be limited to eligibility organization, copy, disclosure, access resolution and evidence templates."
+}
