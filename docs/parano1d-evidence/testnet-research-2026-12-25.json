@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-25",
+  "scope": "Public DNS, HTTPS, documentation, OpenAPI and source research only. No login, Cloudflare Access attempt, partner key, wallet secret, transaction, funding or test-network use.",
+  "noidium_test_network": {
+    "documented_as_public_with_valueless_coins": true,
+    "access_model_observed": "hostnames exist but HTTPS requests land on Cloudflare Access sign-in",
+    "hosts_observed": [
+      "testnet.noidium.com",
+      "testnet-api.noidium.com",
+      "testnet-docs.noidium.com",
+      "testnet-media.noidium.com"
+    ],
+    "key_prefix_documented": "nk_test_",
+    "mainnet_testnet_chain_id_warning": "same genesis/chain id; distinguish by proof-of-work difficulty and height pins"
+  },
+  "noidium_openapi_mainnet": {
+    "url": "https://api.noidium.com/v1/openapi.json",
+    "path_count_observed": 95,
+    "object_path_count": 0,
+    "contract_path_count": 0,
+    "wallet_prepare_actions": [
+      "trade",
+      "transfer_token",
+      "lock_token",
+      "burn_token",
+      "transfer_nft",
+      "burn_nft",
+      "list_nft",
+      "buy_nft",
+      "cancel_listing",
+      "create_token"
+    ],
+    "raw_signed_submit_endpoint": "POST /v1/wallet/submit with intent_hex",
+    "interpretation": "possible relay aid for an independently constructed signed intent, but not a complete ABI 3 object lifecycle API"
+  },
+  "official_core_source": {
+    "repository": "https://github.com/proof-native/parano1d",
+    "source_revision_researched": "75f88fcd523f0789fa4783099e0b8c329dc4c597",
+    "release_context": "v2.1.0",
+    "public_network_kind": "mainnet only",
+    "testnet_or_devnet_parse": "startup error",
+    "isolated_test_profiles": {
+      "isolated-v2-fork-testnet": {
+        "abi3_activation_height": 10
+      },
+      "isolated-v2-1-fork-testnet": {
+        "native_activation_height": 24
+      }
+    },
+    "isolated_profile_requirements": [
+      "compile-time feature build",
+      "matching isolated proof bank",
+      "Linux loopback-only network namespace"
+    ],
+    "isolated_profile_coverage": [
+      "real wallet authorization",
+      "transaction relay",
+      "mining",
+      "consensus",
+      "receipts",
+      "P2P"
+    ],
+    "isolated_bank_public_download_found": false,
+    "published_isolated_v2_baseline": {
+      "bank": "be82f3bec102f03c63715dac9bb4a939cb9aa5b21d013e38402b321fd8a41fa9",
+      "generation_seconds_after_existing_h1_h9_fixture": 271.2626808110217,
+      "generation_peak_rss_kib": 3577220,
+      "compressed_matrix_bytes_total": 31939589,
+      "small_contract_block_preparation_seconds_approx": 18,
+      "reference_hardware": "Intel Core i7-1365U, 12 Rayon threads, AVX2+VPCLMUL"
+    },
+    "practicality": "feasible but heavyweight; artifact generation or maintainer-supported distribution remains unresolved, and the v2-only isolated profile does not exactly exercise current v2.1/native authorization"
+  },
+  "testbed1d_reference": {
+    "url": "https://hackathon.parano1d.org/projects/testbed1d-f1ca0ff7",
+    "category": "infrastructure",
+    "stage": "prototype",
+    "relevant_claim": "Parano1d has no testnet: the node accepts only mainnet.",
+    "interpretation": "validates the gap and may become a useful complement, but it is unreleased and not a dependency"
+  },
+  "planning_conclusion": {
+    "noidium_access_still_worth_requesting": true,
+    "narrow_request_topics": [
+      "test coins or faucet access",
+      "whether the test network is ABI 3 contract-active",
+      "whether any undocumented object/contract API exists",
+      "whether raw signed ABI 3 intents can be relayed",
+      "whether external node/P2P access is possible",
+      "what Cloudflare Access identity or partner wallet is required",
+      "whether a supported isolated proof-bank or testbed artifact is available"
+    ],
+    "january_fallback_order": [
+      "supported test environment if access resolves",
+      "mature public testbed if one appears",
+      "short-lived mainnet node for final approved evidence"
+    ],
+    "mainnet_spend_approved": false
+  }
+}

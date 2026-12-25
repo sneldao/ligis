@@ -442,12 +442,57 @@ test network share the same genesis chain id, so clients must distinguish them
 by validating header proof-of-work difficulty and height pins rather than
 trusting a host or chain id alone.
 
-This is a strong candidate for January development and dry-run evidence, but
-three facts are unconfirmed: whether the test network is at a contract-active
-height, whether ABI 3 contracts are enabled there, and whether Noidium will
-share node/P2P seed details or only API access. Do not claim testnet contract
-support until verified. Sending the access request is a user-approved external
-action; it has not been sent.
+Follow-up public research on 2026-12-25 used no login, partner key, wallet
+secret, transaction or probe beyond ordinary public DNS/HTTPS reads:
+
+- DNS confirms that `testnet.noidium.com`, `testnet-api.noidium.com`,
+  `testnet-docs.noidium.com` and `testnet-media.noidium.com` exist, but HTTPS
+  requests land on a Cloudflare Access sign-in page. The test network is real
+  but access-gated; even its documentation host is gated.
+- The public v2.1.0 Core source supports only mainnet as a network kind;
+  parsing `testnet` or `devnet` fails at startup. A stock release node cannot
+  join Noidium's test network. The `getNodeStatus.testnet` boolean seen by
+  ecosystem tooling refers to compile-time isolated test profiles, not a public
+  testnet flag.
+- Noidium's mainnet OpenAPI had 95 paths and zero object/contract paths. Its
+  `/v1/wallet/prepare` action enum covers trades and native token/NFT actions,
+  not ABI 3 object creation, funding, preview or calls. `/v1/wallet/submit`
+  accepts signed raw intent hex, so it might still relay a correctly
+  constructed contract intent, but Noidium does not expose the object state and
+  planning surface needed for a complete Ligis contract lifecycle.
+- The official source does contain compile-time isolated test profiles:
+  `isolated-v2-fork-testnet` activates ABI 3 contracts at local height 10, and
+  `isolated-v2-1-fork-testnet` activates native finance at local height 24.
+  These profiles require a matching isolated proof bank and a loopback-only
+  Linux network namespace. They use real wallet authorization, transaction
+  relay, mining, consensus, receipts and P2P paths. However, no public release
+  asset or indexed download for the isolated bank was found; the docs describe
+  generated artifacts, and Testbed1d separately notes the proof-bank burden.
+  The published v2 feasibility report gives a useful cost baseline: generating
+  the known isolated v2 bank `be82f3be…a41fa9` took 271 seconds and about
+  3.4 GiB peak RSS on the reference laptop once an H1–H9 fixture existed, and
+  its two compressed matrices total about 31.9 MB. Full small-block contract
+  preparation then took roughly 18 seconds per block on that laptop. Treat this
+  as feasible but heavyweight January infrastructure, not as a solved test
+  environment. Also note that the v2-only isolated profile does not exercise
+  current v2.1/native authorization exactly; final behavior still needs mainnet
+  or a correctly generated v2.1 isolated artifact.
+- The accepted hackathon infrastructure entry
+  [Testbed1d](https://hackathon.parano1d.org/projects/testbed1d-f1ca0ff7)
+  independently identifies the same gap: “Parano1d has no testnet: the node
+  accepts only mainnet.” It plans a local RPC-compatible chain built from the
+  official crates, but it is only a prototype and an unreleased hackathon
+  project. Treat it as validation and a possible future complement, not a
+  dependency.
+
+Conclusion: Noidium access is still worth requesting, but with narrow
+expectations: test coins, documentation, possible raw relay, clarification of
+any undocumented contract surface and—just as important—a supported isolated
+proof-bank or testbed artifact. Do not assume it replaces Core or a custom
+contract adapter. The practical January ordering is: resolve a supported test
+environment first; otherwise use a short-lived mainnet node with a small,
+explicitly approved balance for real evidence. Sending the access request is a
+user-approved external action; it has not been sent.
 
 SafeTrade lists a NOID/USDT market for real mainnet NOID. Public market
 snapshots around this probe showed roughly $0.19 per NOID and tens of thousands
@@ -465,8 +510,15 @@ spend requires explicit user approval.
 ## Questions still open
 
 - Does the Noidium public test network support ABI 3 contract creation,
-  funding, calls and receipts, and can we access it through a node/P2P seed
-  rather than only the public API?
+  funding, calls and receipts despite the public OpenAPI omitting object
+  endpoints? If yes, through which exact API/RPC surface?
+- Can external builders join that network with a node/P2P seed, or is access
+  limited to hosted Noidium infrastructure behind Cloudflare Access?
+- Can Noidium relay independently constructed signed ABI 3 intents through
+  `/v1/wallet/submit` on the test network, and how should object state be read?
+- Can Noidium or the maintainers provide a supported isolated proof-bank,
+  testbed artifact, or reproduction recipe suitable for contract lifecycle
+  tests?
 - Does the hackathon backend expose a documented contract-creation/proving API,
   or only the voting-lock flow used by its wallet?
 - Can the browser wallet sign arbitrary ABI 3 contract calls if given opening
