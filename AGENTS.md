@@ -91,6 +91,7 @@ Read the ones relevant to your task before you start.
 | Jev intent layer, gate fingerprint, watchdog, demo credentials             | [docs/agent-notes/jev.md](docs/agent-notes/jev.md)                                                             |
 | `/arena` demo                                                              | [docs/agent-notes/arena.md](docs/agent-notes/arena.md)                                                         |
 | MetaMask Agent Wallet plugin, Airwallex procurement controller             | [docs/agent-notes/wallet-and-procurement.md](docs/agent-notes/wallet-and-procurement.md)                       |
+| Parano1d / BEYONDQUANTUM contract integration                              | [docs/agent-notes/parano1d.md](docs/agent-notes/parano1d.md)                                                   |
 | Hyper Elements Template Challenge / trust-receipt opportunity              | [docs/agent-notes/hyper-elements-template-challenge.md](docs/agent-notes/hyper-elements-template-challenge.md) |
 
 New event-specific work goes in an adapter or example package and its

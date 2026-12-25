@@ -1,0 +1,222 @@
+# BEYONDQUANTUM — Parano1d Global Hackathon entry plan
+
+> **Status:** registered and **Accepted** on 2026-12-24 23:44 UTC.
+> **Public entry:** <https://hackathon.parano1d.org/projects/ligis-becc7b17>
+> **Registration evidence:** [`parano1d-evidence/registration.json`](parano1d-evidence/registration.json)
+> **Primary track:** Finance & Payments.
+> **Official site:** <https://hackathon.parano1d.org/>
+> **Rules:** <https://hackathon.parano1d.org/rules> · version 1.4, updated 2026-12-14.
+> **Registration deadline:** 2026-12-31 23:59 UTC.
+> **Build/submission window:** 2027-01-01 through 2027-01-14 23:59 UTC.
+
+Registration working materials:
+
+- application copy: [`parano1d-application-draft.md`](parano1d-application-draft.md);
+- operational/spike notes: [`agent-notes/parano1d.md`](agent-notes/parano1d.md);
+- registration cover: [`../assets/parano1d/cover.png`](../assets/parano1d/cover.png);
+- registration logo: [`../assets/parano1d/logo.png`](../assets/parano1d/logo.png).
+
+## Decision
+
+Enter **Ligis** as a Finance & Payments product, not as a generic developer
+tool and not as a port of an existing chain adapter.
+
+The submission thesis is:
+
+> **Evidence decides whether a payment may happen; Parano1d decides it can
+> never exceed the mandate.**
+
+Ligis already answers whether a payment is still justified by the underlying
+order: supplier destination, price tolerance, duplicate invoice, unresolved
+retry and mandate. Parano1d adds a second, independent enforcement layer:
+the funded contract itself bounds what the agent can spend and preserves the
+business recovery path even if the agent, backend or model misbehaves.
+
+This is the difference between a cosmetic chain integration and a substantive
+one. Do not submit “Ligis, now with NOID payments.” Submit a working
+defense-in-depth payment-control loop.
+
+## Why Parano1d fits Ligis
+
+Parano1d's contract system is deliberately bounded: ABI 3 contracts have two
+persistent counters, sixteen integer instructions, no loops, no cross-contract
+calls, no external data reads and no automatic timers. Rich oracle, auction,
+prediction-market or EVM-style state machines do not port faithfully.
+
+Its native templates are instead aimed at enforceable spending rights:
+
+- payment with refund;
+- timelocked vault;
+- allowance wallet;
+- period-budget wallet;
+- recurring payment;
+- gradual unlock / vesting.
+
+The allowance and period-budget templates are direct structural matches for
+Ligis mandates. Ligis remains the evidence and order-binding layer; Parano1d
+becomes the hard monetary boundary and receipt layer.
+
+Reference docs:
+
+- <https://docs.parano1d.org/concepts/proof-native-contracts>
+- <https://docs.parano1d.org/contracts/templates>
+- <https://docs.parano1d.org/contracts/api>
+- <https://github.com/ignotusnemo/parano1d-sdk>
+
+## Competitive position
+
+The public catalogue snapshot on 2026-12-24 already contains adjacent agent
+payment concepts, including Mandate, Aegis Agent SDK, ProofGuard and a
+governed agent treasury. Treat those as the direct competition.
+
+Ligis must not position itself as another spend-cap SDK. The differentiator is
+the combination:
+
+1. **order/evidence binding** — the payment is checked against what the
+   business actually agreed to buy;
+2. **chain-enforced hard boundary** — even a compromised or prompt-injected
+   agent cannot exceed the funded mandate;
+3. **verifiable receipts** — decision, contract call, payment and recovery are
+   independently inspectable;
+4. **existing product depth** — procurement controller, live gate, x402/MCP
+   surfaces and prior multi-chain evidence work.
+
+If the demo only proves “a cap exists,” it loses. It must prove “the evidence
+layer and the chain layer catch different failures.”
+
+## Smallest credible build
+
+Follow the repository rule for event-specific work: put the integration in a
+new adapter/example package and its operational notes in `docs/agent-notes/`;
+do not widen `packages/core` for a hackathon-only surface.
+
+Proposed vertical slice:
+
+1. **Parano1d adapter package** — probably `packages/adapter-parano1d/` or
+   `examples/parano1d/` depending on how reusable the client boundary becomes.
+   Responsibilities: node/RPC config, object creation, funding, call preview,
+   receipt export/verification and typed errors.
+2. **Mandate-to-contract mapping** — a Ligis mandate or approved order maps to
+   one allowance or period-budget object. The business-controlled recovery key
+   remains separate from the agent spending authority.
+3. **Gate-before-chain path** — Ligis evaluates supplier destination, amount,
+   duplicates, retry state and mandate before any chain call.
+4. **Chain-only bypass rehearsal** — a deliberate hostile/buggy agent path
+   attempts an over-budget payment without Ligis approval; the contract rejects
+   or constrains it. This is the central proof.
+5. **Receipt trail** — decision evidence, opening hex, funding transaction,
+   call preview, submitted call, rejection/recovery and exported object receipt
+   rendered in one judge-readable surface.
+6. **Demo UI or CLI** — a narrow `/parano1d` folio or one-command script. Prefer
+   the smallest surface that can show the four-act demo below.
+
+## Four-act judge demo
+
+1. **Valid invoice** — correct supplier, amount inside tolerance, no duplicate:
+   Ligis returns GO; the Parano1d payment/call settles; receipt appears.
+2. **Evidence failure** — wrong payee, inflated amount, duplicate invoice or an
+   unresolved prior attempt: Ligis returns STOP before any chain spend.
+3. **Bypass attempt** — the agent skips Ligis and tries to spend beyond the
+   mandate: the Parano1d contract remains the hard boundary.
+4. **Recovery** — the business recovery authority closes or recovers the unused
+   mandate balance; the receipt trail shows the complete lifecycle.
+
+The demo should explicitly label what is enforced by Ligis, what is enforced by
+Parano1d, and what remains operational trust (for example, who controls the
+attestor, executor, node or recovery key).
+
+## Registration and submission requirements
+
+Registration requires a public project page, wallet control, product/team
+sections, contact email, cover artwork (1600×900) and logo (512×512). Connecting
+GitHub by December 31 is required for automatic acceptance. Ideas can be
+registered before the code exists.
+
+Final submission by January 14 requires:
+
+- a working product;
+- a real project website or working live product;
+- the connected GitHub profile;
+- the team's own X link;
+- a public GitHub repository with source and setup instructions;
+- a product demo of up to three minutes;
+- an explanation of the Parano1d integration and what was built during the
+  build period.
+
+Existing projects are allowed, but substantive work delivered during the build
+period is what judging considers. Pre-existing Ligis code, docs, credentials,
+EVM/Casper adapters and procurement logic must be disclosed as existing work.
+The Parano1d adapter, mandate-contract integration, receipts surface and demo
+must be clearly dated as January work.
+
+## Timing discipline
+
+Before January 1:
+
+- register the project and connect GitHub;
+- prepare artwork, copy, repository hygiene and the pre-existing-work
+  disclosure;
+- run only a throwaway/read-only feasibility spike against the Parano1d docs,
+  SDK or local node;
+- do not build the production adapter or demo implementation early.
+
+During January 1–14:
+
+- implement the adapter and vertical slice;
+- collect transaction/receipt evidence;
+- deploy the public demo surface;
+- record the ≤3 minute demo;
+- submit through the same project page.
+
+## Feasibility spike questions
+
+Keep this spike small and disposable. Answer these before committing the build
+plan inside the January window:
+
+1. Can we run or reach a Parano1d node with contract runtime available, and
+   what network/chain identity does it report?
+2. What does contract creation, funding and calling cost in NOID and time?
+3. Which authority model is appropriate for a business treasury demo without
+   pretending a server custodial key is user self-custody?
+4. Can a browser demo create/fund/call objects directly, or should the demo use
+   a clearly labelled operator node?
+5. Can receipts be exported and independently verified without the originating
+   wallet/node?
+6. How should order IDs, mandate IDs or evidence hashes be represented when the
+   contract system has little arbitrary data capacity?
+7. Does allowance or period-budget better match the procurement mandate shape?
+
+## Explicitly out of scope
+
+- Porting all existing Ligis chains or showcases.
+- Building a general Parano1d wallet, explorer or SDK product.
+- Claiming invoice semantics, supplier identity or external evidence are
+  enforced by consensus when they are not.
+- Token launches, NFT add-ons, prediction markets or payment-volume gimmicks.
+- Production custody of customer recovery keys.
+- Treating a model verdict as payment authority.
+- Entering Cognivern or a second overlapping agent-payment product with the
+  same build work.
+
+## Evidence to collect during the build
+
+- exact opening hex / contract terms used in the demo;
+- funding transaction and confirmed inclusion evidence;
+- valid payment/call receipt;
+- Ligis STOP evidence with no chain spend;
+- bypass-attempt rejection or constraint evidence;
+- recovery transaction and exported receipt;
+- independent receipt verification command;
+- timestamps proving what was built January 1–14;
+- setup instructions sufficient for a judge to reproduce the flow.
+
+## Open operational questions
+
+- Whether the hackathon expects mainnet usage, and how much NOID is needed for
+  the demo budget and fees.
+- Whether the public web demo can integrate the hackathon/native wallet in a
+  noncustodial way, or whether a clearly labelled operator treasury is more
+  honest for the first slice.
+- Which X/account identity should represent the team.
+- Whether the public submission name remains “Ligis” or uses a subtitle such as
+  “Ligis: evidence-bound agent payments on Parano1d.”

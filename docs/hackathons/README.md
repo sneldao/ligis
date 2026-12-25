@@ -24,6 +24,10 @@ GenLayer, Zcash and Arena entries are **frozen showcase surfaces** per the
 2026-11-28 consolidation ([../consolidation-2026-11.md](../consolidation-2026-11.md)):
 kept working, not extended, and not active proof-bench artifacts.
 
+## Active opportunity
+
+- [BEYONDQUANTUM — Parano1d Global Hackathon](../parano1d-beyondquantum.md) — **registered and Accepted** on December 24, 2026 as [Ligis](https://hackathon.parano1d.org/projects/ligis-becc7b17). Primary track: Finance & Payments. Thesis: evidence decides whether payment may happen; Parano1d decides it can never exceed the mandate. Build/submission window is January 1–14, 2027.
+
 ## Open opportunities
 
 - [Binance Agent ID Hackathon](../binance-agent-id.md) — assessed, not entered: Binance Agent ID as root wallet identity, Ligis as the evidence-based payment-control layer. Target the Innovation Award, not the volume leaderboard.

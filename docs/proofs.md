@@ -52,6 +52,15 @@ _Correction 2026-11-28: a row claiming `adapter-genlayer/interface` and
 the errors were missing `dist` artifacts after a cleanup, not broken code.
 Full workspace typecheck is clean. Lesson recorded in `AGENTS.md`.
 
+## Active entries
+
+**BEYONDQUANTUM — Parano1d Global Hackathon:** registered and Accepted on
+2026-12-24 23:44 UTC in Finance & Payments. Public entry:
+[Ligis](https://hackathon.parano1d.org/projects/ligis-becc7b17). Registration
+evidence: [`parano1d-evidence/registration.json`](parano1d-evidence/registration.json).
+This is an accepted registration, not a final submission and not evidence of a
+win. Build/submission window: 2027-01-01 through 2027-01-14 23:59 UTC.
+
 ## Venue history
 
 **Closed without wins (2026):** Zecathon, GenLayer Agent Tank, Metropolis
