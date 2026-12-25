@@ -144,9 +144,9 @@ proof so far that judges cannot tell what happened.
 | 2:36–2:52 | **The receipt wall**              | A fast but readable montage: decision JSON, opening hex, funding receipt, GO receipt, STOP no-spend proof, bypass outcome, recovery receipt, independent verify command.                                             | Every claim is an artifact, not a narration claim.                                                                          | Artifact filenames and hashes/ids; independent verification output.                                                                                 |
 | 2:52–2:58 | **Endcard**                       | Quiet paper endcard. One sentence, then project/repo/live links. Leave 2–4 seconds of silence/room tone.                                                                                                             | “Evidence decides. The mandate holds.”                                                                                      | Final disclosure line: substantive Parano1d integration built January 1–14; pre-existing Ligis surfaces disclosed.                                  |
 
-The preferred final duration is about **2:55–2:58**. The table reaches the cap only
-because scene boundaries are approximate; the edit should leave air rather than
-fill all 180 seconds.
+The preferred final duration is about **2:55–2:58**. The table is a maximum
+envelope, not a mandate to fill the cap; the edit should leave air rather than
+use all 180 seconds.
 
 ## 5. Draft narration skeleton
 
