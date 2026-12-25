@@ -149,6 +149,14 @@ EVM/Casper adapters and procurement logic must be disclosed as existing work.
 The Parano1d adapter, mandate-contract integration, receipts surface and demo
 must be clearly dated as January work.
 
+The operational pre-submission state is tracked in
+[parano1d-submission-checklist.md](parano1d-submission-checklist.md), and the
+starting disclosure draft is
+[parano1d-preexisting-work-disclosure.md](parano1d-preexisting-work-disclosure.md).
+Rules v1.4 confirm that the same project form is edited during January 1–14;
+after **Submit project** is first chosen, later saved edits update the same
+Submitted entry until the deadline.
+
 ## Timing discipline
 
 Before January 1:

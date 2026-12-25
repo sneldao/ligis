@@ -1,0 +1,82 @@
+# BEYONDQUANTUM submission checklist
+
+> **Status:** pre-build checklist, updated 2026-12-25.  
+> **Rules version checked:** v1.4, updated 2026-12-14.  
+> **Actual submission window:** 2027-01-01 through 2027-01-14 23:59 UTC.
+
+The final **Submit project** action is part of the same accepted project form
+and is not a December action. During January 1–14, the team updates the same
+project page and chooses **Submit project** when the work is ready. After the
+first submission, saved edits continue updating the same Submitted entry until
+the deadline; the saved version at the deadline is retained for judging.
+
+## Current readiness
+
+| Requirement                              | Current state  | Before-deadline action                                                |
+| ---------------------------------------- | -------------- | --------------------------------------------------------------------- |
+| Accepted project                         | Done           | Keep the entry eligible and accurate.                                 |
+| Connected GitHub profile                 | Done           | Keep `sneldao` connected.                                             |
+| Public GitHub repository                 | Done           | Keep source, setup instructions and January evidence public.          |
+| Website or working live product          | Partial        | `https://ligis.vercel.app/` is linked; add the Parano1d demo surface. |
+| Team/author X link                       | Partial        | `@papajimjams` is linked; confirm final public team identity.         |
+| Product demo up to three minutes         | Missing        | Record after the January vertical slice works.                        |
+| Working product                          | Missing        | Build only inside January 1–14.                                       |
+| Parano1d integration explanation         | Drafted        | Update with exact implemented behavior and evidence.                  |
+| Build-period work explanation            | Drafted        | Finalize with dated January commits and artifacts.                    |
+| Pre-existing-work disclosure             | Draft needed   | Use `parano1d-preexisting-work-disclosure.md` as the starting draft.  |
+| Setup instructions sufficient for judges | Partial        | Add the exact adapter/node/funding/receipt path after implementation. |
+| Public accessibility of all four links   | Not re-checked | Re-check in a clean browser immediately before submission.            |
+
+## Permissible December preparation
+
+These are organization and eligibility tasks, not the judged implementation:
+
+- finish the pre-existing-work disclosure draft;
+- decide whether `@papajimjams` remains the public team identity;
+- prepare a three-minute demo outline and evidence-capture checklist;
+- prepare the repository hygiene checklist for January;
+- resolve test-network access and funding policy;
+- draft, but do not need to publish, short project updates;
+- keep application copy accurate if facts change.
+
+## Do not start before January 1
+
+- production Parano1d adapter implementation;
+- mandate/order mapping implementation;
+- contract lifecycle demo implementation;
+- Ligis UI or CLI integration for Parano1d receipts;
+- deployment work for the Parano1d demo surface;
+- any funded mainnet demonstration without explicit user approval.
+
+## January submission sequence
+
+1. Verify the working slice end to end and capture the evidence artifacts
+   listed in `parano1d-beyondquantum.md`.
+2. Update the public project copy so it describes what actually exists, not the
+   original aspiration.
+3. Finalize the pre-existing-work disclosure and the exact January build
+   explanation.
+4. Verify the four public links in a clean browser: website/live product,
+   GitHub repository, team X and demo video.
+5. Check setup instructions from a clean environment or fresh clone.
+6. Save edits on the project form and choose **Submit project**.
+7. Record the submission timestamp and a screenshot or export of the final
+   review state in `docs/parano1d-evidence/`.
+8. Continue only corrective edits before the deadline; every saved edit still
+   updates the same Submitted entry.
+
+## Optional public updates
+
+Updates are optional, public, and limited to one 280-character update every 24
+hours. Do not publish one without explicit approval. Draft for the first
+pre-build update:
+
+```text
+Pre-build milestone: Ligis is accepted for BEYONDQUANTUM. We are validating ABI 3 mandate testing paths and preparing the evidence-bound payment demo; substantive Parano1d integration starts in the Jan 1–14 build window.
+```
+
+Draft for the first build-window update, to be rewritten against real progress:
+
+```text
+Build started: Ligis is mapping an approved order to a bounded Parano1d mandate, with Ligis evidence deciding whether payment may happen and the contract enforcing the hard budget boundary.
+```
