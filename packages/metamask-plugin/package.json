@@ -67,7 +67,7 @@
     "@metamask/agent-wallet": "^7.2.0",
     "@oclif/core": "4.14.0",
     "@types/node": "^26.4.0",
-    "oclif": "^4",
+    "oclif": "^6",
     "tsx": "^4.23.15",
     "typescript": "^5.6.0"
   },
