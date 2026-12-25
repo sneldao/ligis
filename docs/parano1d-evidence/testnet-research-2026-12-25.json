@@ -95,5 +95,23 @@
       "short-lived mainnet node for final approved evidence"
     ],
     "mainnet_spend_approved": false
+  },
+  "outreach": {
+    "sent": true,
+    "sent_at": "2026-12-25T03:58:34Z",
+    "method": "user-approved Gmail browser flow",
+    "recipient": "support@noidium.com",
+    "subject": "BEYONDQUANTUM: ABI 3 test access and contract lifecycle surface",
+    "reply_received": false,
+    "topics": [
+      "test coins or faucet access",
+      "whether the test network is ABI 3 contract-active",
+      "whether any undocumented object/contract API exists",
+      "whether raw signed ABI 3 intents can be relayed",
+      "whether external node/P2P access is possible",
+      "what Cloudflare Access identity or partner wallet is required",
+      "whether a supported isolated proof-bank or testbed artifact is available"
+    ],
+    "privacy_note": "Sender account details are intentionally not recorded in this repository."
   }
 }

@@ -491,8 +491,12 @@ any undocumented contract surface and—just as important—a supported isolated
 proof-bank or testbed artifact. Do not assume it replaces Core or a custom
 contract adapter. The practical January ordering is: resolve a supported test
 environment first; otherwise use a short-lived mainnet node with a small,
-explicitly approved balance for real evidence. Sending the access request is a
-user-approved external action; it has not been sent.
+explicitly approved balance for real evidence.
+
+A user-approved access request was sent to `support@noidium.com` at
+2026-12-25T03:58Z with subject “BEYONDQUANTUM: ABI 3 test access and contract
+lifecycle surface.” It asked only the narrow questions above. No reply has been
+received yet. The sender account details are deliberately not recorded here.
 
 SafeTrade lists a NOID/USDT market for real mainnet NOID. Public market
 snapshots around this probe showed roughly $0.19 per NOID and tens of thousands

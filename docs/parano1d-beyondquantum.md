@@ -212,12 +212,13 @@ These are planning decisions, not implemented hackathon work:
 - **Contract shape:** start with `period_budget_wallet`; keep
   `allowance_wallet` as the simpler fallback for one fixed supplier/order.
 - **Network order:** do not treat Noidium's access-gated test network as the
-  primary contract-development assumption. Ask narrow questions about test
-  coins, raw relay, any undocumented contract surface and access to a supported
-  isolated proof-bank or testbed artifact. The official isolated test profile
-  is promising but not yet practical because no public matching proof-bank
-  download was found. Use a short-lived Daytona mainnet node for real-network
-  evidence only after funding is explicitly approved.
+  primary contract-development assumption. A narrow access request covering
+  test coins, raw relay, any undocumented contract surface and isolated
+  proof-bank/testbed artifacts was sent on 2026-12-25; the response is
+  pending. The official isolated test profile is promising but not yet
+  practical because no public matching proof-bank download was found. Use a
+  short-lived Daytona mainnet node for real-network evidence only after
+  funding is explicitly approved.
 - **Authority model:** do not present different indexes in one master wallet as
   custody separation. The minimum honest demo must label a single operator
   wallet as such. The stronger demo uses independent spending and recovery
