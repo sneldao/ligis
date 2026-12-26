@@ -131,7 +131,15 @@ function invariant(cond: boolean, msg: string) {
 }
 
 function unwrap(output: SwytchcodeExecutionOutput): unknown {
-  return output.result === undefined ? output : output.result;
+  const result = output.result === undefined ? output : output.result;
+  if (
+    isRecord(result) &&
+    result.data !== undefined &&
+    (result.request !== undefined || result.status_code !== undefined)
+  ) {
+    return result.data;
+  }
+  return result;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -252,7 +260,7 @@ async function main() {
   const rail = new SwytchcodePayoutRail({
     executor: toolExecutor,
     inputStyle:
-      process.env.LIGIS_SWY_INPUT_STYLE === "nested" ? "nested" : "flat",
+      process.env.LIGIS_SWY_INPUT_STYLE === "flat" ? "flat" : "nested",
   });
   const ledger = new MemoryLedger();
   const executor = new ProcurementExecutor({ ledger, rail });
@@ -319,25 +327,37 @@ async function main() {
         subject: invoice.subject,
         text: renderInvoiceBody(invoice.body),
       });
-      await toolExecutor.execute(GMAIL_SEND, { userId: "me", raw });
+      await toolExecutor.execute(GMAIL_SEND, {
+        userId: "me",
+        body: { raw },
+      });
       seeded += 1;
     }
     if (seeded) {
       log(
         `  Seeded ${seeded} invoice email(s) into the connected Gmail inbox through ${GMAIL_SEND}`,
       );
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 5000));
     }
   }
 
   async function readInvoice(invoiceKey: string): Promise<PaymentRequest> {
     const invoice = spec.invoices[invoiceKey];
     if (!invoice) throw new Error(`unknown invoice fixture ${invoiceKey}`);
-    const messageId = await findInvoiceMessageId(invoice);
+    let messageId = await findInvoiceMessageId(invoice);
+    if (LIVE && !messageId) {
+      for (let attempt = 0; attempt < 4 && !messageId; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        messageId = await findInvoiceMessageId(invoice);
+      }
+    }
     invariant(
       Boolean(messageId),
       `Gmail search found no message for ${invoice.subject}`,
     );
+    if (LIVE && !messageId) {
+      throw new Error(`Gmail search found no message for ${invoice.subject}`);
+    }
     const getOut = await toolExecutor.execute(GMAIL_GET, {
       userId: "me",
       id: messageId || invoice.messageId,
@@ -388,7 +408,7 @@ async function main() {
     try {
       const sentOutput = await toolExecutor.execute(GMAIL_SEND, {
         userId: "me",
-        raw,
+        body: { raw },
       });
       const sent = unwrap(sentOutput);
       const sentId = isRecord(sent) && sent.id ? ` id=${String(sent.id)}` : "";

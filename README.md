@@ -44,6 +44,9 @@ pnpm demo:holiday-hacks
 ```
 
 It writes `scripts/lastrun/holiday-hacks-swytchcode-demo.lastrun.txt`.
+After local Swytchcode setup, `pnpm demo:holiday-hacks:policy-dryrun` checks
+the real installed schemas and policies with the real CLI but no provider
+calls.
 Policy pack, live Swytchcode setup, evidence status, and honest limits:
 [`docs/holiday-hacks-swytchcode.md`](docs/holiday-hacks-swytchcode.md).
 

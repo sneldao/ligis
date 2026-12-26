@@ -1,0 +1,31 @@
+{
+  "fingerprint": "8843faeb6b8bef1359fbd946a8983606fd7f752e77ff8a95c1da56bab2176454",
+  "canonical_id": "airwallex.transfer.create",
+  "policy_id": "approval-transfer-over-review-threshold",
+  "workspace_uuid": "d3e3e5bb-1891-4e64-b2e8-ce65d7d5054a",
+  "status": "approved",
+  "requested_at_epoch": 1798315990,
+  "resolved_at_epoch": 1798316023,
+  "replayed_at_epoch": 1798316025,
+  "decided_by": "papaandthejimjams",
+  "exact_replay_request": {
+    "body": {
+      "beneficiary_id": "f40da2a6-bcc5-4a13-984d-bfbde0c1d139",
+      "reason": "PO-HH-002 replacement hardware",
+      "reference": "INV-HH-200",
+      "request_id": "0baafbb2-d4cb-443a-8e88-55445d074529",
+      "source_currency": "USD",
+      "transfer_amount": "650",
+      "transfer_currency": "USD",
+      "transfer_method": "LOCAL"
+    }
+  },
+  "review_envelope": {
+    "environment": "sandbox",
+    "host": "api.sandbox.airwallex.com",
+    "connected_account_uuid": "b7e4d362-a043-4dd1-b7ca-a823c4ee2753",
+    "policy_hash": "b23c2f3a25fdd17943fbdaee2e646cee",
+    "message": "Approve AP transfer of 650 USD to f40da2a6-bcc5-4a13-984d-bfbde0c1d139 for INV-HH-200"
+  },
+  "evidence_note": "Local Swytchcode approval row; token_hash intentionally omitted. Shows the exact canonical call approved and replayed after Slack HITL approval."
+}

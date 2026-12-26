@@ -1,0 +1,22 @@
+swy audit policy — captured after real-CLI policy dry-run evidence
+These entries are local Swytchcode audit records for policy decisions; dry-run entries did not make provider network calls.
+
+ID              REQUESTED         TOOL                          POLICY_ID             STATUS     RESOLVED
+----------------------------------------------------------------------------------------------------
+pol_f473328150  2026-12-26 16:48  gmail.user.send.create1       block-gmail-nonsecurity-recipient  blocked    -
+pol_5ad4e0fe57  2026-12-26 16:48  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_67bb0ff75a  2026-12-26 16:48  airwallex.transfer.create     block-transfer-over-hard-cap  blocked    -
+pol_894ee67b42  2026-12-26 16:48  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_d248315023  2026-12-26 16:45  gmail.user.send.create1       block-gmail-nonsecurity-recipient  blocked    -
+pol_3178ce3d35  2026-12-26 16:45  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_4e904c74af  2026-12-26 16:45  airwallex.transfer.create     block-transfer-over-hard-cap  blocked    -
+pol_7e62765be1  2026-12-26 16:45  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_c1f275e57d  2026-12-26 16:38  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_f8c2aafb07  2026-12-26 16:36                                                      policy_local_change_detected  -
+pol_24d88ebb64  2026-12-26 16:36                                                      policy_change_applied  -
+
+swy audit network — same capture point
+No network activity recorded for this project. Use --all-projects to include other projects.
+
+swy policy state — same capture point
+No policy counts or approval grants are stored for this project.

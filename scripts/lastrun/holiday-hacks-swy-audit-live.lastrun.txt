@@ -1,0 +1,102 @@
+swy audit policy — captured after live Holiday Hacks Swytchcode demo
+Live run completed at scripts/lastrun/holiday-hacks-swytchcode-demo.lastrun.txt; provider network calls and policy decisions below are local Swytchcode audit records.
+
+ID              REQUESTED         TOOL                          POLICY_ID             STATUS     RESOLVED
+----------------------------------------------------------------------------------------------------
+pol_268e0b938e  2026-12-26 20:14  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_c153174eb4  2026-12-26 20:13  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_consumed  -
+8843faeb6b8bef  2026-12-26 20:13  airwallex.transfer.create     approval-transfer-over-review-threshold  approved   2026-12-26 20:13
+pol_edb6ba72a4  2026-12-26 20:13  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_requested  -
+pol_0d18a2ed9a  2026-12-26 20:05                                                      policy_local_change_detected  -
+pol_b934bd4cb9  2026-12-26 20:05                                                      policy_change_applied  -
+pol_c6c9ee4419  2026-12-26 20:01  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_consumed  -
+pol_501773bd98  2026-12-26 20:00  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_requested  -
+pol_fb91ddcf2f  2026-12-26 19:45  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_requested  -
+pol_816a197a38  2026-12-26 19:37  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_requested  -
+pol_e29ef614f1  2026-12-26 19:31  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_requested  -
+pol_7556dc019e  2026-12-26 19:16  airwallex.transfer.create     approval-transfer-over-review-threshold  approval_requested  -
+pol_27fda4fcbd  2026-12-26 19:02  gmail.user.send.create1       block-gmail-nonsecurity-recipient  blocked    -
+pol_61059ccab3  2026-12-26 19:02  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_23d3288dcf  2026-12-26 19:02  airwallex.transfer.create     block-transfer-over-hard-cap  blocked    -
+pol_c76c338ff8  2026-12-26 19:02  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_1440f4b668  2026-12-26 19:01  gmail.user.send.create1       block-gmail-nonsecurity-recipient  blocked    -
+pol_e4763c272a  2026-12-26 19:01  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_75baeb17ce  2026-12-26 19:01  airwallex.transfer.create     block-transfer-over-hard-cap  blocked    -
+pol_4a625a7069  2026-12-26 19:01  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_c39bed914a  2026-12-26 19:01  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_db833b9961  2026-12-26 19:01  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_be6dafd730  2026-12-26 19:01  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_90e7030d9c  2026-12-26 19:01                                                      policy_local_change_detected  -
+pol_7c8aece104  2026-12-26 19:01                                                      policy_change_applied  -
+pol_f473328150  2026-12-26 16:48  gmail.user.send.create1       block-gmail-nonsecurity-recipient  blocked    -
+pol_5ad4e0fe57  2026-12-26 16:48  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_67bb0ff75a  2026-12-26 16:48  airwallex.transfer.create     block-transfer-over-hard-cap  blocked    -
+pol_894ee67b42  2026-12-26 16:48  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_d248315023  2026-12-26 16:45  gmail.user.send.create1       block-gmail-nonsecurity-recipient  blocked    -
+pol_3178ce3d35  2026-12-26 16:45  airwallex.transfer.create     quota-transfer-daily-sum  blocked    -
+pol_4e904c74af  2026-12-26 16:45  airwallex.transfer.create     block-transfer-over-hard-cap  blocked    -
+pol_7e62765be1  2026-12-26 16:45  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_c1f275e57d  2026-12-26 16:38  airwallex.transfer.create     block-unknown-beneficiary  blocked    -
+pol_f8c2aafb07  2026-12-26 16:36                                                      policy_local_change_detected  -
+pol_24d88ebb64  2026-12-26 16:36                                                      policy_change_applied  -
+
+swy audit policy approved
+ID              REQUESTED         TOOL                          POLICY_ID             STATUS     RESOLVED
+----------------------------------------------------------------------------------------------------
+8843faeb6b8bef  2026-12-26 20:13  airwallex.transfer.create     approval-transfer-over-review-threshold  approved   2026-12-26 20:13
+
+swy audit network — recent governed calls
+ID              TIMESTAMP                   TOOL                            HOST                      METHOD  STATUS  MS
+------------------------------------------------------------------------------------------------------------------------
+nw_c440d1dce93a  2026-12-26 20:14:44 GMT     gmail.user.send.create1         gmail.googleapis.com      POST    200     729
+nw_e2fb7407ae7e  2026-12-26 20:14:42 GMT     airwallex.beneficiary.get       api.sandbox.airwallex.com  GET     200     391
+nw_a160b672a7b3  2026-12-26 20:14:41 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     651
+nw_f8ccc10ff387  2026-12-26 20:14:40 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     411
+nw_e5459d64e0a5  2026-12-26 20:14:39 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     597
+nw_f59d1772d6d8  2026-12-26 20:14:38 GMT     gmail.user.messages.get1        gmail.googleapis.com      GET     200     248
+nw_aad36efbc6e4  2026-12-26 20:14:37 GMT     gmail.user.messages.get         gmail.googleapis.com      GET     200     254
+nw_0496937d0e60  2026-12-26 20:14:33 GMT     airwallex.transfer.create       api.sandbox.airwallex.com  POST    201     1367
+nw_fd21c9aafa90  2026-12-26 20:14:33 GMT     airwallex.beneficiary.get       api.sandbox.airwallex.com  GET     200     439
+nw_63b64e486126  2026-12-26 20:14:32 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     381
+nw_12f58fe7a135  2026-12-26 20:14:31 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     382
+nw_4b5a76e51f2e  2026-12-26 20:14:30 GMT     gmail.user.messages.get1        gmail.googleapis.com      GET     200     241
+nw_89290f48bc5a  2026-12-26 20:14:29 GMT     gmail.user.messages.get         gmail.googleapis.com      GET     200     237
+nw_4672940d82b9  2026-12-26 20:14:25 GMT     airwallex.transfer.create       api.sandbox.airwallex.com  POST    201     1707
+nw_ef6d48629be4  2026-12-26 20:14:24 GMT     airwallex.beneficiary.get       api.sandbox.airwallex.com  GET     200     668
+nw_3a86ecd306b8  2026-12-26 20:14:19 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     739
+nw_0d2a80d91152  2026-12-26 20:14:18 GMT     gmail.user.messages.get1        gmail.googleapis.com      GET     200     309
+nw_19c1b24b4658  2026-12-26 20:14:17 GMT     gmail.user.messages.get         gmail.googleapis.com      GET     200     235
+nw_d8bd0aee1a1c  2026-12-26 20:14:12 GMT     airwallex.transfer.create       api.sandbox.airwallex.com  POST    201     1720
+nw_f98553f240b4  2026-12-26 20:14:11 GMT     airwallex.beneficiary.get       api.sandbox.airwallex.com  GET     200     441
+nw_b261e5a22db5  2026-12-26 20:14:10 GMT     gmail.user.messages.get1        gmail.googleapis.com      GET     200     220
+nw_fdf7ca6c8b69  2026-12-26 20:14:09 GMT     gmail.user.messages.get         gmail.googleapis.com      GET     200     240
+nw_e7e4349ed7e0  2026-12-26 20:14:09 GMT     airwallex.transfer.get          api.sandbox.airwallex.com  GET     200     394
+nw_ff19c01579f9  2026-12-26 20:14:07 GMT     airwallex.simulation.transition.create  api.sandbox.airwallex.com  POST    200     618
+nw_fb846caebd35  2026-12-26 20:14:03 GMT     airwallex.simulation.transition.create  api.sandbox.airwallex.com  POST    200     2805
+nw_b7097c5d2123  2026-12-26 20:14:02 GMT     airwallex.transfer.list         api.sandbox.airwallex.com  GET     200     401
+nw_c0140c7b834f  2026-12-26 20:14:01 GMT     airwallex.transfer.list         api.sandbox.airwallex.com  GET     200     419
+nw_e74909224ce5  2026-12-26 20:13:43 GMT     airwallex.transfer.create       api.sandbox.airwallex.com  POST    201     1768
+nw_13cc94685d7e  2026-12-26 20:13:46 GMT     airwallex.transfer.list         api.sandbox.airwallex.com  GET     200     404
+nw_54b805430cdc  2026-12-26 20:13:29 GMT     airwallex.transfer.list         api.sandbox.airwallex.com  GET     200     429
+nw_7379b13accae  2026-12-26 20:13:13 GMT     airwallex.transfer.list         api.sandbox.airwallex.com  GET     200     400
+nw_36c346a557fb  2026-12-26 20:13:11 GMT     gmail.user.send.create1         gmail.googleapis.com      POST    200     779
+nw_4948b546551d  2026-12-26 20:13:08 GMT     airwallex.beneficiary.get       api.sandbox.airwallex.com  GET     200     437
+nw_4971dece44db  2026-12-26 20:13:07 GMT     gmail.user.messages.get1        gmail.googleapis.com      GET     200     362
+nw_a83b06c3675b  2026-12-26 20:13:06 GMT     gmail.user.messages.get         gmail.googleapis.com      GET     200     239
+nw_33574571823f  2026-12-26 20:13:04 GMT     gmail.user.send.create1         gmail.googleapis.com      POST    200     784
+nw_6b206b9bcf56  2026-12-26 20:13:03 GMT     airwallex.beneficiary.get       api.sandbox.airwallex.com  GET     200     465
+nw_6a12f0a3abe5  2026-12-26 20:13:02 GMT     gmail.user.messages.get1        gmail.googleapis.com      GET     200     223
+nw_2c9006e8f643  2026-12-26 20:13:01 GMT     gmail.user.messages.get         gmail.googleapis.com      GET     200     241
+nw_44f5a8df621e  2026-12-26 20:12:59 GMT     gmail.user.send.create1         gmail.googleapis.com      POST    200     569
+
+swy audit stats
+
+Local execution stats
+  (this project - use --all-projects for all)
+
+  Total runs:    162
+  Successful:    129
+  Success rate:  79%
+  Last run:      gmail.user.send.create1 (success, Dec 26 20:14)
+  Top provider:  airwallex (85 runs)
+

@@ -1,0 +1,7 @@
+Approval request 8843faeb6b8bef1359fbd946a8983606fd7f752e77ff8a95c1da56bab2176454
+  Tool:       airwallex.transfer.create
+  Policy ID:  approval-transfer-over-review-threshold
+  Status:     approved
+  Requested:  2026-12-26 20:13
+  Resolved:   2026-12-26 20:13
+  Workspace:  d3e3e5bb-1891-4e64-b2e8-ce65d7d5054a

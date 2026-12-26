@@ -31,6 +31,22 @@ const FP_FRAUD = destinationFingerprint({
   routingNumber: "021000021",
 });
 
+function inputField(args: Record<string, unknown>, name: string): unknown {
+  if (args[name] !== undefined) return args[name];
+  for (const key of ["body", "params", "query"] as const) {
+    const nested = args[key];
+    if (
+      typeof nested === "object" &&
+      nested !== null &&
+      !Array.isArray(nested) &&
+      (nested as Record<string, unknown>)[name] !== undefined
+    ) {
+      return (nested as Record<string, unknown>)[name];
+    }
+  }
+  return undefined;
+}
+
 function beneficiaryPayload(fingerprintParts: {
   accountNumber: string;
   routingNumber: string;
@@ -56,22 +72,22 @@ function executorForAirwallexFixture() {
       const transfer = {
         id,
         status: "RECEIVED",
-        request_id: args.request_id,
-        beneficiary_id: args.beneficiary_id,
-        transfer_amount: args.transfer_amount,
-        transfer_currency: args.transfer_currency,
+        request_id: inputField(args, "request_id"),
+        beneficiary_id: inputField(args, "beneficiary_id"),
+        transfer_amount: inputField(args, "transfer_amount"),
+        transfer_currency: inputField(args, "transfer_currency"),
       };
       transfers.set(id, transfer);
       return transfer;
     },
     [DEFAULT_SWYTCHCODE_AIRWALLEX_TOOLS.getTransfer]: (args) => {
-      const transfer = transfers.get(String(args.id));
+      const transfer = transfers.get(String(inputField(args, "id")));
       if (!transfer) throw new Error("not found");
       return transfer;
     },
     [DEFAULT_SWYTCHCODE_AIRWALLEX_TOOLS.listTransfers]: (args) => ({
       items: [...transfers.values()].filter(
-        (t) => t.request_id === args.request_id,
+        (t) => t.request_id === inputField(args, "request_id"),
       ),
     }),
     [DEFAULT_SWYTCHCODE_AIRWALLEX_TOOLS.currentBalances]: () => ({
@@ -83,11 +99,11 @@ function executorForAirwallexFixture() {
         routingNumber: "021000021",
       }),
     [DEFAULT_SWYTCHCODE_AIRWALLEX_TOOLS.transitionTransfer]: (args) => {
-      const transfer = transfers.get(String(args.id));
+      const transfer = transfers.get(String(inputField(args, "id")));
+      const nextStatus = String(inputField(args, "next_status"));
       if (transfer)
-        transfer.status =
-          args.next_status === "FAILED" ? "CANCELLED" : args.next_status;
-      return transfer ?? { id: args.id, status: args.next_status };
+        transfer.status = nextStatus === "FAILED" ? "CANCELLED" : nextStatus;
+      return transfer ?? { id: inputField(args, "id"), status: nextStatus };
     },
   });
   return { executor, transfers };
@@ -144,8 +160,9 @@ describe("SwytchcodePayoutRail", () => {
     assert.equal(handle.status, "RECEIVED");
     assert.equal(executor.calls.length, 1);
     assert.equal(executor.calls[0].tool, "airwallex.transfer.create");
-    assert.equal(executor.calls[0].args.request_id, "req-1");
-    assert.equal(executor.calls[0].args.transfer_amount, "500");
+    const body = executor.calls[0].args.body as Record<string, unknown>;
+    assert.equal(body.request_id, "req-1");
+    assert.equal(body.transfer_amount, "500");
   });
 
   it("reconciles by request_id through transfer.list", async () => {
@@ -311,6 +328,24 @@ describe("SwytchcodePayoutRail", () => {
       1,
     );
   });
+
+  it("normalizes the bundle's nested failure object", async () => {
+    const executor = new FixtureSwytchcodeExecutor({
+      [DEFAULT_SWYTCHCODE_AIRWALLEX_TOOLS.getTransfer]: () => ({
+        id: "tr_failed",
+        status: "CANCELLED",
+        failure: {
+          code: "payout_failed",
+          message: "bank rejected the transfer",
+          details: { type: "beneficiary_error" },
+        },
+      }),
+    });
+    const rail = new SwytchcodePayoutRail({ executor });
+    const handle = await rail.getTransfer("tr_failed");
+    assert.equal(handle.failureType, "beneficiary_error");
+    assert.equal(handle.failureReason, "bank rejected the transfer");
+  });
 });
 
 describe("SwytchcodeCliExecutor", () => {
@@ -347,6 +382,25 @@ exit 6
       (err) => err instanceof SwytchcodePolicyError,
     );
   });
+  it("parses the CLI error JSON emitted on stderr for policy blocks", async () => {
+    const command = fakeCli(`#!/bin/sh
+cat >/dev/null
+cat >&2 <<'SWY_ERR'
+2026/12/26 16:38:32 [swytchcode exec] request tool=airwallex.transfer.create
+{"error":"blocked by policy block-unknown-beneficiary: Beneficiary ben-attacker is not approved","category":"policy_denied","source":"policy"}
+SWY_ERR
+exit 6
+`);
+    const executor = new SwytchcodeCliExecutor({ command, timeoutMs: 5000 });
+    await assert.rejects(
+      () => executor.execute("airwallex.transfer.create", {}),
+      (err) =>
+        err instanceof SwytchcodePolicyError &&
+        err.message.includes("block-unknown-beneficiary") &&
+        err.output.category === "policy_denied",
+    );
+  });
+
   it("maps CLI exit 7 to SwytchcodeApprovalPendingError", async () => {
     const command = fakeCli(`#!/bin/sh
 cat >/dev/null

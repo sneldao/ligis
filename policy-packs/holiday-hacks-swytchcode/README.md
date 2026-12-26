@@ -4,10 +4,16 @@ Reusable policy pack for the Ligis accounts-payable agent demo. It is designed
 for a **sandbox** AP workflow in which an agent may inspect invoice email and
 pay only order-justified supplier invoices through Airwallex.
 
-Status on 2026-12-26: `swy policy validate` passes locally with **16 policies
-and 11 embedded tests**. The Airwallex/Gmail bundles were not installed in the
-offline validation project, so wildcard-target warnings are expected until
-`swy get airwallex` is run. This is not yet live provider evidence.
+Status on 2026-12-26: `swy policy validate` passes in the authenticated
+workspace with **16 policies and 11 embedded tests** after fetching the
+Airwallex/Gmail bundles and enabling the nine demo methods. A real CLI
+`--dry-run` evidence script passes **10/10** schema/policy expectations. More
+importantly, the live sandbox demo has now run end-to-end through the real
+Swytchcode CLI: Gmail alerts were delivered, legitimate Airwallex sandbox
+transfers executed, Slack HITL approval replayed exactly one approved transfer,
+and `quota-transfer-daily-sum` blocked the overflowing split-invoice create
+before provider execution. Evidence index:
+`docs/holiday-hacks-evidence/README.md`.
 
 ## Files
 
@@ -69,31 +75,52 @@ That makes the recipient visible as a stable base64url prefix, which
 Run from the project that will contain `.swytchcode/`:
 
 ```bash
-npm install -g swytchcode   # exposes both swy and swytchcode
-swy login
-swy init --editor=none --mode=sandbox
-swy get airwallex
-swy get gmail
-swy add method airwallex.transfer.create
-swy add method airwallex.transfer.get
-swy add method airwallex.transfer.list
-swy add method airwallex.balance.current.list
-swy add method airwallex.beneficiary.get
-swy add method airwallex.simulation.transition.create
-swy add method gmail.user.messages.get
-swy add method gmail.user.messages.get1
-swy add method gmail.user.send.create1
-swy auth connect airwallex
-swy auth connect gmail
-cp policy-packs/holiday-hacks-swytchcode/policies.json \
-  .swytchcode/integrations/policies.json
-swy policy validate
+pnpm install                 # root dev dependency pins swytchcode 2.28.5
+pnpm exec swy login
+pnpm exec swy init --editor=none --mode=sandbox
+pnpm exec swy get airwallex
+pnpm exec swy get gmail
+pnpm exec swy add method airwallex.transfer.create
+pnpm exec swy add method airwallex.transfer.get
+pnpm exec swy add method airwallex.transfer.list
+pnpm exec swy add method airwallex.balance.current.list
+pnpm exec swy add method airwallex.beneficiary.get
+pnpm exec swy add method airwallex.simulation.transition.create
+pnpm exec swy add method gmail.user.messages.get
+pnpm exec swy add method gmail.user.messages.get1
+pnpm exec swy add method gmail.user.send.create1
 ```
 
-Then run `swy info <canonical-id>` for every enabled method and reconcile the
-Ligis adapter input mapping with the real bundle schema. Do not treat the
-pack as live evidence until that validation and at least one dry-run/live
-sandbox execution have completed.
+Gmail has no separate sandbox host. Before dry-running or connecting Gmail,
+edit `.swytchcode/integrations/manifest.json` so each Gmail bundle's empty
+`sandbox_endpoint` equals its production endpoint
+(`https://gmail.googleapis.com/`). That keeps the project in sandbox mode for
+Airwallex while making deliberate real Gmail calls. It is not a fake Gmail
+mode.
+
+Copy and validate the pack, then run the real-CLI no-provider-call evidence
+script:
+
+```bash
+cp policy-packs/holiday-hacks-swytchcode/policies.json \
+  .swytchcode/integrations/policies.json
+pnpm exec swy policy validate
+pnpm demo:holiday-hacks:policy-dryrun
+```
+
+Finally connect providers when credentials are ready:
+
+```bash
+pnpm exec swy auth connect airwallex
+pnpm exec swy auth connect gmail
+```
+
+The input mapping has already been reconciled with `swy info` and real CLI
+dry-runs: body fields must be nested under `body` in stdin JSON, while
+path/query inputs are grouped under `params` by the adapter. Live evidence is
+available in `docs/holiday-hacks-evidence/`; do not treat a fresh checkout as
+live-enabled until the provider connections and workspace-specific policy
+values have been configured.
 
 ## Live demo configuration
 
@@ -115,9 +142,14 @@ through Swytchcode, then reads them back through the Gmail list/get methods.
 Update the policy recipient prefix before running, or those setup sends will
 be blocked — that failure is the recipient policy working, not a bypass.
 
-## HITL caveat
+## HITL note
 
 `REQUIRES_APPROVAL` requires a Swytchcode plan/workspace with approval
 workflows and a Slack or Telegram approval channel. Public pricing says
-approval workflows start on Business. The hackathon credit grant must be
-verified before claiming native Swytchcode HITL evidence.
+approval workflows start on Business. In the 2026-12-26 evidence run, the
+hackathon-funded Business workspace used Slack. The approval card appeared in
+`#ligis-ap-approvals`; approval replayed exactly the canonical
+`airwallex.transfer.create` request once, and the harness reconciled the
+resulting provider transfer by `request_id`. See
+`docs/holiday-hacks-evidence/swytchcode-hitl-approval.json` and
+`slack-hitl-approved.png`.

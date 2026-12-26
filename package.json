@@ -65,7 +65,10 @@
     "demo:holiday-hacks": "tsx scripts/holiday-hacks-swytchcode-demo.ts",
     "demo:holiday-hacks:live": "LIGIS_HOLIDAY_SWY_LIVE=1 tsx scripts/holiday-hacks-swytchcode-demo.ts",
     "demo:personal-agents": "tsx scripts/personal-agents-demo.ts",
-    "demo:parabank": "tsx scripts/parabank-live-chore.ts"
+    "demo:parabank": "tsx scripts/parabank-live-chore.ts",
+    "demo:holiday-hacks:policy-dryrun": "tsx scripts/holiday-hacks-swytchcode-policy-dryrun.ts",
+    "connect:holiday-hacks:airwallex": "tsx scripts/holiday-hacks-connect-airwallex.ts",
+    "discover:holiday-hacks:airwallex-beneficiary": "tsx scripts/holiday-hacks-discover-airwallex-beneficiary.ts"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json,md,yml,yaml,css}": "prettier --write"
@@ -94,6 +97,7 @@
     "lint-staged": "17.4.1",
     "playwright": "^1.65.1",
     "prettier": "^3.10.1",
+    "swytchcode": "2.28.5",
     "tsx": "^4.23.15",
     "viem": "^2.58.6"
   },

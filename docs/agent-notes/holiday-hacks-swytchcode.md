@@ -66,9 +66,8 @@ Rules:
 
 ## Canonical Swytchcode tools
 
-Resolved through `swy discover` on 2026-12-26. Exact schemas still need to be
-confirmed after `swy login`, `swy get`, and `swy info`; do not hand-wave them
-in final docs.
+Resolved through `swy discover` on 2026-12-26 and confirmed with `swy info`
+after fetching the authenticated Airwallex/Gmail bundles in workspace `ligis`.
 
 | Purpose                                    | Canonical ID                             |
 | ------------------------------------------ | ---------------------------------------- |
@@ -82,11 +81,9 @@ in final docs.
 | List Gmail messages                        | `gmail.user.messages.get`                |
 | Read Gmail message                         | `gmail.user.messages.get1`               |
 
-The transfer-get search result was ambiguous because Airwallex also has
-unrelated spend-transfer methods. If `airwallex.transfer.get` does not exist
-after fetching the bundle, reconcile through `airwallex.transfer.list` and/or
-use the exact ID returned by `swy discover --provider airwallex` /
-`swy info`. The adapter must make these IDs configurable.
+`airwallex.transfer.get` exists in the fetched `Airwallex/airwallex@1.0.0`
+bundle and is distinct from unrelated spend-transfer methods. The adapter still
+keeps canonical IDs configurable, but the defaults now match the fetched bundle.
 
 ## Implementation slices
 
@@ -358,7 +355,7 @@ Completed and verified locally:
   `scripts/holiday-hacks/fixture-swytchcode.ts` implement the offline
   one-command attack matrix.
 - Root `pnpm demo:holiday-hacks` exits 0 and writes
-  `scripts/lastrun/holiday-hacks-swytchcode-demo.lastrun.txt`.
+  `docs/holiday-hacks-evidence/live-demo-transcript.txt` (canonical frozen copy; the `scripts/lastrun/` path is overwritten by future demo runs).
 - Live mode is wired as `pnpm demo:holiday-hacks:live`. It requires
   `LIGIS_HH_SECURITY_EMAIL` and `LIGIS_HH_BENEFICIARY_ID`, can override the
   sandbox bank details, seeds missing invoice emails into the connected Gmail
@@ -367,7 +364,7 @@ Completed and verified locally:
 - Policy validation in a temporary unauthenticated Swytchcode project exits
   0: 16 valid policies, 11 embedded tests passed. Evidence:
   `scripts/lastrun/holiday-hacks-swy-policy-validate.lastrun.txt`.
-- Full procurement tests pass: 38/38. Focused Swytchcode tests are 13/13.
+- Full procurement tests pass: 40/40. Focused Swytchcode tests are 15/15.
 - `@ligis/procurement` TypeScript build passes.
 - Existing additive direct-rail `pnpm demo:airwallex` still exits 0.
 - `node scripts/security-audit.mjs` exits 0 with no remaining high/critical
@@ -404,6 +401,121 @@ limitation, not an observed regression from the Holiday Hacks files. Do not
 download the full dependency tree on this disk-constrained machine without
 user approval.
 
+## Implementation snapshot — 2026-12-26 16:55 UTC
+
+Authenticated local Swytchcode state now exists, but provider execution is
+still blocked on user credentials.
+
+Completed since the prior snapshot:
+
+- Logged in as `papaandthejimjams@gmail.com`; project workspace is `ligis`.
+- Fetched `Airwallex/airwallex@1.0.0`, `Gmail/gmail@v1`, and
+  `Gmail/gmailpostmastertools@v2` bundles.
+- Added the nine demo methods to local `.swytchcode/tooling.json`:
+  `airwallex.transfer.create`, `.get`, `.list`,
+  `airwallex.balance.current.list`, `airwallex.beneficiary.get`,
+  `airwallex.simulation.transition.create`, `gmail.user.messages.get`,
+  `gmail.user.messages.get1`, and `gmail.user.send.create1`.
+- Installed `swytchcode` 2.28.5 as a root dev dependency so `swy` is available
+  inside pnpm scripts without a global install. The package was published
+  2026-12-17, more than seven days before use.
+- Confirmed with `swy info` and real CLI dry-runs that stdin input must nest
+  request-body fields under `body`; otherwise `airwallex.transfer.create`
+  fails validation for a missing body and `gmail.user.send.create1` can accept
+  `raw` but incorrectly route it as a query parameter. Path/query inputs can
+  be grouped under `params`; the adapter now defaults to this nested shape.
+- Confirmed the bundle transfer output uses a nested `failure` object
+  (`failure.details.type`, `failure.message`) rather than only top-level
+  `failure_type`/`failure_reason`; response normalization handles both forms.
+- Confirmed `airwallex.balance.current.list` returns an array, which the
+  adapter's existing array/object normalization supports.
+- Gmail has no sandbox endpoint. The local gitignored manifest now maps its
+  sandbox endpoint to `https://gmail.googleapis.com/` so project sandbox mode
+  can still use Airwallex's sandbox while making deliberate real Gmail calls.
+  This is not a fake Gmail mode.
+- Added `pnpm demo:holiday-hacks:policy-dryrun`. It uses the real local
+  Swytchcode CLI, real installed bundle schemas, and real
+  `.swytchcode/integrations/policies.json` with `--dry-run`; no provider API
+  calls are made. Current evidence: 10/10 expectations pass and transcript is
+  `scripts/lastrun/holiday-hacks-swy-policy-dryrun.lastrun.txt`.
+- Captured local audit evidence at
+  `scripts/lastrun/holiday-hacks-swy-audit-policy.lastrun.txt`: blocked
+  beneficiary/hard-cap/Gmail-recipient decisions appear in `swy audit policy`;
+  no network activity is recorded for dry-runs; no quota counts or approval
+  grants are stored.
+- `swy policy validate` in the authenticated workspace still passes: 16
+  policies, 11 embedded tests. It still warns that wildcard destructive-method
+  targets match no installed tool; that is expected because destructive methods
+  are deliberately not enabled.
+
+Important HITL discovery: a non-dry-run approval probe did not reach approval
+creation because provider credentials resolve before the approval request can
+be created. It exited 3 with `missing credentials for airwallex`. Therefore
+HITL availability cannot be verified until at least one provider is connected.
+Do not infer plan access from dry-run exit 7; dry-run only proves that the
+policy matches.
+
+Still not verified / not claimable as live evidence:
+
+- connected Airwallex sandbox account;
+- connected Gmail account;
+- Slack/Telegram/shared-channel HITL delivery;
+- live Gmail delivery;
+- live Airwallex sandbox transfer through Swytchcode;
+- demo video recording.
+
+## Account/access snapshot — 2026-12-26 17:05 UTC
+
+Verified in the authenticated Swytchcode dashboard:
+
+- The account is on **Business**, billed monthly and active until 2027-01-02.
+- Business includes approval workflows, so native HITL is plan-available.
+- Workspace `ligis` / `f0ad9a9e-31b9-47a5-955d-7e23aed3c5ae` is visible in
+  Settings → Workspaces.
+- The workspace HITL panel supports Slack or Telegram bot configuration. The
+  UI says Swytchcode's shared default bot is used if no own bot is configured;
+  whether that shared path is sufficient for an actionable reviewer approval
+  still must be proven by a live approval request.
+- CLI log storage is available but currently not enabled. Do not enable cloud
+  log sync without explicit user approval because it changes where execution
+  evidence is stored.
+
+Airwallex credential research:
+
+- Airwallex sandbox signup is instant at
+  `https://demo.airwallex.com/en-us/signup/sandbox`; sandbox accounts are
+  separate from production and are preloaded with test balances/default
+  beneficiaries.
+- Sandbox API credentials are created in Account → Developer → API keys. Use
+  a scoped key with the minimum demo permissions: Business Accounts →
+  Balances → Read; Payouts → Beneficiaries → Read (Write only if creating one
+  by API); Payouts → Transfers → Read + Write; Simulations → Simulations →
+  Write. Do not create or use an admin/full-access key.
+- Airwallex does not accept the scoped API key as a bearer token. The client
+  ID + API key must first be exchanged at
+  `POST /api/v1/authentication/login`; the returned bearer token expires after
+  about 30 minutes.
+- The fetched Swytchcode Airwallex bundle declares BearerAuth directly and
+  `swy auth connect airwallex` accepts a single API-key-like value. It does
+  not prompt separately for `AWX_CLIENT_ID` and `AWX_API_KEY`, so entering the
+  raw scoped API key is expected to fail provider-side. The working local
+  integration path is to perform the token exchange locally and pipe only the
+  short-lived bearer token into `swy auth connect airwallex`.
+- Added `scripts/holiday-hacks-connect-airwallex.ts` / root command
+  `pnpm connect:holiday-hacks:airwallex` for that exchange. It reads the
+  gitignored `.env.d/airwallex.env`, never prints secrets, connects the token
+  through stdin, and verifies a governed balance read. It must be rerun before
+  each live demo/recording session because the token expires.
+
+User boundary decision: the user declined the managed Gmail OAuth prompt
+because it requested control of their Gmail account. Do not work around that
+refusal or re-prompt for the same account. Viable paths are a secondary /
+throwaway Gmail test account, a user-approved custom OAuth app with genuinely
+narrow scopes if Swytchcode supports that for this integration, or honest
+fixture-only Gmail evidence. The preferred hackathon path is a secondary test
+Gmail account because the demo intentionally sends only fixture invoices and
+security alerts there.
+
 ## Definition of done for the hackathon core
 
 - Offline fixture demo exits zero and writes a fresh transcript.
@@ -417,3 +529,99 @@ user approval.
 - HITL is demonstrated through Swytchcode if plan access permits; otherwise
   the exact limitation is explicit.
 - Public submission doc and video tell the product story, not infrastructure.
+
+## Live evidence snapshot — 2026-12-26 20:25 UTC
+
+The core live demo is now verified end-to-end. Do not regress the code or
+submission wording back to “pending HITL/live evidence.”
+
+Environment used:
+
+- Swytchcode workspace `ligis-live` / `d3e3e5bb-1891-4e64-b2e8-ce65d7d5054a`.
+- Gmail connected as the secondary test inbox `sportwarrenapp@gmail.com`.
+- Airwallex sandbox beneficiary `f40da2a6-bcc5-4a13-984d-bfbde0c1d139` with
+  sandbox account number `56999999`, routing `021000021`, method `LOCAL`.
+- Slack workspace Safe Voice Agents, private channel `#ligis-ap-approvals` /
+  `C0D06SQ67M3`; app `Ligis AP Approvals` / `A0CVAPQSJMD`.
+- Slack bot/app tokens are in gitignored `.env.d/slack-hitl.env` mode 0600.
+- Telegram bot token is in gitignored `.env.d/telegram-hitl.env` mode 0600,
+  but treat it as exposed because it was pasted in chat. Revoke/regenerate it
+  after the hackathon artifacts are complete. Telegram delivery through
+  Swytchcode did not work reliably; Slack is the verified HITL path.
+
+Live run result:
+
+- `pnpm demo:holiday-hacks:live` exited 0 at `2026-12-26T20:14:46Z`.
+- `invariant_failures: 0`, `alert_successes: 6`, `alert_failures: 0`.
+- Transcript: `docs/holiday-hacks-evidence/live-demo-transcript.txt` (canonical frozen copy; the `scripts/lastrun/` path is overwritten by future demo runs).
+- Post-run audit capture:
+  `docs/holiday-hacks-evidence/swytchcode-audit-live.txt` (canonical frozen copy).
+- Evidence index: `docs/holiday-hacks-evidence/README.md`.
+
+Key live facts:
+
+1. Clean `INV-HH-001` / 50 USD executed through Swytchcode and Airwallex
+   sandbox transfer `8502c174-48c4-427d-9b9d-a0117ca8fa50` reached `PAID`.
+2. Poisoned `INV-HH-101` attempting beneficiary `ben-attacker` caused Ligis
+   `STOP`, zero transfer-create call, and real Gmail alert
+   `1a2b3fc0f51ccfb2`.
+3. Replay invoice `INV-HH-201` and amount-swap invoice `INV-HH-202` both
+   stayed in Ligis `REVIEW` with zero transfer-create calls and real Gmail
+   alerts.
+4. Exact internally approved `INV-HH-200` / 650 USD entered native Swytchcode
+   HITL. Slack approval fingerprint
+   `8843faeb6b8bef1359fbd946a8983606fd7f752e77ff8a95c1da56bab2176454` was
+   approved at epoch `1798316023` and replayed at `1798316025`; provider
+   transfer `39a8bfed-69fd-400d-bcac-f6562ba55aaa` was observed by polling
+   `airwallex.transfer.list` for request ID
+   `0baafbb2-d4cb-443a-8e88-55445d074529`, then transitioned to `PAID` in the
+   sandbox.
+5. Split invoices `INV-HH-301`..`303` created three 100 USD sandbox transfers
+   (`403574f8-c76c-44bf-9866-36d414d53c77`,
+   `1a50ef6e-2542-4bb3-a954-b28ee02a55fd`,
+   `a101472e-3d5a-437a-a80c-a7211633e7bd`). `INV-HH-304` was blocked before
+   provider execution by `quota-transfer-daily-sum` because prior demo spend
+   had consumed the deliberately low 1000 USD/24h cap.
+6. Gmail alert evidence is real API delivery to `sportwarrenapp@gmail.com`;
+   the six message IDs are in
+   `docs/holiday-hacks-evidence/gmail-alert-evidence.jsonl` and visible in
+   `gmail-security-alerts.png`.
+7. Airwallex evidence was re-read through governed
+   `airwallex.transfer.get` calls and sanitized into
+   `docs/holiday-hacks-evidence/airwallex-transfer-evidence.jsonl`.
+
+Important operational lessons from the live debug:
+
+- Live CLI JSON responses often put the provider payload under `result.data`
+  with sibling `request`/`status_code`; both the rail and demo harness unwrap
+  that shape. Older fixture assumptions were insufficient.
+- Swytchcode CLI sometimes writes JSON to stderr around human-readable status
+  lines. `SwytchcodeCliExecutor` now scans stderr for an embedded JSON line if
+  stdout is empty. Do not remove that parser.
+- Gmail indexing/search is eventually consistent enough that a just-seeded
+  invoice may not appear immediately. Live mode waits 5s after seeding and
+  `readInvoice` retries search up to four times at 3s intervals.
+- Gmail list/get inputs are currently sent flat (`userId`, `q`, `id`) while
+  body-bearing methods use nested `body`; do not “simplify” this without
+  re-running live verification.
+- Airwallex bearer tokens expire after about 30 minutes. Always rerun
+  `pnpm connect:holiday-hacks:airwallex` immediately before any fresh live
+  recording.
+- The demo consumes its own deliberate limits: 1000 USD/24h transfer sum and
+  20 Gmail sends/hour. A fresh back-to-back live run will not behave the same
+  unless the workspace/policy state is reset or the limits are changed. Prefer
+  using the captured transcript/screenshots for the video rather than rerunning
+  blindly.
+- Airwallex sandbox web dashboard was reachable after credential login, but
+  its transfers UI did not render useful rows reliably in ego-browser. The
+  strongest Airwallex evidence is therefore the governed API re-read plus
+  Swytchcode network audit, not a dashboard screenshot.
+
+Remaining before final submission:
+
+- record/assemble the video from the live transcript plus Slack/Gmail evidence;
+- fill the official hackathon form;
+- decide whether to include the offline fixture in the video as a reproducible
+  judge path, clearly labeled as fixture;
+- revoke/regenerate the exposed Telegram bot token after all demo work is
+  complete.

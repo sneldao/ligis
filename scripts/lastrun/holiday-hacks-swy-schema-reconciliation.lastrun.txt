@@ -1,0 +1,55 @@
+swy info schema reconciliation — authenticated ligis workspace, 2026-12-26
+Bundles: Airwallex/airwallex@1.0.0; Gmail/gmail@v1
+
+airwallex.balance.current.list
+  GET /api/v1/balances/current auth=api_key
+  inputs: account_type:query, x-on-behalf-of:header
+
+airwallex.beneficiary.create
+  POST /api/v1/beneficiaries/create auth=api_key
+  inputs: body:body required
+  body required fields: beneficiary, transfer_methods
+  body fields: beneficiary, nickname, payer_entity_type, sca_exemptible, transfer_methods, transfer_reason
+
+airwallex.beneficiary.get
+  GET /api/v1/beneficiaries/{id} auth=api_key
+  inputs: id:path required
+
+airwallex.simulation.transition.create
+  POST /api/v1/simulation/transfers/{id}/transition auth=api_key
+  inputs: id:path required, x-api-version:header, body:body required
+  body required fields: next_status
+  body fields: failure_type, next_status
+
+airwallex.transfer.create
+  POST /api/v1/transfers/create auth=api_key
+  inputs: body:body required
+  body required fields: reason, reference, request_id, transfer_currency
+  body fields: application_fee_options, beneficiary, beneficiary_id, client_data, fee_paid_by, lock_rate_on_create, metadata, payer, payer_id, quote_id, reason, reference, remarks, request_id, source_amount, source_currency, swift_charge_option, transfer_amount, transfer_currency, transfer_date, transfer_method
+
+airwallex.transfer.get
+  GET /api/v1/transfers/{id} auth=api_key
+  inputs: id:path required
+
+airwallex.transfer.list
+  GET /api/v1/transfers auth=api_key
+  inputs: batch_transfer_id:query, beneficiary_id:query, from_created_at:query, page:query, page_size:query, request_id:query, short_reference_id:query, status:query, to_created_at:query, transfer_currency:query
+
+gmail.user.messages.get
+  GET /gmail/v1/users/{userId}/messages auth=oauth2
+  inputs: userId:path required, includeSpamTrash:query, labelIds:query, maxResults:query, pageToken:query, q:query
+
+gmail.user.messages.get1
+  GET /gmail/v1/users/{userId}/messages/{id} auth=oauth2
+  inputs: userId:path required, id:path required, format:query, metadataHeaders:query
+
+gmail.user.send.create1
+  POST /gmail/v1/users/{userId}/messages/send auth=oauth2
+  inputs: userId:path required, body:body
+
+Adapter consequences verified by dry-run:
+- request bodies must be nested under top-level body in swy exec --stdin JSON
+- path/query inputs grouped under params validate and render correct dry-run URLs
+- flat Gmail raw validates but is routed as a query parameter; do not use it
+- transfer failure normalization must handle nested failure.details.type/failure.message
+- balance.current.list output schema is an array

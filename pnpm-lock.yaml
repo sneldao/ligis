@@ -62,6 +62,9 @@ importers:
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
+      swytchcode:
+        specifier: 2.28.5
+        version: 2.28.5
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -9563,6 +9566,62 @@ packages:
         integrity: sha512-JfpvbAg5iT5NagDAfOq3e6Ci6NbOMbMm6C3DnfDBB60m2JDK+Z2hXPE9XNAmutb53DCdPoih1V70IbklZnX09A==,
       }
 
+  swytchcode-cli-darwin-arm64@2.28.5:
+    resolution:
+      {
+        integrity: sha512-kH5dooLb6L1/oRgpBD6Ngj7q6BsJLmD6RQGvzmpPV8QMKbtXuprPmtTI44ONJlW1e70lleWuaKTyuDfKQ5LTYg==,
+      }
+    cpu: [arm64]
+    os: [darwin]
+
+  swytchcode-cli-darwin-x64@2.28.5:
+    resolution:
+      {
+        integrity: sha512-8ioMm5/hM0P7wTowpt6VdfYDAiVMoA1GGVnSiyc3/ApGqBlgmKWNgpB7R/JM8604Ov2az6WZ98twx/GagCxnZg==,
+      }
+    cpu: [x64]
+    os: [darwin]
+
+  swytchcode-cli-linux-arm64@2.28.5:
+    resolution:
+      {
+        integrity: sha512-mUPUer2O2iz6zFSS2QFIk56R3C+G57Ahhg1pWxyt8pDX0nmCTiARHgspqTWY+kb4xcfzBnfQmpSKHH8C1EFeKg==,
+      }
+    cpu: [arm64]
+    os: [linux]
+
+  swytchcode-cli-linux-x64@2.28.5:
+    resolution:
+      {
+        integrity: sha512-F7HLoh8FDPHK5O20Dbdqe6vKwk1NwRmtyxIxOUmESviaI9+sjsl2LMsO+RSYsyP5Chwe30G7wf1XVNYLpH50Zw==,
+      }
+    cpu: [x64]
+    os: [linux]
+
+  swytchcode-cli-win32-arm64@2.28.5:
+    resolution:
+      {
+        integrity: sha512-gDOEP7qUTf4VsWnUDHb1+gt9/gm/sDs4nmF14J0ZcZzbcJ5rytay//KwgnvdDwYIowEMcalY/WnQmidN6T5S2w==,
+      }
+    cpu: [arm64]
+    os: [win32]
+
+  swytchcode-cli-win32-x64@2.28.5:
+    resolution:
+      {
+        integrity: sha512-v6okuKC+HudrsS0/5OFb6OhmgdoYS4U7I6rOI30vQqU2S0D3k50Z+P+O/sIKDXLZeC/3/IUr544ODL0TVHnuYA==,
+      }
+    cpu: [x64]
+    os: [win32]
+
+  swytchcode@2.28.5:
+    resolution:
+      {
+        integrity: sha512-Re1lqchif3+ZJXJ+yvLPfPYnDOPGn33XM7hNvvnGJ/c9+f2FtAdDKGPDoTv4DEogFOhd7/CGRHd6XwIsQZpqgw==,
+      }
+    engines: { node: ">=14" }
+    hasBin: true
+
   tabbable@6.5.2:
     resolution:
       {
@@ -17703,6 +17762,33 @@ snapshots:
   svix@1.99.1:
     dependencies:
       standardwebhooks: 1.0.0
+
+  swytchcode-cli-darwin-arm64@2.28.5:
+    optional: true
+
+  swytchcode-cli-darwin-x64@2.28.5:
+    optional: true
+
+  swytchcode-cli-linux-arm64@2.28.5:
+    optional: true
+
+  swytchcode-cli-linux-x64@2.28.5:
+    optional: true
+
+  swytchcode-cli-win32-arm64@2.28.5:
+    optional: true
+
+  swytchcode-cli-win32-x64@2.28.5:
+    optional: true
+
+  swytchcode@2.28.5:
+    optionalDependencies:
+      swytchcode-cli-darwin-arm64: 2.28.5
+      swytchcode-cli-darwin-x64: 2.28.5
+      swytchcode-cli-linux-arm64: 2.28.5
+      swytchcode-cli-linux-x64: 2.28.5
+      swytchcode-cli-win32-arm64: 2.28.5
+      swytchcode-cli-win32-x64: 2.28.5
 
   tabbable@6.5.2: {}
 

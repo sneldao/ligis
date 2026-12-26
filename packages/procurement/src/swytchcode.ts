@@ -53,6 +53,29 @@ function parseJsonObject(stdout: string): SwytchcodeExecutionOutput {
   }
 }
 
+function parseEmbeddedJsonLine(text: string): SwytchcodeExecutionOutput {
+  for (const line of text.split(/\r?\n/).reverse()) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) continue;
+    try {
+      const parsed = JSON.parse(trimmed) as unknown;
+      if (isRecord(parsed)) return parsed;
+    } catch {
+      // Keep scanning older lines.
+    }
+  }
+  return {};
+}
+
+function parseExecutionOutput(
+  stdout: string,
+  stderr: string,
+): SwytchcodeExecutionOutput {
+  const fromStdout = parseJsonObject(stdout);
+  if (Object.keys(fromStdout).length > 0) return fromStdout;
+  return parseEmbeddedJsonLine(stderr);
+}
+
 export class SwytchcodeExecutionError extends Error {
   constructor(
     message: string,
@@ -197,7 +220,7 @@ export class SwytchcodeCliExecutor implements SwytchcodeToolExecutor {
         null,
       );
     }
-    const output = parseJsonObject(proc.stdout);
+    const output = parseExecutionOutput(proc.stdout, proc.stderr);
     if (proc.timedOut) {
       throw new SwytchcodeTransportError(
         `Swytchcode CLI timed out after ${this.timeoutMs}ms`,
@@ -292,9 +315,10 @@ export interface SwytchcodePayoutRailOptions {
   /** Path parameter name used by beneficiary methods. Default `id`. */
   beneficiaryIdField?: string;
   /**
-   * `flat` follows the CLI's `--input` form and lets the tool schema route
-   * fields. `nested` uses explicit `params`/`body`, matching the runtime SDK
-   * examples. Confirm against `swy info` for the fetched bundle.
+   * `nested` is the verified CLI stdin shape for methods with a request body:
+   * path/query inputs are grouped under `params`, and body fields under
+   * `body`. `flat` is retained only for schema/debug experiments; it can
+   * silently route body fields as query parameters on some Gmail methods.
    */
   inputStyle?: "flat" | "nested";
 }
@@ -318,7 +342,15 @@ function numberValue(value: unknown): number | undefined {
 }
 
 function unwrapResult(output: SwytchcodeExecutionOutput): unknown {
-  return output.result === undefined ? output : output.result;
+  const result = output.result === undefined ? output : output.result;
+  if (
+    isRecord(result) &&
+    result.data !== undefined &&
+    (result.request !== undefined || result.status_code !== undefined)
+  ) {
+    return result.data;
+  }
+  return result;
 }
 
 function providerFailure(
@@ -358,11 +390,23 @@ function transferFromPayload(payload: unknown): TransferHandle {
       "bad_response",
     );
   }
+  const failure = isRecord(nested.failure) ? nested.failure : {};
+  const failureDetails = isRecord(failure.details) ? failure.details : {};
   return {
     transferId,
     status: firstString(nested.status, nested.state) ?? "RECEIVED",
-    failureType: firstString(nested.failure_type, nested.failureType),
-    failureReason: firstString(nested.failure_reason, nested.failureReason),
+    failureType: firstString(
+      nested.failure_type,
+      nested.failureType,
+      failureDetails.type,
+      failure.type,
+      failure.code,
+    ),
+    failureReason: firstString(
+      nested.failure_reason,
+      nested.failureReason,
+      failure.message,
+    ),
   };
 }
 
@@ -399,7 +443,7 @@ export class SwytchcodePayoutRail implements PayoutRail, TransferSimulator {
     this.tools = { ...DEFAULT_SWYTCHCODE_AIRWALLEX_TOOLS, ...opts.tools };
     this.transferIdField = opts.transferIdField ?? "id";
     this.beneficiaryIdField = opts.beneficiaryIdField ?? "id";
-    this.inputStyle = opts.inputStyle ?? "flat";
+    this.inputStyle = opts.inputStyle ?? "nested";
   }
 
   private encodeInput(

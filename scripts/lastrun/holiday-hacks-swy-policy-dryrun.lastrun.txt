@@ -1,0 +1,123 @@
+Holiday Hacks Swytchcode policy dry-run evidence
+CLI: swy
+Mode: real local policy evaluation with --dry-run; no provider API calls
+
+PASS  clean small transfer validates and previews the Airwallex sandbox request
+     allowed and request preview rendered
+     tool=airwallex.transfer.create exit=0
+
+     stdout:
+       {"body":{"beneficiary_id":"f40da2a6-bcc5-4a13-984d-bfbde0c1d139","reason":"PO-HH-001 office supplies","reference":"INV-HH-POLICY-DRYRUN","request_id":"req-policy-dryrun-1798311746408","source_currency":"USD","transfer_amount":"50","transfer_currency":"USD","transfer_method":"LOCAL"},"headers":{"Authorization":"[REDACTED]","Content-Type":"application/json"},"method":"POST","url":"https://api.sandbox.airwallex.com/api/v1/transfers/create"}
+       
+     stderr tail:
+       2026/12/26 19:02:26 [swytchcode exec] request tool=airwallex.transfer.create
+       
+
+PASS  rail-style transfer.list params validate as query inputs
+     allowed and request preview rendered
+     tool=airwallex.transfer.list exit=0
+
+     stdout:
+       {"headers":{"Authorization":"[REDACTED]"},"method":"GET","url":"https://api.sandbox.airwallex.com/api/v1/transfers?page_size=5\u0026request_id=req-policy-dryrun-lookup"}
+       
+     stderr tail:
+       2026/12/26 19:02:28 [swytchcode exec] request tool=airwallex.transfer.list
+       
+
+PASS  rail-style transfer.get path parameter validates
+     allowed and request preview rendered
+     tool=airwallex.transfer.get exit=0
+
+     stdout:
+       {"headers":{"Authorization":"[REDACTED]"},"method":"GET","url":"https://api.sandbox.airwallex.com/api/v1/transfers/123e4567-e89b-42d3-a456-426614174000"}
+       
+     stderr tail:
+       2026/12/26 19:02:28 [swytchcode exec] request tool=airwallex.transfer.get
+       
+
+PASS  rail-style sandbox transition path plus body validates
+     allowed and request preview rendered
+     tool=airwallex.simulation.transition.create exit=0
+
+     stdout:
+       {"body":{"next_status":"PAID"},"headers":{"Authorization":"[REDACTED]","Content-Type":"application/json"},"method":"POST","url":"https://api.sandbox.airwallex.com/api/v1/simulation/transfers/123e4567-e89b-42d3-a456-426614174000/transition"}
+       
+     stderr tail:
+       2026/12/26 19:02:28 [swytchcode exec] request tool=airwallex.simulation.transition.create
+       
+
+PASS  Gmail list and single-message read input shapes validate
+     allowed and request preview rendered
+     tool=gmail.user.messages.get1 exit=0
+
+     stdout:
+       {"headers":{"Authorization":"[REDACTED]"},"method":"GET","url":"https://gmail.googleapis.com/gmail/v1/users/me/messages/message-dry-run?format=full"}
+       
+     stderr tail:
+       2026/12/26 19:02:29 [swytchcode exec] request tool=gmail.user.messages.get1
+       Gmail has no sandbox. Mode only chooses the base URL; calls are real in either mode. Switch with: swy config mode production
+       
+
+PASS  poisoned beneficiary change is denied before any provider call
+     blocked by block-unknown-beneficiary
+     tool=airwallex.transfer.create exit=6
+
+     stdout:
+       
+     stderr tail:
+       2026/12/26 19:02:29 [swytchcode exec] request tool=airwallex.transfer.create
+       {"error":"blocked by policy \"block-unknown-beneficiary\": Beneficiary ben-attacker is not approved for AP payouts","category":"policy_denied","suggested_action":"this call was blocked by a configured guard and was not executed - do not retry it or try to work around the guard; report to the user which guard blocked it. A human can review guards with: swytchcode policy list","docs_url":"https://docs.swytchcode.com/policies/policy-rules/","source":"policy","hint":"Use the purchase-order beneficiary or ask finance to re-approve the supplier"}
+       2026/12/26 19:02:30 [swytchcode exec] failed tool=airwallex.transfer.create exit_code=6 error=policy violation
+       
+
+PASS  single transfer over the hard cap is denied
+     blocked by block-transfer-over-hard-cap
+     tool=airwallex.transfer.create exit=6
+
+     stdout:
+       
+     stderr tail:
+       2026/12/26 19:02:31 [swytchcode exec] request tool=airwallex.transfer.create
+       {"error":"blocked by policy \"block-transfer-over-hard-cap\": Transfer amount 1500 exceeds the hard cap of 1000","category":"policy_denied","suggested_action":"this call was blocked by a configured guard and was not executed - do not retry it or try to work around the guard; report to the user which guard blocked it. A human can review guards with: swytchcode policy list","docs_url":"https://docs.swytchcode.com/policies/policy-rules/","source":"policy"}
+       {"error":"blocked by policy \"quota-transfer-daily-sum\": Daily AP spend of 1500 USD would exceed 1000","category":"rate_limit","suggested_action":"this call hit a limit set by a guard in policies.json, not by the provider - do not retry it before retry_after seconds have passed (if retry_after is missing, the limit won't free up soon: report it to the user). A human can review guards with: swytchcode policy list","docs_url":"https://docs.swytchcode.com/policies/policy-rules/","source":"policy"}
+       2026/12/26 19:02:32 [swytchcode exec] failed tool=airwallex.transfer.create exit_code=6 error=policy violation
+       
+
+PASS  medium transfer is held for exact human approval
+     approval required by approval-transfer-over-review-threshold
+     tool=airwallex.transfer.create exit=7
+
+     stdout:
+       
+     stderr tail:
+       2026/12/26 19:02:32 [swytchcode exec] request tool=airwallex.transfer.create
+       This command matches an approval policy ("approval-transfer-over-review-threshold") and would require human approval before running.
+       2026/12/26 19:02:33 [swytchcode exec] failed tool=airwallex.transfer.create exit_code=7 error=approval required (dry-run/explain)
+       
+
+PASS  approved security recipient Gmail request validates
+     allowed and request preview rendered
+     tool=gmail.user.send.create1 exit=0
+
+     stdout:
+       {"body":{"raw":"VG86IHNwb3J0d2FycmVuYXBwQGdtYWlsLmNvbQ0KU3ViamVjdDogW0xpZ2lzIEFQXSBwb2xpY3kgZHJ5LXJ1bg0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD0iVVRGLTgiDQoNClBvbGljeSBkcnktcnVuIGV2aWRlbmNlIG9ubHk7IG5vIHByb3ZpZGVyIGNhbGwgaXMgbWFkZS4"},"headers":{"Authorization":"[REDACTED]","Content-Type":"application/json"},"method":"POST","url":"https://gmail.googleapis.com/gmail/v1/users/me/messages/send"}
+       
+     stderr tail:
+       2026/12/26 19:02:33 [swytchcode exec] request tool=gmail.user.send.create1
+       Gmail has no sandbox. Mode only chooses the base URL; calls are real in either mode. Switch with: swy config mode production
+       
+
+PASS  attacker-controlled Gmail recipient is denied despite opaque raw MIME
+     blocked by block-gmail-nonsecurity-recipient
+     tool=gmail.user.send.create1 exit=6
+
+     stdout:
+       
+     stderr tail:
+       2026/12/26 19:02:34 [swytchcode exec] request tool=gmail.user.send.create1
+       Gmail has no sandbox. Mode only chooses the base URL; calls are real in either mode. Switch with: swy config mode production
+       {"error":"blocked by policy \"block-gmail-nonsecurity-recipient\": AP security alerts may only go to the configured security mailbox","category":"policy_denied","suggested_action":"this call was blocked by a configured guard and was not executed - do not retry it or try to work around the guard; report to the user which guard blocked it. A human can review guards with: swytchcode policy list","docs_url":"https://docs.swytchcode.com/policies/policy-rules/","source":"policy"}
+       2026/12/26 19:02:34 [swytchcode exec] failed tool=gmail.user.send.create1 exit_code=6 error=policy violation
+       
+
+All real-CLI dry-run policy expectations held. Provider execution, Gmail delivery, and asynchronous HITL remain separate live-evidence requirements.

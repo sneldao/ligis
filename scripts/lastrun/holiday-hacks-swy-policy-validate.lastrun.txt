@@ -1,9 +1,6 @@
-command: copy policy-packs/holiday-hacks-swytchcode/policies.json into a temporary .swytchcode/integrations/policies.json, then npx -y swytchcode policy validate
-ran_at: 2026-12-26T15:59:22Z
-context: temporary unauthenticated sandbox project; no provider bundles installed; wildcard warnings expected
-result: exit 0
+swy policy validate — authenticated ligis workspace with Airwallex/Gmail bundles and demo methods installed
+exit=0
 
-npm warn Unknown user config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 ⚠ policy "block-batch-and-destructive-airwallex": target "airwallex.batch_transfer.*" matches no installed tool, so the policy does nothing until one is added
 ⚠ policy "block-batch-and-destructive-airwallex": target "airwallex.*delete*" matches no installed tool, so the policy does nothing until one is added
 ⚠ policy "block-batch-and-destructive-airwallex": target "airwallex.*cancel*" matches no installed tool, so the policy does nothing until one is added
