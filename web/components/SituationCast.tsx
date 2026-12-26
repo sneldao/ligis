@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Rule } from "@/components/Rule";
-import { VerdictMark } from "@/components/VerdictMark";
 import {
   DEFAULT_SITUATION_IDS,
   SITUATIONS,
@@ -237,7 +236,7 @@ function MomentBody({
       <div
         className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2"
         role="tablist"
-        aria-label="Blind or gated"
+        aria-label="Compare payment checks"
       >
         <button
           type="button"
@@ -250,7 +249,7 @@ function MomentBody({
               : "text-ink-quiet hover:text-ink"
           }`}
         >
-          Blind
+          Without checks
         </button>
         <button
           type="button"
@@ -263,7 +262,7 @@ function MomentBody({
               : "text-ink-quiet hover:text-ink"
           }`}
         >
-          Gated
+          With checks
         </button>
       </div>
 
@@ -275,14 +274,7 @@ function MomentBody({
         role="tabpanel"
         aria-live="polite"
       >
-        <p
-          className={`display text-2xl sm:text-3xl ${
-            gated ? "text-good" : "text-loss"
-          }`}
-        >
-          <VerdictMark ok={gated} /> {gated ? "GO" : "STOP"}
-        </p>
-        <p className="mt-2 max-w-lg font-serif text-sm leading-relaxed text-ink sm:text-base">
+        <p className="max-w-lg font-serif text-sm leading-relaxed text-ink sm:text-base">
           {gated ? s.withLigis : s.without}
         </p>
       </div>
@@ -297,7 +289,7 @@ function MomentBody({
               href="#verify"
               className="font-mono text-[11px] uppercase tracking-[0.14em] text-terra underline decoration-terra/40 decoration-1 underline-offset-4 hover:decoration-terra"
             >
-              Run the read →
+              Verify this permission →
             </a>
             <Link
               href={gateHref}

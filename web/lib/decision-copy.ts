@@ -55,11 +55,13 @@ export function explainDecision(
     ss.map((s) => SIGNAL_COPY[s.id].label.toLowerCase()).join(", ");
   if (d.verdict === "GO") {
     return {
-      headline: "Safe to pay",
+      headline: skipped.length ? "Checks incomplete" : "Policy checks passed",
       meaning: skipped.length
         ? `Every check that ran passed. Not checked: ${list(skipped)}.`
         : "Every check passed.",
-      next: "The agent may release this payment.",
+      next: skipped.length
+        ? "Review the missing checks before paying. Invoice history was not checked."
+        : "Confirm the invoice is still unpaid before releasing funds.",
     };
   }
   if (d.verdict === "STOP") {

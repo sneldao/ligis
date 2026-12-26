@@ -25,13 +25,22 @@ const zk = (
 });
 
 describe("plain-language decision copy", () => {
-  it("GO names skipped checks; STOP names failures; UNKNOWN is never approval", () => {
+  it("GO names skipped checks and never promises safe payment; STOP names failures; UNKNOWN is never approval", () => {
     const go = explainDecision({
       verdict: "GO",
       signals: [sig("right-payee", "GO"), sig("in-scope", "SKIPPED")],
     });
-    assert.equal(go.headline, "Safe to pay");
+    assert.equal(go.headline, "Checks incomplete");
     assert.match(go.meaning, /Not checked: in scope/);
+    assert.match(go.next, /Review the missing checks/);
+    assert.match(go.next, /Invoice history was not checked/);
+    const full = explainDecision({
+      verdict: "GO",
+      signals: [sig("right-payee", "GO"), sig("in-scope", "GO")],
+    });
+    assert.equal(full.headline, "Policy checks passed");
+    assert.doesNotMatch(full.headline, /safe to pay/i);
+    assert.match(full.next, /still unpaid/);
     const stop = explainDecision({
       verdict: "STOP",
       signals: [sig("verified-payee", "STOP"), sig("right-amount", "GO")],

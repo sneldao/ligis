@@ -1,115 +1,169 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { GateStates } from "@/components/GateStates";
-import { Rule } from "@/components/Rule";
-import { SituationCast } from "@/components/SituationCast";
+import { useEffect, useRef } from "react";
+import { Snippet } from "@/components/Snippet";
+import { Spot } from "@/components/Spot";
 import { VerifyDemo } from "@/components/VerifyDemo";
-import { getSituation, type Situation } from "@/lib/situations";
+import { DEMO_GATE_SAMPLES } from "@/lib/demo-subjects";
+import { getSituation } from "@/lib/situations";
+
+const SUMMARY =
+  "flex min-h-[5.5rem] cursor-pointer list-none items-center gap-4 py-4 marker:hidden sm:min-h-[7rem] sm:gap-6";
+const LABEL =
+  "min-w-0 flex-1 font-serif text-xl leading-snug text-ink sm:text-3xl";
 
 /**
- * Home product loop: pick a moment → walk the branch → run the live read.
- * Selection syncs capability and flashes a brief “synced” cue.
- *
- * The cast only renders the default moments by default; deep-linking via
- * `?situation=<id>` (e.g. from a share link) appends that moment so the
- * visitor lands on it without the landing changing for everyone else.
+ * The home action index — three task rows on paper. One disclosure open at
+ * a time (native `details[name]`); no intro text while closed.
  */
 export function LandingGate({
   capabilities,
   defaultSubject,
+  chainId,
+  paymentHref,
 }: {
   capabilities: { id: string; label: string }[];
   defaultSubject: string;
+  /** Scope the payee read when ?chain= is present; omitted resolves everywhere. */
+  chainId?: string;
+  paymentHref: string;
 }) {
   const searchParams = useSearchParams();
-  const requestedSituation = searchParams?.get("situation") ?? undefined;
-  const extraMomentIds =
-    requestedSituation && getSituation(requestedSituation)
-      ? [requestedSituation]
-      : undefined;
+  const situation = getSituation(searchParams?.get("situation") ?? undefined);
+  const subjectParam = searchParams?.get("subject") ?? undefined;
+  const payeeRef = useRef<HTMLDetailsElement>(null);
 
-  const initial: Situation =
-    (requestedSituation && getSituation(requestedSituation)) ||
-    getSituation("treasury")!;
-
-  const [situation, setSituation] = useState<Situation>(initial);
-  const [synced, setSynced] = useState(false);
-
-  function onSelect(s: Situation) {
-    setSituation(s);
-    setSynced(true);
-  }
-
+  // Deep links: #gate / #verify / #developers open the matching row; an
+  // explicit fragment wins over the situation preselect.
   useEffect(() => {
-    if (!synced) return;
-    const t = window.setTimeout(() => setSynced(false), 900);
-    return () => window.clearTimeout(t);
-  }, [synced, situation.id]);
+    if ((situation || subjectParam) && payeeRef.current)
+      payeeRef.current.open = true;
+    const open = () => {
+      if (location.hash === "#developers") {
+        const el = document.getElementById("developers");
+        if (el instanceof HTMLDetailsElement) el.open = true;
+        return;
+      }
+      if (
+        (location.hash === "#gate" || location.hash === "#verify") &&
+        payeeRef.current
+      )
+        payeeRef.current.open = true;
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [situation, subjectParam]);
+
+  const sample = DEMO_GATE_SAMPLES["monad-testnet"][0]!;
+  const curl = `curl -X POST https://ligis.vercel.app/api/gate \\
+  -H 'content-type: application/json' \\
+  -d '{
+    "payee":      "${sample.subject}",
+    "amountUsd":  1200,
+    "purpose":    "Market data feed",
+    "capability": "${sample.capability}"
+  }'`;
 
   return (
-    <div className="space-y-14 sm:space-y-16">
-      <SituationCast
-        mode="sync"
-        activeId={situation.id}
-        extraMomentIds={extraMomentIds}
-        onSelect={onSelect}
-      />
-
-      <section id="verify" className="scroll-mt-24">
-        <header className="flex items-baseline justify-between gap-4">
-          <p className="eyebrow">The gate</p>
-          <p
-            key={synced ? `sync-${situation.id}` : situation.id}
-            className={`font-mono text-[11px] uppercase tracking-[0.12em] ${
-              synced ? "sync-flash" : "text-ink-quiet"
-            }`}
+    <section
+      aria-label="Payment tools"
+      className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14"
+    >
+      <details
+        name="tools"
+        id="gate"
+        ref={payeeRef}
+        className="group scroll-mt-24 border-t border-rule"
+      >
+        <summary className={SUMMARY}>
+          <Spot kind="payee" />
+          <span className={LABEL}>Check a payee</span>
+          <span
+            aria-hidden
+            className="shrink-0 text-2xl text-ink-quiet motion-safe:transition-transform group-open:rotate-45"
           >
-            {synced ? (
-              <>
-                <span className="text-terra">synced</span>
-                <span className="mx-2">·</span>
-              </>
-            ) : null}
-            <span className="text-ink">{situation.role}</span>
-            <span className="mx-2">·</span>
-            <code className="normal-case tracking-normal">
-              {situation.capability}
-            </code>
+            +
+          </span>
+        </summary>
+        <div id="verify" className="scroll-mt-24 pb-10 pl-0 sm:pl-30">
+          <p className="mb-6 max-w-prose font-serif text-base leading-relaxed text-ink-soft">
+            Checks a wallet&rsquo;s permission. It doesn&rsquo;t approve a
+            payment.
           </p>
-        </header>
-        <Rule className="mt-4" />
-
-        <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,16rem)_1fr]">
-          <div>
-            <h2 className="display text-2xl text-ink sm:text-3xl">
-              Run the read.
-            </h2>
-            <p className="mt-4 font-serif text-sm leading-relaxed text-ink-soft sm:text-base">
-              Same call an agent makes the instant before money moves. Verdict
-              from chain — not a Ligis server.
-            </p>
-            <p className="mt-6 hidden font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet lg:block">
-              <a
-                href="#situations"
-                className="underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-              >
-                ← change moment
-              </a>
-            </p>
-          </div>
-          <div className="space-y-10">
-            <GateStates />
-            <VerifyDemo
-              key={situation.capability}
-              capabilities={capabilities}
-              defaultSubject={defaultSubject}
-              defaultCapability={situation.capability}
-            />
-          </div>
+          <VerifyDemo
+            key={JSON.stringify([chainId, subjectParam, situation?.capability])}
+            capabilities={capabilities}
+            defaultSubject={defaultSubject}
+            initialSubject={subjectParam ?? defaultSubject}
+            defaultCapability={situation?.capability}
+            chainId={chainId}
+          />
         </div>
-      </section>
-    </div>
+      </details>
+
+      <Link
+        href={paymentHref}
+        className={`${SUMMARY} border-t border-rule no-underline`}
+      >
+        <Spot kind="terms" />
+        <span className={LABEL}>Check amount and purpose</span>
+        <span aria-hidden className="shrink-0 text-2xl text-ink-quiet">
+          →
+        </span>
+      </Link>
+
+      <details
+        name="tools"
+        id="developers"
+        className="group scroll-mt-24 border-y border-rule"
+      >
+        <summary className={SUMMARY}>
+          <Spot kind="code" />
+          <span className={LABEL}>For developers</span>
+          <span
+            aria-hidden
+            className="shrink-0 text-2xl text-ink-quiet motion-safe:transition-transform group-open:rotate-45"
+          >
+            +
+          </span>
+        </summary>
+        <div className="pb-10 pl-0 sm:pl-30">
+          <p className="mb-6 max-w-prose font-serif text-base leading-relaxed text-ink-soft">
+            Check a proposed payment without sending it.
+          </p>
+          <Snippet code={curl} lang="curl" />
+          <nav
+            aria-label="Developer destinations"
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[11px] uppercase tracking-[0.14em]"
+          >
+            {(
+              [
+                ["/compose", "Integration guide"],
+                ["/embed", "Credential badge"],
+                ["/vouch", "Issue credentials"],
+                ["/gate#situations", "Examples"],
+                ["/passkey", "Passkey"],
+                ["/croo", "CROO"],
+              ] as const
+            ).map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className="inline-flex min-h-11 items-center text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <p className="mt-5 max-w-prose font-serif text-xs italic leading-relaxed text-ink-quiet">
+            Privacy: only aggregate counters — no payee, amount, IP or user
+            agent is recorded.
+          </p>
+        </div>
+      </details>
+    </section>
   );
 }

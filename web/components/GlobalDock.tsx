@@ -25,7 +25,8 @@ function withChain(path: string, chain: string | null) {
 }
 
 function navActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const path = href.split("?")[0];
+  return pathname === path || pathname.startsWith(`${path}/`);
 }
 
 /** Inline hamburger/close icon — no icon-font dependency, crisp at any DPR. */
@@ -63,14 +64,57 @@ export function GlobalDock() {
   const chain = searchParams.get("chain");
   const [navOpen, setNavOpen] = useState(false);
   const reducedMotion = useReducedMotion();
-  const onField = pathname.startsWith("/field");
+  const directory =
+    pathname === "/field" && searchParams.get("view") === "list";
+  const onField = pathname === "/field" && !directory;
+  const home = pathname === "/";
+  const compact =
+    home ||
+    directory ||
+    pathname.startsWith("/agent/") ||
+    ["/gate", "/proofs", "/compose", "/embed", "/vouch", "/issuers"].includes(
+      pathname,
+    );
+
+  // On compact surfaces, chain and wallet live in the menu; the visible nav
+  // names the two plain-language destinations instead of the gate/field
+  // primitives.
+  const navItems = compact
+    ? [
+        {
+          href: home ? "#gate" : withChain("/gate", chain),
+          label: "Check payee",
+          description: "Check a payee's permission",
+        },
+        {
+          href: withChain("/field?view=list", chain),
+          label: "Directory",
+          description: "Payee directory · live registry",
+        },
+      ]
+    : onField
+      ? NAV.filter((n) => n.href === "/field")
+      : NAV;
 
   const closeDrawer = useCallback(() => setNavOpen(false), []);
 
-  // Close mobile drawer on route change
+  // Next Link does not reliably dispatch hashchange — open the payee
+  // disclosure directly when a home nav link points at it.
+  const followNav = useCallback(
+    (href: string) => {
+      closeDrawer();
+      if (home && href.endsWith("#gate")) {
+        const gate = document.getElementById("gate");
+        if (gate instanceof HTMLDetailsElement) gate.open = true;
+      }
+    },
+    [closeDrawer, home],
+  );
+
+  // Close mobile drawer on route or scope change
   useEffect(() => {
     closeDrawer();
-  }, [pathname, closeDrawer]);
+  }, [pathname, chain, directory, closeDrawer]);
 
   // Close mobile drawer on Escape
   useEffect(() => {
@@ -117,12 +161,13 @@ export function GlobalDock() {
             On the field, Gate is omitted so Ligis (leave) and Field
             (you-are-here) are the only destinations. */}
         <nav className="hidden items-center gap-x-3 lg:flex">
-          {(onField ? NAV.filter((n) => n.href === "/field") : NAV).map((n) => {
+          {navItems.map((n) => {
             const isActive = navActive(pathname, n.href);
             return (
               <Link
                 key={n.href}
-                href={withChain(n.href, chain)}
+                href={compact ? n.href : withChain(n.href, chain)}
+                onClick={() => followNav(n.href)}
                 title={n.description}
                 aria-label={n.description}
                 className={`font-mono text-[11px] uppercase tracking-[0.18em] transition-colors relative ${
@@ -146,14 +191,16 @@ export function GlobalDock() {
         {/* Right cluster: chain selector + wallet chip — ml-auto pushes it.
             Both children carry their own sm+ visibility wrapper so the mobile
             drawer (rendered separately below) owns them at <sm. */}
-        <div className="ml-auto flex items-center gap-x-3 sm:gap-x-4">
-          <div className="hidden sm:block">
-            <ChainSelector />
+        {!compact ? (
+          <div className="ml-auto flex items-center gap-x-3 sm:gap-x-4">
+            <div className="hidden sm:block">
+              <ChainSelector />
+            </div>
+            <div className="hidden sm:flex items-center">
+              <UnifiedWalletChip />
+            </div>
           </div>
-          <div className="hidden sm:flex items-center">
-            <UnifiedWalletChip />
-          </div>
-        </div>
+        ) : null}
 
         {/* Hamburger — <lg only. At lg+ the nav links carry primary nav. */}
         <button
@@ -161,7 +208,7 @@ export function GlobalDock() {
           onClick={() => setNavOpen((v) => !v)}
           aria-label={navOpen ? "Close menu" : "Open menu"}
           aria-expanded={navOpen}
-          className="-my-2 -mr-2 flex h-10 w-10 items-center justify-center text-paper-deep/80 transition-colors hover:text-paper lg:hidden"
+          className={`-my-2 -mr-2 flex h-11 w-11 items-center justify-center text-paper-deep/80 transition-colors hover:text-paper ${compact ? "ml-auto" : "lg:hidden"}`}
         >
           <MenuIcon open={navOpen} />
         </button>
@@ -175,7 +222,7 @@ export function GlobalDock() {
             animate={{ opacity: 1 }}
             exit={reducedMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="pointer-events-auto fixed inset-0 top-0 z-30 bg-ink/30 lg:hidden"
+            className={`pointer-events-auto fixed inset-0 top-0 z-30 bg-ink/30 ${compact ? "" : "lg:hidden"}`}
             onClick={closeDrawer}
             aria-hidden
           />
@@ -190,34 +237,37 @@ export function GlobalDock() {
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.16 }}
-            className="pointer-events-auto absolute left-3 right-3 top-14 z-40 bg-ink/92 px-5 py-4 text-paper backdrop-blur-md lg:hidden"
+            className={`pointer-events-auto absolute left-3 right-3 top-14 z-40 bg-ink/92 px-5 py-4 text-paper backdrop-blur-md ${
+              compact
+                ? "sm:left-1/2 sm:right-auto sm:-ml-48 sm:w-[24rem]"
+                : "lg:hidden"
+            }`}
             style={{ borderRadius: 16 }}
           >
             <div className="mb-4">
               <ChainSelector />
             </div>
             <ul className="flex flex-col gap-y-3">
-              {(onField ? NAV.filter((n) => n.href === "/field") : NAV).map(
-                (n) => {
-                  const isActive = navActive(pathname, n.href);
-                  return (
-                    <li key={n.href}>
-                      <Link
-                        href={withChain(n.href, chain)}
-                        title={n.description}
-                        aria-label={n.description}
-                        className={`block font-mono text-xs uppercase tracking-[0.18em] transition-colors ${
-                          isActive
-                            ? "text-paper"
-                            : "text-paper-deep hover:text-paper"
-                        }`}
-                      >
-                        {n.label}
-                      </Link>
-                    </li>
-                  );
-                },
-              )}
+              {navItems.map((n) => {
+                const isActive = navActive(pathname, n.href);
+                return (
+                  <li key={n.href}>
+                    <Link
+                      href={compact ? n.href : withChain(n.href, chain)}
+                      onClick={() => followNav(n.href)}
+                      title={n.description}
+                      aria-label={n.description}
+                      className={`flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.18em] transition-colors ${
+                        isActive
+                          ? "text-paper"
+                          : "text-paper-deep hover:text-paper"
+                      }`}
+                    >
+                      {n.label}
+                    </Link>
+                  </li>
+                );
+              })}
               {onField ? null : (
                 <li>
                   <button
@@ -227,7 +277,7 @@ export function GlobalDock() {
                       closeDrawer();
                       openCommandPalette();
                     }}
-                    className="block font-mono text-xs uppercase tracking-[0.18em] text-paper-deep transition-colors hover:text-paper"
+                    className="flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.18em] text-paper-deep transition-colors hover:text-paper"
                   >
                     More
                   </button>
@@ -241,7 +291,7 @@ export function GlobalDock() {
         ) : null}
       </AnimatePresence>
 
-      {onField ? null : (
+      {onField || compact ? null : (
         <button
           type="button"
           aria-label="Open command palette"

@@ -3,14 +3,11 @@ import { gateReason } from "@/lib/gate-reason";
 import { SubjectSpecimen } from "@/components/SubjectSpecimen";
 
 /**
- * GateVerdict — the product's wedge, made tactile.
+ * GateVerdict — the credential lookup, rendered the same way everywhere.
  *
- * Ligis is not "identity for agents." Its differentiated wedge is the single
- * binary decision an autonomous payment calls in the instant before money
- * moves to a stranger: GO or STOP. This component renders that decision the
- * same way everywhere it appears — the home check, /gate, and embeds — so
- * the product owns one verb ("gate the payment") instead of competing on a
- * trust-category label.
+ * This is a registry result: the wallet holds the selected permission, or it
+ * does not. It is not a payment GO — an invoice, amount and payment history
+ * were never consulted. Full payment decisions render elsewhere.
  *
  * Presentational only. Server- and client-renderable. No boxes, no shadows —
  * a left rule in the verdict tone carries the containment, per DESIGN.md.
@@ -69,10 +66,12 @@ export function GateVerdict({
       className={`verdict-settle flex flex-col-reverse gap-8 border-l-2 pl-6 sm:flex-row sm:items-start sm:justify-between ${tone}`}
     >
       <div className="min-w-0 flex-1">
-        <p className="eyebrow">gate · pre-payment check</p>
+        <p className="eyebrow">Registry result</p>
 
         <p className="mt-3 display text-3xl sm:text-4xl">
-          <span className={verdictColor}>{go ? "GO" : "STOP"}</span>
+          <span className={verdictColor}>
+            {go ? "Credential verified" : "Not verified"}
+          </span>
           {!go && (reason.kind === "revoked" || reason.kind === "expired") ? (
             <span className="ml-3 align-middle font-mono text-[11px] uppercase tracking-[0.16em] text-loss/80 border border-loss/30 px-2 py-0.5">
               {reason.kind}
@@ -83,7 +82,7 @@ export function GateVerdict({
         <p className="mt-4 font-serif text-lg leading-relaxed text-ink">
           {subjectNode} for{" "}
           <span className="font-mono text-base tabular text-ink">
-            {verdict.capabilityId}
+            <span className="break-all">{verdict.capabilityId}</span>
           </span>
           .
         </p>
@@ -125,20 +124,16 @@ export function GateVerdict({
         ) : null}
 
         {issuerNote ? (
-          <p className="mt-1.5 font-serif text-xs italic leading-relaxed text-ink-quiet">
+          <div className="mt-1.5 font-serif text-xs italic leading-relaxed text-ink-quiet">
             {issuerNote}
-          </p>
+          </div>
         ) : null}
 
         <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
-          {source ? `${source} · ` : ""}one on-chain read · not a Ligis server
+          {source ? `${source} · ` : ""}Credential only · No payment submitted
         </p>
       </div>
-      <SubjectSpecimen
-        subject={verdict.subject}
-        state={go ? "go" : "stop"}
-        caption={false}
-      />
+      <SubjectSpecimen subject={verdict.subject} state="idle" caption={false} />
     </div>
   );
 }

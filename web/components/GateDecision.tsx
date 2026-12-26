@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { DecisionVerdict } from "@/components/DecisionVerdict";
 import { SignalStack } from "@/components/SignalStack";
-import { Term } from "@/components/Term";
+import { Disclosure } from "@/components/Disclosure";
 import { decisionToTrustSignals } from "@/lib/decision-receipt";
 import type { Decision, PaymentAmount } from "@/lib/decide";
 import {
@@ -164,22 +164,12 @@ export function GateDecision({
   ]);
 
   const body = loading ? (
-    <div className="flex flex-col gap-4 border-l-2 border-rule pl-6">
-      <p className="font-serif text-lg italic text-ink-soft">
-        Checking the payment
-        <span className="caret" aria-hidden />
-      </p>
-      <p className="font-mono text-[11px] text-ink-quiet">
-        bounded server reads · no payment submitted
-      </p>
-    </div>
+    <p className="font-serif text-lg italic text-ink-soft">Checking payment…</p>
   ) : error ? (
     <div className="border-l-2 border-terra pl-6">
-      <p className="eyebrow">the gate couldn&rsquo;t answer</p>
       <p className="mt-2 font-serif text-base text-ink">{error}</p>
       <p className="mt-2 font-serif text-sm text-ink-soft">
-        No decision means no approval: the agent should not pay. Check the
-        address and amount, then run the gate again.
+        No decision means no approval: the agent should not pay.
       </p>
     </div>
   ) : null;
@@ -192,15 +182,6 @@ export function GateDecision({
     );
   }
 
-  const skipped = result.signals.filter((s) => s.status === "SKIPPED");
-  const jevOff =
-    result.verdict === "GO" &&
-    skipped.some((s) => s.id === "in-scope") &&
-    skipped.every(
-      (s) =>
-        s.reason === undefined ||
-        /no contracted|layer disabled|not configured|skipped/i.test(s.reason),
-    );
   const evidence =
     rawDecision?.signals.find((s) => s.id === "verified-payee")?.evidence ?? [];
 
@@ -209,65 +190,69 @@ export function GateDecision({
       <div role="status" aria-live="polite" aria-atomic="true">
         {body ?? (
           <>
-            <DecisionVerdict decision={result} />
-            {jevOff ? (
-              <p className="mt-3 pl-6 font-serif text-sm italic leading-relaxed text-ink-quiet">
-                Intent wasn&rsquo;t judged on this server (the{" "}
-                <Term term="jev">Jev intent reader</Term> is off), so this GO
-                covers the credential and contracted terms, not scope or prompt
-                injection.
-              </p>
-            ) : null}
+            <DecisionVerdict decision={result} compact />
           </>
         )}
       </div>
 
-      {evidence.length ? (
-        <details className="group border-t border-rule pt-4">
-          <summary className="cursor-pointer list-none py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft marker:hidden hover:text-ink">
-            Payee evidence ({evidence.length}) →
-          </summary>
-          <ul className="mt-3 space-y-3">
-            {evidence.map((e, i) => (
-              <li
-                key={`${e.source}:${i}`}
-                className="border-t border-rule pt-3"
-              >
-                <p className="font-mono text-[11px] text-ink-quiet">
-                  {e.source} · {e.status} · observed {e.observedAt}
-                </p>
-                <p className="mt-1 font-serif text-sm text-ink-soft">
-                  {e.reason}
-                </p>
-                {e.reference ? (
-                  <p className="mt-1 break-all font-mono text-[11px] text-ink-quiet">
-                    {e.reference}
-                  </p>
-                ) : null}
-                {e.limitations.length ? (
-                  <p className="mt-1 font-serif text-sm italic text-ink-quiet">
-                    Gaps: {e.limitations.join("; ")}.
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-
-      {/* ZK credential presentation (Zecathon Week 2) */}
+      {/* ZK credential result stays visible — it is part of the answer. */}
       {rawDecision?.zkCredential ? (
         <ZkCredentialResultView zk={rawDecision.zkCredential} />
       ) : null}
-      <ZkProofAttach onSubmit={runWithProof} busy={zkBusy} />
+
+      <Disclosure title="Technical details">
+        {evidence.length ? (
+          <details className="group/ev border-t border-rule pt-4">
+            <summary className="cursor-pointer list-none py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft marker:hidden hover:text-ink">
+              Payee evidence ({evidence.length}) →
+            </summary>
+            <ul className="mt-3 space-y-3">
+              {evidence.map((e, i) => (
+                <li
+                  key={`${e.source}:${i}`}
+                  className="border-t border-rule pt-3"
+                >
+                  <p className="font-mono text-[11px] text-ink-quiet">
+                    {e.source} · {e.status} · observed {e.observedAt}
+                  </p>
+                  <p className="mt-1 font-serif text-sm text-ink-soft">
+                    {e.reason}
+                  </p>
+                  {e.reference ? (
+                    <p className="mt-1 break-all font-mono text-[11px] text-ink-quiet">
+                      {e.reference}
+                    </p>
+                  ) : null}
+                  {e.limitations.length ? (
+                    <p className="mt-1 font-serif text-sm italic text-ink-quiet">
+                      Gaps: {e.limitations.join("; ")}.
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
+        <ZkProofAttach onSubmit={runWithProof} busy={zkBusy} />
+
+        {/* Signal ledger — the shared trust-signal vocabulary */}
+        {rawDecision ? (
+          <details className="group/sig border-t border-rule pt-4">
+            <summary className="cursor-pointer list-none py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft marker:hidden hover:text-ink">
+              Signal ledger →
+            </summary>
+            <div className="mt-3">
+              <SignalStack signals={decisionToTrustSignals(rawDecision)} />
+            </div>
+          </details>
+        ) : null}
+      </Disclosure>
 
       {/* Share link */}
       {shareInline ? (
-        <details className="group border-t border-rule pt-4">
-          <summary className="cursor-pointer list-none py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft marker:hidden hover:text-ink">
-            Share this check →
-          </summary>
-          <div className="mt-3 font-mono text-xs text-ink-quiet">
+        <Disclosure title="Share this check">
+          <div className="font-mono text-xs text-ink-quiet">
             <p>Open this URL to re-run the same decision:</p>
             <code className="mt-2 block break-all rounded bg-paper-deep px-4 py-3 text-[11px] text-ink">
               {typeof window !== "undefined"
@@ -275,18 +260,7 @@ export function GateDecision({
                 : "Loading…"}
             </code>
           </div>
-        </details>
-      ) : null}
-      {/* Signal ledger — the shared trust-signal vocabulary */}
-      {rawDecision ? (
-        <details className="group border-t border-rule pt-4">
-          <summary className="cursor-pointer list-none py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft marker:hidden hover:text-ink">
-            Signal ledger →
-          </summary>
-          <div className="mt-3">
-            <SignalStack signals={decisionToTrustSignals(rawDecision)} />
-          </div>
-        </details>
+        </Disclosure>
       ) : null}
     </div>
   );

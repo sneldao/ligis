@@ -1,84 +1,40 @@
 import Link from "next/link";
 import { HeroWire } from "@/components/landing/HeroWire";
-import { HeroCtaCounter } from "@/components/landing/HeroCtaCounter";
+import { invoiceExample } from "@/lib/invoice-example";
 
-export function HeroStage() {
+export async function HeroStage() {
+  const example = await invoiceExample().catch((err) => {
+    console.error("invoice example replay failed", err);
+    return null;
+  });
   return (
     <section
+      id="invoice-example"
       data-mode="incident"
       className="night-grid relative overflow-hidden"
       aria-labelledby="hero-title"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-32 pb-20 sm:px-8 sm:pt-40 sm:pb-28 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <div className="landing-cascade flex flex-col gap-6">
-          <p
-            className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal"
-            style={{ ["--cascade-step" as string]: 0 }}
-          >
-            Ligis · payment control for finance agents
-          </p>
+      {example ? (
+        <HeroWire example={example} />
+      ) : (
+        <div className="mx-auto max-w-6xl px-5 pt-24 pb-12 sm:px-8 sm:pt-32">
           <h1
             id="hero-title"
-            className="text-balance font-sans text-5xl font-medium leading-[1.02] tracking-tight text-fog sm:text-6xl lg:text-7xl"
-            style={{ ["--cascade-step" as string]: 1 }}
+            className="font-sans text-4xl font-medium leading-[1.02] tracking-tight text-fog sm:text-6xl"
           >
             Should your agent pay twice?
           </h1>
-          <p
-            className="max-w-md text-pretty text-lg leading-relaxed text-fog-quiet"
-            style={{ ["--cascade-step" as string]: 2 }}
-          >
-            The first payout timed out. The invoice still fits the budget. Ligis
-            checks the order and payment history, then blocks a second payout
-            until the first is resolved.
-          </p>
-          <div
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2"
-            style={{ ["--cascade-step" as string]: 3 }}
-          >
-            <HeroCtaCounter
-              bucket="hero:proofs"
-              href="/proofs#procurement"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-fog underline decoration-terra decoration-2 underline-offset-8 transition-colors hover:text-terra-soft hover:decoration-terra-soft"
-            >
-              See the retry test →
-            </HeroCtaCounter>
-            <HeroCtaCounter
-              bucket="hero:gate"
-              href="#gate"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-fog-quiet underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-fog hover:decoration-terra"
-            >
-              Try the stateless gate
-            </HeroCtaCounter>
-            <HeroCtaCounter
-              bucket="hero:field"
-              href="/field"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-fog-quiet underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-fog hover:decoration-terra"
-            >
-              Browse the live registry
-            </HeroCtaCounter>
-          </div>
-          <p
-            className="pt-4 font-mono text-[11px] leading-relaxed text-fog-quiet"
-            style={{ ["--cascade-step" as string]: 4 }}
-          >
-            The{" "}
+          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-fog-quiet">
+            Example unavailable.{" "}
             <Link
-              href="/gate"
-              className="underline decoration-rule decoration-1 underline-offset-4 hover:decoration-fog"
+              href="/proofs#procurement"
+              className="underline decoration-rule decoration-1 underline-offset-4 hover:text-fog hover:decoration-terra"
             >
-              /gate
-            </Link>{" "}
-            check is stateless. Invoice history lives in the procurement
-            controller.
+              Read the controller tests
+            </Link>
           </p>
         </div>
-        <div className="landing-cascade">
-          <div style={{ ["--cascade-step" as string]: 3 }}>
-            <HeroWire />
-          </div>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

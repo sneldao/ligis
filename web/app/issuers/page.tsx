@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AddressDisplay } from "@/components/AddressDisplay";
 import { ChainBadge } from "@/components/ChainBadge";
 import { Rule } from "@/components/Rule";
+import { TaskHeading } from "@/components/TaskHeading";
 import { readIssuerActivity } from "@/lib/chain-router";
 import { getChain } from "@/lib/network";
 
@@ -9,9 +10,8 @@ export const dynamic = "force-dynamic";
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Verifiers — Ligis",
-  description:
-    "Who has verified an agent. Every approval is signed by a verifier — the one saying 'I checked this payee, and they're authorized to transact.' These are the addresses that have signed on-chain.",
+  title: "Credential issuers",
+  description: "Who issued wallet permissions on this network.",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -68,7 +68,7 @@ export default async function IssuersPage({
         <div className="field-texture" aria-hidden />
         <div className="field-fog" aria-hidden />
         <header className="route-header text-xs">
-          <p className="eyebrow">Ligis · Verifiers</p>
+          <p className="eyebrow">Ligis · Credential issuers</p>
           <div className="flex items-baseline gap-6">
             <ChainBadge chain={chain} />
             <Link
@@ -101,7 +101,7 @@ export default async function IssuersPage({
   return (
     <main className="route-shell max-w-5xl">
       <header className="route-header text-xs">
-        <p className="eyebrow">Ligis · Verifiers</p>
+        <p className="eyebrow">Ligis · Credential issuers</p>
         <div className="flex items-baseline gap-6">
           <ChainBadge chain={chain} />
           <Link
@@ -113,21 +113,16 @@ export default async function IssuersPage({
         </div>
       </header>
 
-      <section className="mt-14 max-w-3xl sm:mt-20">
-        <h1 className="display text-5xl text-ink sm:text-6xl">
-          Who verified
-          <br />
-          agents.
-        </h1>
-        <p className="mt-7 max-w-prose font-serif text-lg leading-relaxed text-ink-soft sm:mt-10">
-          Verifiers are the parties who sign an agent&rsquo;s approval. Their
-          signatures make a claim independently checkable by the next caller.
-        </p>
-        <p className="mt-4 max-w-prose font-serif text-sm italic leading-relaxed text-ink-quiet">
-          {meta.lead}
-          {meta.range ? ` ${meta.range}` : null}
-        </p>
-      </section>
+      <TaskHeading
+        lead="Credential"
+        accent="issuers."
+        kind="payee"
+        description="See who issued wallet permissions on this network."
+      />
+      <p className="mt-4 max-w-prose font-serif text-sm italic leading-relaxed text-ink-quiet">
+        {meta.lead}
+        {meta.range ? ` ${meta.range}` : null}
+      </p>
 
       <section className="mt-16 max-w-5xl space-y-0 sm:mt-20">
         <div className="hidden grid-cols-[2rem_1fr_auto_auto] items-baseline gap-x-8 py-3 text-[11px] uppercase tracking-[0.16em] text-ink-quiet sm:grid">
@@ -147,8 +142,8 @@ export default async function IssuersPage({
             <p className="mt-4 font-serif text-base leading-relaxed text-ink-soft">
               {log.unavailable
                 ? chain.id === "monad-testnet"
-                  ? "The gate still works: a direct credential read answers GO or STOP. History needs Envio HyperIndex — confirm LIGIS_ENVIO_GRAPHQL_URL is set for this deployment."
-                  : "The gate still works on this chain: a direct credential read answers GO or STOP. History needs a log-capable RPC."
+                  ? "Permission checks use a separate registry read. History needs Envio HyperIndex — confirm LIGIS_ENVIO_GRAPHQL_URL is set for this deployment."
+                  : "Permission checks use a separate registry read. History needs a log-capable RPC."
                 : "An issuer is a KYC provider, compliance service, or protocol team that can attest to what an agent is allowed to do."}
             </p>
             <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-3 text-sm">

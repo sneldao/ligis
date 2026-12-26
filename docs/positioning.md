@@ -29,6 +29,8 @@ payee, amount, scope, credentials — and knows nothing about invoices or
 previous payouts. Neither is a claim of universal exactly-once delivery;
 the controller decides on the evidence it has.
 
+**What the visitor can conclude:** a credential check establishes a permission, not permission to pay an invoice. The stateless payment check describes the supplied terms and any skipped signals. Only the order controller considers prior attempts; only the payment provider can confirm settlement. The homepage replays a synthetic order through that controller with an in-memory fixture. No money moves. Lead with the missing confirmation and one safe next action. Show the payment history, payee check and developer tools only on request.
+
 GitHub repository description:
 
 ```text

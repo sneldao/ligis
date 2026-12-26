@@ -29,7 +29,7 @@ const REFERENCE_CAPS = credentialsRef.capabilities.map((c) => ({
 }));
 
 const STATIC: Command[] = [
-  { id: "gate", label: "Gate", hint: "gate a payment", href: "/gate" },
+  { id: "gate", label: "Check payee", hint: "gate a payment", href: "/gate" },
   {
     id: "arena",
     label: "Arena",
@@ -48,11 +48,22 @@ const STATIC: Command[] = [
     hint: "GenLayer JobEscrow · Agent Tank",
     href: "/genlayer",
   },
-  { id: "field", label: "Field", hint: "live registry", href: "/field" },
+  {
+    id: "field",
+    label: "Payee directory",
+    hint: "field · live registry",
+    href: "/field?view=list",
+  },
+  {
+    id: "invoice-example",
+    label: "Invoice retry",
+    hint: "check a duplicate payment",
+    href: "/#invoice-example",
+  },
   {
     id: "proofs",
-    label: "Proofs",
-    hint: "the wedge, demonstrated",
+    label: "Evidence",
+    hint: "invoice tests, credentials and payment decisions",
     href: "/proofs",
   },
   {
@@ -70,14 +81,14 @@ const STATIC: Command[] = [
   },
   {
     id: "issuers",
-    label: "Verifiers",
+    label: "Credential issuers",
     hint: "/issuers · who signed the credentials",
     href: "/issuers",
   },
   { id: "steward", label: "Steward", hint: "/steward", href: "/steward" },
   {
     id: "vouch",
-    label: "Verify a payee",
+    label: "Manage credentials",
     hint: "/vouch · the issuer desk",
     href: "/vouch",
   },
@@ -91,7 +102,7 @@ const STATIC: Command[] = [
   { id: "croo", label: "CROO Agent Store", hint: "/croo", href: "/croo" },
   {
     id: "compose",
-    label: "Build the check in",
+    label: "Developer guide",
     hint: "/compose",
     href: "/compose",
   },

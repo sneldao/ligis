@@ -31,6 +31,11 @@ export const ui = {
   liveCount: 0,
 };
 
+// React reads an immutable snapshot — the mutable `ui` bag stays for
+// imperative paths (rig, seeds), but each notify publishes a fresh object
+// so useSyncExternalStore actually re-renders.
+let snapshot = { ...ui };
+
 /** Chain id for field → agent navigation. Set by FieldExperience. */
 export let fieldChainId: string | null = null;
 
@@ -52,6 +57,7 @@ export function setFieldLiveAgents(agents: CatalogAgent[]) {
 }
 
 function notify() {
+  snapshot = { ...ui };
   listeners.forEach((l) => l());
 }
 
@@ -61,7 +67,7 @@ function subscribe(l: () => void) {
 }
 
 function getSnapshot() {
-  return ui;
+  return snapshot;
 }
 
 export function setActiveId(id: string | null) {
@@ -128,4 +134,5 @@ export function resetRig() {
   rigState.activeId = null;
   ui.activeId = null;
   ui.hoveredId = null;
+  notify();
 }

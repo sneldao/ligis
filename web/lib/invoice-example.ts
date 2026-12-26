@@ -1,0 +1,123 @@
+import "server-only";
+import {
+  FixtureRail,
+  MemoryLedger,
+  ProcurementExecutor,
+  type PaymentRequest,
+} from "@ligis/procurement";
+
+/**
+ * A deterministic replay of the existing procurement fixture: one order, one
+ * invoice, an in-memory ledger and the simulated rail. No API, no env, no
+ * persistence, no live money path — it exists so the homepage can show the
+ * real controller's outputs without a wallet or terminal.
+ */
+async function run(outcome: "PAID" | "FAILED") {
+  const ledger = new MemoryLedger();
+  const rail = new FixtureRail({ USD: 5000 });
+  const executor = new ProcurementExecutor({ ledger, rail });
+  const supplier = {
+    supplierId: "sample",
+    name: "Northwind Data",
+    beneficiaryId: "sample-payee",
+    destinationFingerprint: "sample-destination",
+  };
+  const request: PaymentRequest = {
+    orderId: "PO-104",
+    invoiceRef: "INV-42",
+    agentId: "sample-agent",
+    amount: { amount: 1200, currency: "USD" },
+    destination: {
+      beneficiaryId: supplier.beneficiaryId,
+      fingerprint: supplier.destinationFingerprint,
+    },
+  };
+  rail.registerBeneficiary(
+    supplier.beneficiaryId,
+    supplier.destinationFingerprint,
+  );
+  await ledger.putOrder({
+    orderId: request.orderId,
+    supplier,
+    authorized: request.amount,
+    priceTolerancePct: 0,
+    purpose: "Market data feed",
+    expiresAt: "2099-01-01T00:00:00Z",
+    mandateId: "sample-budget",
+  });
+  await ledger.putMandate({
+    mandateId: "sample-budget",
+    agentId: request.agentId,
+    budget: { amount: 5000, currency: "USD" },
+    committed: 0,
+  });
+  const totals = async () => ({
+    submissions: rail.createCalls,
+    committed: (await ledger.getMandate("sample-budget"))!.committed,
+  });
+  rail.failNextCreateWithTimeout();
+  const first = await executor.pay(request);
+  if (first.decision.verdict !== "GO" || first.attempt?.state !== "UNKNOWN")
+    throw Error("Expected an ambiguous fixture transfer");
+  const retry = await executor.pay(request);
+  const original = await ledger.getAttempt(first.attempt.attemptId);
+  if (
+    !original?.transferId ||
+    original.state !== "IN_FLIGHT" ||
+    retry.decision.verdict !== "STOP" ||
+    !retry.decision.checks.some(
+      (c) => c.id === "prior-attempt" && c.result === "fail",
+    ) ||
+    rail.createCalls !== 1
+  )
+    throw Error("Expected one unresolved fixture transfer");
+  const pending = {
+    ...(await totals()),
+    first: first.decision.verdict,
+    retry: retry.decision.verdict,
+  };
+  await rail.transition(original.transferId, "SENT");
+  await rail.transition(original.transferId, outcome);
+  const settled = await executor.reconcile(original.attemptId);
+  const checked = { ...(await totals()), state: settled.state };
+  const next = await executor.pay(request);
+  if (
+    outcome === "PAID" &&
+    !next.decision.checks.some(
+      (c) => c.id === "duplicate-invoice" && c.result === "fail",
+    )
+  )
+    throw Error("Expected the paid invoice to stay blocked");
+  const reviewed = {
+    ...(await totals()),
+    verdict: next.decision.verdict,
+    linked: next.attempt?.replaces === original.attemptId,
+  };
+  return {
+    supplier: supplier.name,
+    orderId: request.orderId,
+    invoiceRef: request.invoiceRef,
+    amount: request.amount.amount,
+    pending,
+    checked,
+    reviewed,
+  };
+}
+
+export async function invoiceExample() {
+  const [paid, failed] = await Promise.all([run("PAID"), run("FAILED")]);
+  if (
+    paid.checked.state !== "PAID" ||
+    paid.reviewed.verdict !== "STOP" ||
+    paid.reviewed.submissions !== 1 ||
+    failed.checked.state !== "CANCELLED" ||
+    failed.checked.committed !== 0 ||
+    failed.reviewed.verdict !== "GO" ||
+    !failed.reviewed.linked ||
+    failed.reviewed.submissions !== 2
+  )
+    throw Error("Unexpected fixture outcome");
+  return { ...paid, failed: failed.checked, replacement: failed.reviewed };
+}
+
+export type InvoiceExample = Awaited<ReturnType<typeof invoiceExample>>;

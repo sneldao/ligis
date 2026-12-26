@@ -25,11 +25,13 @@ The following existed before the build window:
   (`packages/procurement/test/procurement.test.ts`);
 - BEYONDQUANTUM registration copy, cover artwork and logo;
 - December 2026 positioning and planning material: the field/competition
-  analysis, competitive positioning copy, demo storyboard, community-update
-  and partner-outreach drafts (unsent);
+  analysis, competitive positioning copy, demo storyboard, December 26
+  public project update, UX review and unsent partner outreach drafts;
 - read-only Parano1d feasibility research, public-source analysis, public API
   analysis, network-access research and documentation of test-environment
   constraints;
+- December general website changes: credential wording, navigation, directory list, profile, issuer and developer layouts and replay of the pre-existing procurement controller with a synthetic supplier and in-memory fixture rail (not a Parano1d demo);
+- unmodified upstream Core v2.1.0 application tests run in Daytona on December 26 (offline, not Ligis integration);
 - disposable environment probes used only to assess feasibility, with no Ligis
   production adapter or hackathon demo implementation.
 

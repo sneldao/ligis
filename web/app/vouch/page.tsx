@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChainBadge } from "@/components/ChainBadge";
-import { Rule } from "@/components/Rule";
+import { Disclosure } from "@/components/Disclosure";
+import { TaskHeading } from "@/components/TaskHeading";
 import { isCasperChain } from "@/lib/chain-router";
 import { getChain } from "@/lib/network";
 import { vouchIssuer } from "@/lib/vouch";
@@ -8,9 +9,9 @@ import { DEMO_GATE_SAMPLES } from "@/lib/demo-subjects";
 import { VouchDesk } from "./VouchDesk";
 
 export const metadata = {
-  title: "Vouch — Ligis",
+  title: "Manage credentials",
   description:
-    "The supply side of the gate: issue a credential to an agent and the next read answers GO; pull it back and the read answers STOP.",
+    "Issue or revoke a wallet permission. This does not authorize payments.",
 };
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function VouchPage({
       <div className="field-texture" aria-hidden />
       <div className="field-fog" aria-hidden />
       <header className="route-header text-xs">
-        <p className="eyebrow">Ligis · Verify a payee</p>
+        <p className="eyebrow">Ligis · Issuer desk</p>
         <div className="flex items-baseline gap-6">
           <ChainBadge chain={chain} />
           <Link
@@ -43,24 +44,12 @@ export default async function VouchPage({
         </div>
       </header>
 
-      <section className="mt-14 sm:mt-20">
-        <h1 className="display text-5xl text-ink sm:text-6xl">
-          Verify a payee.
-        </h1>
-        <p className="mt-7 max-w-prose font-serif text-lg leading-relaxed text-ink-soft sm:mt-10">
-          An issuer is whoever says yes. The desk below signs a credential with
-          the demo issuer&rsquo;s key — the same steward wallet that runs the
-          loop — and the{" "}
-          <Link
-            href="/gate"
-            className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
-          >
-            gate
-          </Link>{" "}
-          answers on the next read. In production the issuer is your own key,
-          your own policy; the registry does not care which.
-        </p>
-      </section>
+      <TaskHeading
+        lead="Manage"
+        accent="permissions."
+        kind="payee"
+        description="Issue or revoke a credential. Both actions write to the public registry."
+      />
 
       <section className="mt-14 sm:mt-16">
         {casper ? (
@@ -83,6 +72,7 @@ export default async function VouchPage({
           </p>
         ) : (
           <VouchDesk
+            key={chain.id}
             chainId={chain.id}
             issuer={issuer}
             defaultSubject={defaultSubject}
@@ -90,22 +80,20 @@ export default async function VouchPage({
         )}
       </section>
 
-      <section className="mt-16 sm:mt-20">
-        <p className="eyebrow">The audit trail</p>
-        <Rule className="mt-4" />
-        <p className="mt-5 max-w-prose font-serif text-sm leading-relaxed text-ink-soft sm:text-base">
-          Everything the desk writes lands on the public ledger —{" "}
-          <Link
-            href={`/issuers?chain=${chain.id}`}
-            className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
-          >
-            issuers
-          </Link>{" "}
-          lists who vouched, when, and for what. Revocation is a write too:
-          pulling a credential back is itself on-chain evidence that the gate
-          moved.
-        </p>
-      </section>
+      <div className="mt-10">
+        <Disclosure title="Issuer history">
+          <p className="max-w-prose font-serif text-sm leading-relaxed text-ink-soft sm:text-base">
+            Everything the desk writes lands on the public ledger —{" "}
+            <Link
+              href={`/issuers?chain=${chain.id}`}
+              className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
+            >
+              credential issuers
+            </Link>{" "}
+            lists who vouched, when, and for what.
+          </p>
+        </Disclosure>
+      </div>
 
       <footer className="route-footer mt-20 text-xs text-ink-quiet sm:mt-32">
         <Link

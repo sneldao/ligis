@@ -4,31 +4,38 @@ import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
+  useRef,
   useState,
   useTransition,
   type FormEvent,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import { ChainSwitchHint } from "@/components/ChainSwitchHint";
+import { Disclosure } from "@/components/Disclosure";
 import { SubjectSpecimen } from "@/components/SubjectSpecimen";
-import { Term } from "@/components/Term";
+import { TaskHeading } from "@/components/TaskHeading";
+import { WalletInput } from "@/components/WalletInput";
 import { counterAction } from "@/app/actions/counter";
-import { capabilities } from "@/lib/capabilities-client";
+import { capabilities, PERMISSION_LABELS } from "@/lib/capabilities-client";
 import { chainById } from "@/lib/network";
 import { chainSwitchHref, subjectChainMismatch } from "@/lib/subject-format";
 
+const FIELD =
+  "block min-h-11 w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60";
+const LABEL = "eyebrow";
+
 /**
- * Client shell for /gate: immediate "reading chain…" feedback on submit,
- * plus a live wrong-chain hint when the pasted subject belongs elsewhere.
+ * Client shell for /gate: one task on paper — check a payee, or check amount
+ * and purpose. Results only render while inputs still match the request that
+ * produced them.
  *
  * Two modes:
  * - Credential mode: subject + permission → scoped read / resolve.
- * - Decision mode: adds amount, purpose, and optional mandate (contracted
- *   payees, cap, expected price) → full four-signal decide() via GateDecision.
- *   A blank allowlist sends no payees, so right-payee stays SKIPPED — the
- *   form never compares the payee with itself.
+ * - Decision mode: adds amount, purpose, and optional payment terms → full
+ *   decide() via GateDecision. A blank allowlist sends no payees, so
+ *   right-payee stays SKIPPED ("no contracted payee").
  */
 export function GateFormShell({
   chainId,
@@ -37,9 +44,11 @@ export function GateFormShell({
   defaultCapability,
   defaultAmountUsd,
   defaultPurpose,
+  startInPaymentMode = false,
   defaultMandate,
   capabilityOptions,
-  sampleLinks,
+  samples,
+  situationLabel,
   children,
 }: {
   /** Omit for a chain-agnostic read — the subject resolves across registries. */
@@ -49,27 +58,31 @@ export function GateFormShell({
   defaultCapability: string;
   defaultAmountUsd?: string;
   defaultPurpose?: string;
+  /** Opens the form in payment-check mode (e.g. ?mode=payment). Never runs a check by itself. */
+  startInPaymentMode?: boolean;
   defaultMandate?: { payees?: string; maxUsd?: string; expectedUsd?: string };
-  sampleLinks: ReactNode;
+  samples: { subject: string; capability: string; label: string }[];
+  /** Moment name for direct ?situation= visits. */
+  situationLabel?: string;
   capabilityOptions?: ReadonlyArray<{ id: string; label?: string }>;
   children: ReactNode;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [reading, setReading] = useState(false);
   const [subjectDraft, setSubjectDraft] = useState(defaultSubject);
   const [capabilityDraft, setCapabilityDraft] = useState(defaultCapability);
-  const [decisionMode, setDecisionMode] = useState(
-    Boolean(defaultAmountUsd || defaultPurpose),
-  );
+  const initialDecisionMode =
+    startInPaymentMode || Boolean(defaultAmountUsd || defaultPurpose);
+  const [decisionMode, setDecisionMode] = useState(initialDecisionMode);
   const [amountDraft, setAmountDraft] = useState(defaultAmountUsd ?? "");
   const [purposeDraft, setPurposeDraft] = useState(defaultPurpose ?? "");
   const [mandatePayeesDraft, setMandatePayeesDraft] = useState(
     defaultMandate?.payees ?? "",
   );
-  // Explicit opt-in: "contracted payee is this address". Checked sends the
-  // current subject as the sole allowlist entry; unchecked sends whatever is
-  // typed (possibly nothing → right-payee stays SKIPPED).
+  // Explicit opt-in: "this wallet is in the agreement". Checked sends the
+  // current subject as the sole allowlist entry; changing the subject keeps
+  // the previous address as a typed entry but unchecks — the next wallet is
+  // never silently granted.
   const [mandateSelfChecked, setMandateSelfChecked] = useState(false);
   const [mandateMaxDraft, setMandateMaxDraft] = useState(
     defaultMandate?.maxUsd ?? "",
@@ -79,10 +92,6 @@ export function GateFormShell({
   );
 
   useEffect(() => {
-    setReading(false);
-  }, [children]);
-
-  useEffect(() => {
     setSubjectDraft(defaultSubject);
     setCapabilityDraft(defaultCapability);
     setAmountDraft(defaultAmountUsd ?? "");
@@ -90,8 +99,11 @@ export function GateFormShell({
     setMandatePayeesDraft(defaultMandate?.payees ?? "");
     setMandateMaxDraft(defaultMandate?.maxUsd ?? "");
     setMandateExpectedDraft(defaultMandate?.expectedUsd ?? "");
-    setDecisionMode(Boolean(defaultAmountUsd || defaultPurpose));
+    setMandateSelfChecked(false);
+    setDecisionMode(initialDecisionMode);
   }, [
+    chainId,
+    initialDecisionMode,
     defaultSubject,
     defaultCapability,
     defaultAmountUsd,
@@ -101,7 +113,6 @@ export function GateFormShell({
     defaultMandate?.expectedUsd,
   ]);
 
-  const capabilityDescriptionId = useId();
   const chain = chainById(chainId);
   const liveMismatch = useMemo(() => {
     if (!chain || !subjectDraft.trim()) return null;
@@ -142,9 +153,9 @@ export function GateFormShell({
         params.set("mandateMaxUsd", input.mandateMaxUsd.trim());
       if (input.mandateExpectedUsd?.trim())
         params.set("mandateExpectedUsd", input.mandateExpectedUsd.trim());
-      setReading(true);
+      submitted.current = true;
       startTransition(() => {
-        router.push(`/gate?${params.toString()}`);
+        router.push(`/gate?${params.toString()}#verdict`);
       });
     },
     [chainId, situationId, router],
@@ -186,7 +197,23 @@ export function GateFormShell({
     });
   }
 
-  const busy = pending || reading;
+  const busy = pending;
+  const submitted = useRef(false);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  // Stale-result guard: the server-rendered answer only stays while every
+  // draft still equals the request that produced it.
+  const matches =
+    decisionMode === initialDecisionMode &&
+    subjectDraft === defaultSubject &&
+    capabilityDraft === defaultCapability &&
+    (!decisionMode ||
+      (amountDraft === (defaultAmountUsd ?? "") &&
+        purposeDraft === (defaultPurpose ?? "") &&
+        mandatePayeesDraft === (defaultMandate?.payees ?? "") &&
+        mandateMaxDraft === (defaultMandate?.maxUsd ?? "") &&
+        mandateExpectedDraft === (defaultMandate?.expectedUsd ?? "") &&
+        !mandateSelfChecked));
+
   const opts = capabilityOptions ?? capabilities;
   const labelById = useMemo(() => {
     const m = new Map<string, string>();
@@ -199,62 +226,85 @@ export function GateFormShell({
     defaultCapability && !ids.includes(defaultCapability)
       ? [defaultCapability, ...ids]
       : ids;
-  const capabilityLabel = labelById.get(capabilityDraft);
+
+  // After a submit completes, bring the answer into view — disclosures
+  // above may have shifted its position.
+  useEffect(() => {
+    if (!pending && submitted.current && matches && children) {
+      submitted.current = false;
+      verdictRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [pending, matches, children]);
+
+  const hasDraftTerms = Boolean(
+    mandatePayeesDraft.trim() ||
+    mandateMaxDraft.trim() ||
+    mandateExpectedDraft.trim() ||
+    mandateSelfChecked,
+  );
+  const mandateKey = JSON.stringify(defaultMandate ?? null);
 
   return (
-    <>
-      <section className="mt-14">
-        <form
-          method="get"
-          action="/gate"
-          onSubmit={onSubmit}
-          className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
-        >
-          {chainId ? (
-            <input type="hidden" name="chain" value={chainId} />
-          ) : null}
-          {situationId ? (
-            <input type="hidden" name="situation" value={situationId} />
-          ) : null}
-          <div className="block space-y-2">
-            <label htmlFor="subject" className="eyebrow block">
-              subject · wallet
+    <section className="mt-6 sm:mt-9">
+      <TaskHeading
+        lead="Check a"
+        accent={decisionMode ? "payment." : "payee."}
+        kind={decisionMode ? "terms" : "payee"}
+        description={
+          decisionMode
+            ? "Checks your terms, not invoice history. No money moves."
+            : "Checks a wallet’s permission, not whether to pay."
+        }
+      />
+      {situationLabel ? (
+        <p className="mt-2 font-serif text-sm italic text-ink-quiet">
+          {situationLabel}
+        </p>
+      ) : null}
+
+      <form
+        method="get"
+        action="/gate"
+        onSubmit={onSubmit}
+        className="mt-6 space-y-4 sm:mt-8 sm:space-y-6"
+      >
+        {chainId ? <input type="hidden" name="chain" value={chainId} /> : null}
+        {situationId ? (
+          <input type="hidden" name="situation" value={situationId} />
+        ) : null}
+
+        <div className="grid grid-cols-1 gap-x-7 gap-y-3 sm:grid-cols-2 sm:gap-y-5">
+          <div className="block min-w-0 space-y-2">
+            <label htmlFor="subject" className={`${LABEL} block`}>
+              {samples.some((s) => s.subject === subjectDraft)
+                ? "Sample wallet"
+                : "Wallet address"}
             </label>
-            <span className="flex items-end gap-3">
+            <span className="flex items-center gap-3">
               <SubjectSpecimen subject={subjectDraft} size="chip" />
-              <input
+              <WalletInput
                 id="subject"
                 name="subject"
-                title={subjectDraft}
                 value={subjectDraft}
-                onChange={(e) => setSubjectDraft(e.target.value)}
+                required
+                onChange={(e) => {
+                  setSubjectDraft(e.target.value);
+                  // Never let an opt-in silently follow to a new wallet; the
+                  // previous address stays as a typed allowlist entry.
+                  setMandateSelfChecked(false);
+                }}
                 spellCheck={false}
                 autoCorrect="off"
                 autoCapitalize="off"
                 disabled={busy}
-                className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
+                className={FIELD}
               />
             </span>
-            {subjectDraft.trim().length > 34 ? (
-              <p
-                className={`break-all font-mono text-[11px] leading-relaxed text-ink-quiet ${
-                  subjectDraft.trim().length > 42 ? "" : "sm:hidden"
-                }`}
-                aria-label="Full subject address"
-              >
-                {subjectDraft.trim()}
-              </p>
-            ) : null}
           </div>
-          <div className="block space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <label htmlFor="capability" className="eyebrow">
-                permission
-              </label>
-              <span className="font-serif text-xs text-ink-quiet">
-                <Term term="permission">what&rsquo;s this?</Term>
-              </span>
-            </div>
+          <div className="block min-w-0 space-y-2">
+            <label htmlFor="capability" className={`${LABEL} block`}>
+              Permission
+            </label>
             <span className="relative block">
               <select
                 id="capability"
@@ -262,19 +312,13 @@ export function GateFormShell({
                 value={capabilityDraft}
                 onChange={(e) => setCapabilityDraft(e.target.value)}
                 disabled={busy}
-                aria-describedby={
-                  capabilityLabel ? capabilityDescriptionId : undefined
-                }
-                className="block w-full appearance-none border-0 border-b border-rule bg-transparent pb-2 pr-6 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
+                className={`${FIELD} appearance-none pr-6`}
               >
-                {optionIds.map((id) => {
-                  const lbl = labelById.get(id);
-                  return (
-                    <option key={id} value={id}>
-                      {lbl ? `${id} — ${lbl}` : id}
-                    </option>
-                  );
-                })}
+                {optionIds.map((id) => (
+                  <option key={id} value={id}>
+                    {PERMISSION_LABELS[id] ?? labelById.get(id) ?? id}
+                  </option>
+                ))}
               </select>
               <svg
                 width="9"
@@ -291,183 +335,228 @@ export function GateFormShell({
               </svg>
             </span>
           </div>
-          {capabilityLabel ? (
-            <p
-              id={capabilityDescriptionId}
-              className="font-serif text-xs leading-snug text-ink-quiet sm:col-span-3"
-            >
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
-                permission ·{" "}
-              </span>
-              {capabilityLabel}
-            </p>
-          ) : null}
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:border-rule disabled:text-ink-quiet disabled:hover:bg-paper disabled:hover:text-ink-quiet sm:col-start-3 sm:row-start-1"
-            style={{ borderRadius: 0 }}
-          >
-            {busy ? "reading…" : "gate →"}
-          </button>
-          <div className="sm:col-span-3">
-            <button
-              type="button"
-              onClick={() => setDecisionMode((v) => !v)}
-              aria-expanded={decisionMode}
-              className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-            >
-              {decisionMode
-                ? "− credential check only"
-                : "+ pre-payment decision (amount · purpose · mandate)"}
-            </button>
-          </div>
           {decisionMode ? (
             <>
-              <label htmlFor="amountUsd" className="block space-y-2">
-                <span className="eyebrow">amount · usd</span>
+              <label htmlFor="amountUsd" className="block min-w-0 space-y-2">
+                <span className={`${LABEL} block`}>Amount (USD)</span>
                 <input
                   id="amountUsd"
                   name="amountUsd"
+                  type="number"
+                  min="0.00000001"
+                  max="1000000000"
+                  step="any"
                   inputMode="decimal"
-                  placeholder="1200"
+                  required
+                  placeholder="e.g. 1200"
                   value={amountDraft}
                   onChange={(e) => setAmountDraft(e.target.value)}
                   disabled={busy}
-                  className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
+                  className={FIELD}
                 />
               </label>
-              <label htmlFor="purpose" className="block space-y-2">
-                <span className="eyebrow">purpose</span>
+              <label htmlFor="purpose" className="block min-w-0 space-y-2">
+                <span className={`${LABEL} block`}>Purpose</span>
                 <input
                   id="purpose"
                   name="purpose"
-                  placeholder="Q4 renewal, per signed contract"
+                  required
+                  pattern=".*\S.*"
+                  placeholder="e.g. Quarterly renewal"
                   value={purposeDraft}
                   onChange={(e) => setPurposeDraft(e.target.value)}
                   disabled={busy}
-                  className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
+                  className={FIELD}
                 />
               </label>
-              <div className="sm:col-span-3">
-                <p className="eyebrow">
-                  <Term term="mandate">contracted terms</Term> · optional
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
-                  <label htmlFor="mandatePayees" className="block space-y-2">
-                    <span className="font-mono text-[11px] text-ink-quiet">
-                      allowed payees (comma-separated)
-                    </span>
-                    <input
-                      id="mandatePayees"
-                      name="mandatePayees"
-                      placeholder="0x… or account-hash-…"
-                      value={mandatePayeesDraft}
-                      onChange={(e) => {
-                        setMandatePayeesDraft(e.target.value);
-                        setMandateSelfChecked(false);
-                      }}
-                      spellCheck={false}
-                      autoCorrect="off"
-                      autoCapitalize="off"
-                      disabled={busy}
-                      className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
-                    />
-                    <label
-                      htmlFor="mandateSelf"
-                      className="flex cursor-pointer items-center gap-2 font-mono text-[11px] text-ink-soft"
-                    >
-                      <input
-                        id="mandateSelf"
-                        name="mandateSelf"
-                        type="checkbox"
-                        checked={mandateSelfChecked}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setMandateSelfChecked(checked);
-                          if (checked)
-                            setMandatePayeesDraft(subjectDraft.trim());
-                        }}
-                        disabled={busy}
-                        className="h-3.5 w-3.5 accent-[#b4552d]"
-                      />
-                      contracted payee is this address
-                    </label>
-                  </label>
-                  <label htmlFor="mandateMaxUsd" className="block space-y-2">
-                    <span className="font-mono text-[11px] text-ink-quiet">
-                      cap · max usd
-                    </span>
-                    <input
-                      id="mandateMaxUsd"
-                      name="mandateMaxUsd"
-                      inputMode="decimal"
-                      placeholder="10000"
-                      value={mandateMaxDraft}
-                      onChange={(e) => setMandateMaxDraft(e.target.value)}
-                      disabled={busy}
-                      className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
-                    />
-                  </label>
-                  <label
-                    htmlFor="mandateExpectedUsd"
-                    className="block space-y-2"
-                  >
-                    <span className="font-mono text-[11px] text-ink-quiet">
-                      contracted price · usd
-                    </span>
-                    <input
-                      id="mandateExpectedUsd"
-                      name="mandateExpectedUsd"
-                      inputMode="decimal"
-                      placeholder="1200"
-                      value={mandateExpectedDraft}
-                      onChange={(e) => setMandateExpectedDraft(e.target.value)}
-                      disabled={busy}
-                      className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
-                    />
-                  </label>
-                </div>
-                <p className="mt-2 font-serif text-sm italic text-ink-quiet">
-                  No contract on file? Leave the payee list blank — right-payee
-                  stays skipped and the credential is the whole answer.
-                </p>
-              </div>
             </>
           ) : null}
-          {liveMismatch && switchHref ? (
-            <div className="sm:col-span-3">
-              <ChainSwitchHint mismatch={liveMismatch} href={switchHref} />
-            </div>
-          ) : null}
-        </form>
-        {sampleLinks}
-      </section>
+        </div>
 
-      {busy ? (
-        <section className="mt-16" aria-live="polite" aria-busy="true">
-          <h2 className="eyebrow">Verdict</h2>
-          <div className="mt-4 flex flex-col-reverse gap-8 border-l-2 border-rule pl-6 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="eyebrow">gate · pre-payment check</p>
-              <p className="mt-3 display text-3xl text-ink-quiet sm:text-4xl">
-                Reading registry
-                <span className="caret" aria-hidden />
-              </p>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
-                one on-chain read · not a Ligis server
-              </p>
+        {liveMismatch && switchHref ? (
+          <ChainSwitchHint mismatch={liveMismatch} href={switchHref} />
+        ) : null}
+
+        {decisionMode ? (
+          <Disclosure
+            key={mandateKey}
+            title={
+              hasDraftTerms ? "Payment terms · Added" : "Add payment terms"
+            }
+            open={Boolean(defaultMandate)}
+          >
+            <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-3">
+              <label htmlFor="mandatePayees" className="block space-y-2">
+                <span className="font-mono text-[11px] text-ink-quiet">
+                  Approved wallets
+                </span>
+                <input
+                  id="mandatePayees"
+                  name="mandatePayees"
+                  placeholder="Separate addresses with commas"
+                  value={mandatePayeesDraft}
+                  onChange={(e) => {
+                    setMandatePayeesDraft(e.target.value);
+                    setMandateSelfChecked(false);
+                  }}
+                  spellCheck={false}
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  disabled={busy}
+                  className={FIELD}
+                />
+              </label>
+              <label htmlFor="mandateMaxUsd" className="block space-y-2">
+                <span className="font-mono text-[11px] text-ink-quiet">
+                  Spending limit (USD)
+                </span>
+                <input
+                  id="mandateMaxUsd"
+                  name="mandateMaxUsd"
+                  type="number"
+                  step="any"
+                  min="0.00000001"
+                  inputMode="decimal"
+                  placeholder="10000"
+                  value={mandateMaxDraft}
+                  onChange={(e) => setMandateMaxDraft(e.target.value)}
+                  disabled={busy}
+                  className={FIELD}
+                />
+              </label>
+              <label htmlFor="mandateExpectedUsd" className="block space-y-2">
+                <span className="font-mono text-[11px] text-ink-quiet">
+                  Agreed price (USD)
+                </span>
+                <input
+                  id="mandateExpectedUsd"
+                  name="mandateExpectedUsd"
+                  type="number"
+                  step="any"
+                  min="0.00000001"
+                  inputMode="decimal"
+                  placeholder="1200"
+                  value={mandateExpectedDraft}
+                  onChange={(e) => setMandateExpectedDraft(e.target.value)}
+                  disabled={busy}
+                  className={FIELD}
+                />
+              </label>
             </div>
-            <SubjectSpecimen
-              subject={subjectDraft}
-              state="reading"
-              caption={false}
-            />
-          </div>
-        </section>
-      ) : (
-        children
-      )}
-    </>
+            <label
+              htmlFor="mandateSelf"
+              className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 font-mono text-[11px] text-ink-soft"
+            >
+              <input
+                id="mandateSelf"
+                name="mandateSelf"
+                type="checkbox"
+                checked={mandateSelfChecked}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setMandateSelfChecked(checked);
+                  if (checked) {
+                    setMandatePayeesDraft(subjectDraft.trim());
+                  } else if (mandatePayeesDraft === subjectDraft.trim()) {
+                    // Unchecking clears the generated allowlist entry.
+                    setMandatePayeesDraft("");
+                  }
+                }}
+                disabled={busy}
+                className="h-3.5 w-3.5 accent-[#b4552d]"
+              />
+              This wallet is in the agreement
+            </label>
+            <p className="mt-2 font-serif text-sm italic text-ink-quiet">
+              Only add terms from your agreement.
+            </p>
+          </Disclosure>
+        ) : null}
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+          <button
+            type="submit"
+            disabled={busy}
+            className="inline-flex min-h-12 items-center justify-center bg-ink px-6 font-sans text-base font-medium text-paper transition-colors hover:bg-terra disabled:opacity-60"
+          >
+            {busy
+              ? "Checking…"
+              : decisionMode
+                ? "Check payment →"
+                : "Check permission →"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setDecisionMode((v) => !v)}
+            aria-expanded={decisionMode}
+            className="min-h-11 text-base text-ink-soft underline decoration-rule underline-offset-4 hover:text-terra"
+          >
+            {decisionMode
+              ? "Check permission only"
+              : "Check amount and purpose"}
+          </button>
+        </div>
+      </form>
+
+      <div
+        id="verdict"
+        ref={verdictRef}
+        className="scroll-mt-24 [&:not(:empty)]:mt-8"
+      >
+        {busy ? (
+          <p role="status" className="mt-6 font-serif text-lg">
+            Checking…
+          </p>
+        ) : matches ? (
+          children
+        ) : null}
+      </div>
+
+      <div className="mt-9">
+        <Disclosure name="gate-tools" title="Use an example">
+          <label htmlFor="sample-payee" className="block max-w-md space-y-2">
+            <span className={`${LABEL} block`}>Example payee</span>
+            <select
+              id="sample-payee"
+              value={String(
+                samples.findIndex(
+                  (s) =>
+                    s.subject === subjectDraft &&
+                    s.capability === capabilityDraft,
+                ),
+              )}
+              onChange={(e) => {
+                const s = samples[Number(e.target.value)];
+                if (!s) return;
+                setSubjectDraft(s.subject);
+                setCapabilityDraft(s.capability);
+                setMandateSelfChecked(false);
+              }}
+              disabled={busy}
+              className={FIELD}
+            >
+              <option value="-1" disabled>
+                Choose an example…
+              </option>
+              {samples.map((s, i) => (
+                <option key={`${s.label}-${i}`} value={i}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="mt-4 font-serif text-sm text-ink-soft">
+            Paying a shielded Zcash address?{" "}
+            <Link
+              href="/zcash"
+              className="text-ink underline decoration-terra decoration-1 underline-offset-4"
+            >
+              Private payment demo →
+            </Link>
+          </p>
+        </Disclosure>
+      </div>
+    </section>
   );
 }

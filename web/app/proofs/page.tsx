@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Rule } from "@/components/Rule";
+import { Disclosure } from "@/components/Disclosure";
+import { Spot } from "@/components/Spot";
 
 export const metadata: Metadata = {
-  title: "Proofs — Ligis",
+  title: "Evidence",
   description:
-    "Three artifacts, each verifiable in under five minutes, plus the honest ledger of what does not work yet. Structure per docs/consolidation-2026-11.md.",
+    "Inspect the invoice retry example, credential lookup and payment policy checks.",
 };
 
 /**
@@ -17,34 +18,33 @@ export const metadata: Metadata = {
 
 const BENCH = [
   {
-    id: "gate",
-    name: "The production gate",
+    id: "procurement",
+    name: "Invoice retry",
     claim:
-      "Live credential verification under on-chain accreditation enforcement. Pick the casper-testnet samples: the verified agent passes, the rwa.accredited fixture passes only because its issuer is accredited on-chain.",
-    freshness:
-      "Continuous — smoke-tested live in CI on every push and weekly by cron.",
-    href: "/gate",
-    action: "Try it",
+      "A missing confirmation blocks a second payment. Only a confirmed failure allows a fresh attempt.",
+    freshness: "Real controller, simulated payment provider. No money moves.",
+    href: "https://github.com/sneldao/ligis/blob/main/packages/procurement/test/procurement.test.ts#L239-L303",
+    action: "Read the retry test",
+    replay: true,
   },
   {
-    id: "procurement",
-    name: "The procurement controller",
-    claim:
-      "A payout times out. Ligis keeps the amount committed against the budget and blocks a second request for the same invoice. In the fixture, the first transfer then fails. Only after reconciliation and fresh checks does a replacement get GO.",
-    freshness:
-      "Fixture rail, not live settlement. From the repository after pnpm install: node --import tsx --test packages/procurement/test/procurement.test.ts",
-    href: "https://github.com/sneldao/ligis/blob/main/packages/procurement/test/procurement.test.ts#L258-L303",
-    action: "Read the retry test",
+    id: "gate",
+    name: "Credential lookup",
+    claim: "Look up a wallet’s permission without authorizing a payment.",
+    freshness: "Live registry read.",
+    href: "/gate",
+    action: "Try it",
+    replay: false,
   },
   {
     id: "intent",
-    name: "The intent layer",
+    name: "Payment policy",
     claim:
-      "Every gate decision carries a typed GO/STOP intent verdict from Jev — scope consistency, amount plausibility, payee match, request normality — measured at 75–160 ms in production, failing open to SKIPPED rather than a silent GO.",
-    freshness:
-      "Continuous — the daily watchdog probes it and fails if the route dies.",
-    href: "/gate",
+      "Compare a request with the terms you supply. Skipped checks are listed.",
+    freshness: "No invoice history is checked and no money moves.",
+    href: "/gate?mode=payment",
     action: "See it in a decision",
+    replay: false,
   },
 ] as const;
 
@@ -110,44 +110,80 @@ export default function ProofsPage() {
       <div className="field-texture" aria-hidden />
       <div className="field-fog" aria-hidden />
       <header className="route-header text-xs">
-        <p className="eyebrow">Ligis · Proofs</p>
-        <Link
-          href="/"
-          className="text-sm text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-        >
-          ← Home
-        </Link>
+        <p className="eyebrow">Ligis · Evidence</p>
       </header>
 
-      <section className="mt-12">
-        <h1 className="display text-4xl leading-[1.05] text-ink sm:text-5xl">
-          Three artifacts. Verify each in five minutes.
+      <div className="mt-12 flex items-center justify-between gap-3 sm:gap-8">
+        <h1 className="text-balance font-sans text-4xl font-medium leading-[1.05] tracking-tight text-ink sm:text-5xl">
+          What did Ligis{" "}
+          <em className="font-serif font-normal text-terra">check?</em>
         </h1>
-        <p className="mt-5 max-w-xl font-serif text-lg italic leading-relaxed text-ink-soft">
-          No venue logos, no claims you cannot check. Each artifact names how it
-          stays fresh — and below, the ledger of what does not work, because
-          that is what makes the rest believable.
-        </p>
-      </section>
+        <Spot kind="terms" className="w-20 shrink-0 sm:w-36" />
+      </div>
 
-      <Rule className="mt-14" />
-      <ol className="mt-10 flex flex-col gap-12">
-        {BENCH.map((b, i) => (
+      <ol className="mt-12 flex flex-col gap-10">
+        {BENCH.map((b) => (
           <li
             key={b.name}
             id={b.id}
             className="flex scroll-mt-28 flex-col gap-2"
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-terra">
-              Artifact {i + 1} · {b.name}
+            <p className="font-serif text-2xl leading-snug text-ink">
+              {b.name}
             </p>
-            <p className="font-serif text-lg leading-relaxed text-ink">
+            <p className="max-w-xl font-serif text-base leading-relaxed text-ink-soft">
               {b.claim}
             </p>
             <p className="font-mono text-[11px] leading-relaxed break-words text-ink-quiet">
               {b.freshness}
             </p>
-            {b.href ? (
+            {b.replay ? (
+              <>
+                <p className="text-sm">
+                  <Link
+                    href="/#invoice-example"
+                    className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.14em] text-ink underline decoration-terra decoration-2 underline-offset-8 hover:decoration-terra"
+                  >
+                    Replay the invoice →
+                  </Link>
+                </p>
+                <details className="group mt-2">
+                  <summary className="inline-flex min-h-11 cursor-pointer list-none items-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft marker:hidden hover:text-ink">
+                    <span className="group-open:hidden">
+                      Inspect the tests +
+                    </span>
+                    <span className="hidden group-open:inline">
+                      Hide the tests −
+                    </span>
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <p className="font-serif text-sm leading-relaxed text-ink-soft">
+                      After{" "}
+                      <code className="font-mono not-italic">pnpm install</code>
+                      :
+                    </p>
+                    <pre
+                      tabIndex={0}
+                      aria-label="Run the controller tests"
+                      className="overflow-x-auto whitespace-pre-wrap break-all bg-paper-deep px-4 py-3 font-mono text-[11px] leading-relaxed text-ink"
+                    >
+                      node --import tsx --test
+                      packages/procurement/test/procurement.test.ts
+                    </pre>
+                    {b.href ? (
+                      <p className="text-sm">
+                        <Link
+                          href={b.href}
+                          className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-terra"
+                        >
+                          {b.action}
+                        </Link>
+                      </p>
+                    ) : null}
+                  </div>
+                </details>
+              </>
+            ) : b.href ? (
               <p className="text-sm">
                 <Link
                   href={b.href}
@@ -161,48 +197,43 @@ export default function ProofsPage() {
         ))}
       </ol>
 
-      <section className="mt-20">
-        <p className="eyebrow">The honest ledger</p>
-        <h2 className="display mt-4 text-3xl leading-tight text-ink">
-          What does not work.
-        </h2>
-        <Rule className="mt-8" />
-        <ol className="mt-8 flex flex-col gap-8">
-          {LEDGER.map((l) => (
-            <li key={l.what} className="flex flex-col gap-1.5">
-              <p className="font-mono text-sm tabular text-loss">{l.what}</p>
-              <p className="font-serif text-base leading-relaxed text-ink-soft">
-                {l.state}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <div className="mt-16 pb-8">
+        <Disclosure name="evidence" title="Known limitations">
+          <ol className="flex flex-col gap-8">
+            {LEDGER.map((l) => (
+              <li key={l.what} className="flex flex-col gap-1.5">
+                <p className="font-mono text-sm tabular text-loss">{l.what}</p>
+                <p className="font-serif text-base leading-relaxed text-ink-soft">
+                  {l.state}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </Disclosure>
 
-      <section className="mt-20 pb-8">
-        <p className="eyebrow">Venue history</p>
-        <Rule className="mt-6" />
-        <ol className="mt-8 flex flex-col gap-8">
-          {HISTORY.map((p) => (
-            <li key={p.venue} className="flex flex-col gap-1.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
-                {p.venue}
-              </p>
-              <p className="font-serif text-base leading-relaxed text-ink-soft">
-                {p.outcome}
-              </p>
-              <p className="text-sm">
-                <Link
-                  href={p.href}
-                  className="text-ink-quiet underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-                >
-                  See the surface
-                </Link>
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <Disclosure name="evidence" title="Project history">
+          <ol className="flex flex-col gap-8">
+            {HISTORY.map((p) => (
+              <li key={p.venue} className="flex flex-col gap-1.5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
+                  {p.venue}
+                </p>
+                <p className="font-serif text-base leading-relaxed text-ink-soft">
+                  {p.outcome}
+                </p>
+                <p className="text-sm">
+                  <Link
+                    href={p.href}
+                    className="text-ink-quiet underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
+                  >
+                    See the surface
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </Disclosure>
+      </div>
     </main>
   );
 }

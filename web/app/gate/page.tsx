@@ -14,13 +14,13 @@ import { isCasperChain } from "@/lib/chain-router";
 import { verifySubject } from "@/lib/verify";
 import { resolveSubject, type ChainVerdict } from "@/lib/resolve";
 import { DEMO_GATE_SAMPLES } from "@/lib/demo-subjects";
+import { Disclosure } from "@/components/Disclosure";
 import { GateVerdict } from "@/components/GateVerdict";
 import { GateStates } from "@/components/GateStates";
 import { GateFormShell } from "@/components/GateFormShell";
 import { ChainSwitchHint } from "@/components/ChainSwitchHint";
 import { JevTelemetry } from "@/components/JevTelemetry";
 import { CopyButton } from "@/components/CopyButton";
-import { Rule } from "@/components/Rule";
 import { SituationCast } from "@/components/SituationCast";
 import { SITE_URL } from "@/lib/site";
 import { getSituation, SITUATIONS } from "@/lib/situations";
@@ -42,12 +42,13 @@ type SearchParams = Promise<{
   tokenSymbol?: string;
   chainId?: string;
   amountBaseUnits?: string;
+  mode?: string;
 }>;
 
 export const metadata = {
   title: "The Gate",
   description:
-    "Pick your moment — treasury spend, paid API, escrow hire — then run one on-chain GO or STOP before money moves.",
+    "Verify a wallet permission or check a proposed payment against the terms you supply. Neither check sends money.",
   robots: { index: true, follow: true },
 };
 
@@ -125,9 +126,8 @@ export default async function VerifyPage({
   // Mandate (contracted terms) is optional: a blank allowlist sends no
   // payees, so right-payee stays SKIPPED ("no contracted payee") rather than
   // comparing the payee with itself. Tick the box to state the contract.
-  const decisionAmountUsd = params.amountUsd
-    ? parseFloat(params.amountUsd)
-    : undefined;
+  const decisionAmountUsd =
+    params.amountUsd !== undefined ? Number(params.amountUsd) : undefined;
   const decisionPurpose = params.purpose ?? undefined;
   // Optional explicit token leg (e.g. tokenSymbol=ZEC&amountBaseUnits=25000000).
   // Only forwarded when it parses; the API re-validates either way.
@@ -148,9 +148,11 @@ export default async function VerifyPage({
       ?.split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    maxUsd: params.mandateMaxUsd ? parseFloat(params.mandateMaxUsd) : undefined,
-    expectedUsd: params.mandateExpectedUsd
-      ? parseFloat(params.mandateExpectedUsd)
+    maxUsd: params.mandateMaxUsd?.trim()
+      ? Number(params.mandateMaxUsd)
+      : undefined,
+    expectedUsd: params.mandateExpectedUsd?.trim()
+      ? Number(params.mandateExpectedUsd)
       : undefined,
   };
   const hasMandate =
@@ -159,212 +161,142 @@ export default async function VerifyPage({
       Number.isFinite(decisionMandate.maxUsd)) ||
     (decisionMandate.expectedUsd !== undefined &&
       Number.isFinite(decisionMandate.expectedUsd));
+  const paymentMode =
+    params.mode === "payment" ||
+    params.amountUsd !== undefined ||
+    params.purpose !== undefined;
+  // An explicit payment request must not degrade into a green credential:
+  // show the full decision only when every field it needs is valid.
   const showDecision = Boolean(
-    subjectForVerdict && capForVerdict && decisionAmountUsd && decisionPurpose,
+    subjectForVerdict &&
+    capForVerdict &&
+    decisionAmountUsd !== undefined &&
+    Number.isFinite(decisionAmountUsd) &&
+    decisionAmountUsd > 0 &&
+    decisionPurpose?.trim(),
   );
 
-  // Group samples by registry so the list scans (it was one run-on line).
-  const sampleGroups = demoSubjects.reduce<
-    Array<{ tag: string; items: typeof demoSubjects }>
-  >((acc, s) => {
-    const g = acc.find((x) => x.tag === s.tag);
-    if (g) g.items.push(s);
-    else acc.push({ tag: s.tag, items: [s] });
-    return acc;
-  }, []);
-  const sampleLinks =
-    demoSubjects.length > 0 ? (
-      <div className="mt-4 font-mono text-xs text-ink-quiet">
-        <p>Try a sample payee:</p>
-        <ul className="mt-2 space-y-1">
-          {sampleGroups.map((g) => (
-            <li
-              key={g.tag || "scoped"}
-              className="flex flex-wrap gap-x-3 gap-y-1"
-            >
-              {g.tag ? (
-                <span className="w-16 shrink-0 uppercase tracking-[0.12em]">
-                  {g.tag.replace(/^ · /, "")}
-                </span>
-              ) : null}
-              {g.items.map((s) => (
-                <a
-                  key={`${s.label}-${s.capability}`}
-                  className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-                  href={`${verifyHref(
-                    scoped ? chain : null,
-                    s.subject,
-                    s.capability,
-                    situation?.id,
-                  )}#verdict`}
-                >
-                  {s.label}
-                </a>
-              ))}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 font-serif text-sm not-italic text-ink-soft">
-          Paying a shielded Zcash address?{" "}
-          <Link
-            href="/zcash"
-            className="text-ink underline decoration-terra decoration-1 underline-offset-4"
-          >
-            Walk through the private-credential demo →
-          </Link>
-        </p>
-      </div>
-    ) : null;
+  // Invalid optional terms or an unparsed token asset must not silently
+  // drop into a credential view — the request gets an explicit alert.
+  const invalidTerms =
+    typeof decisionPayment === "string" ||
+    [decisionMandate.maxUsd, decisionMandate.expectedUsd].some(
+      (value) => value !== undefined && (!Number.isFinite(value) || value <= 0),
+    );
 
-  // Decision-mode share link (includes amount + purpose for full decide())
-  const decisionShareMandate = hasMandate
-    ? {
-        payees: mandatePayeesRaw,
-        maxUsd: params.mandateMaxUsd,
-        expectedUsd: params.mandateExpectedUsd,
-      }
-    : undefined;
-  const decisionShareUrl =
-    subjectForVerdict && capForVerdict
+  const shareUrl =
+    showVerdict && subjectForVerdict && capForVerdict
       ? `${SITE_URL}/gate?${gateParams(
           scoped ? chain : null,
           subjectForVerdict,
           capForVerdict,
           situation?.id,
-          decisionAmountUsd,
-          decisionPurpose,
-          decisionShareMandate,
-        )}`
+          showDecision ? decisionAmountUsd : undefined,
+          showDecision ? decisionPurpose : undefined,
+          showDecision && hasMandate
+            ? {
+                payees: mandatePayeesRaw,
+                maxUsd: params.mandateMaxUsd,
+                expectedUsd: params.mandateExpectedUsd,
+              }
+            : undefined,
+        )}${
+          showDecision && decisionPayment && typeof decisionPayment !== "string"
+            ? `&tokenSymbol=${encodeURIComponent(decisionPayment.tokenSymbol)}&chainId=${encodeURIComponent(decisionPayment.chainId)}&amountBaseUnits=${encodeURIComponent(decisionPayment.amountBaseUnits)}`
+            : ""
+        }`
       : null;
 
   const verdictBlock =
-    showVerdict && subjectForVerdict && capForVerdict ? (
-      <div id="verdict">
-        {/* Decision mode: full pre-payment check when amount + purpose present */}
-        {showDecision ? (
-          <section className="mt-16">
-            <h2 className="eyebrow">Pre-payment decision</h2>
-            <p className="mt-3 font-serif text-sm leading-relaxed text-ink-soft">
-              Running the full four-signal check against the contracted terms.
-              Mandate is enforced in code; Jev provides intent verification when
-              configured. Credential read is one signal — not the whole answer.
-            </p>
-            <GateDecision
-              shareInline={false}
-              payee={subjectForVerdict}
-              amountUsd={decisionAmountUsd!}
-              payment={
-                decisionPayment && typeof decisionPayment !== "string"
-                  ? decisionPayment
-                  : undefined
-              }
-              purpose={decisionPurpose!}
-              capability={capForVerdict}
-              situation={situation?.id}
-              mandate={
-                hasMandate
-                  ? {
-                      payees: decisionMandate.payees,
-                      maxUsd:
-                        decisionMandate.maxUsd !== undefined &&
-                        Number.isFinite(decisionMandate.maxUsd)
-                          ? decisionMandate.maxUsd
-                          : undefined,
-                      expectedUsd:
-                        decisionMandate.expectedUsd !== undefined &&
-                        Number.isFinite(decisionMandate.expectedUsd)
-                          ? decisionMandate.expectedUsd
-                          : undefined,
-                    }
-                  : undefined
-              }
-            />
-            {decisionShareUrl ? (
-              <section className="mt-12">
-                <h2 className="eyebrow">Share</h2>
-                <p className="mt-3 max-w-xl font-serif text-sm leading-relaxed text-ink-soft">
-                  Anyone who opens this URL re-runs the same decision.
-                </p>
-                <div className="mt-5 flex flex-wrap items-baseline gap-4">
-                  <code
-                    tabIndex={0}
-                    aria-label="Share URL"
-                    className="block min-w-0 flex-1 basis-72 overflow-x-auto bg-paper-deep px-5 py-4 font-mono text-[12px] leading-relaxed tabular text-ink"
-                  >
-                    {decisionShareUrl}
-                  </code>
-                  <CopyButton
-                    value={decisionShareUrl}
-                    label="copy"
-                    className="shrink-0"
-                  />
-                </div>
-              </section>
-            ) : null}
-          </section>
-        ) : null}
-        {/* Credential-only view (fallback when no amount/purpose) */}
-        {!showDecision && (
-          <section className="mt-16">
-            <h2 className="eyebrow">Credential check</h2>
-            <div className="mt-6">
-              <Suspense
-                fallback={
-                  <p className="font-serif text-lg italic text-ink-quiet">
-                    Reading registry…
-                  </p>
-                }
-              >
-                {scoped ? (
-                  <Result
-                    chain={chain}
-                    subject={subjectForVerdict}
-                    capability={capForVerdict}
-                  />
-                ) : (
-                  <Resolved
-                    subject={subjectForVerdict}
-                    capability={capForVerdict}
-                  />
-                )}
-              </Suspense>
-            </div>
-          </section>
-        )}
-        {showDecision ? null : (
-          <section className="mt-12">
-            <h2 className="eyebrow">Share</h2>
-            <p className="mt-3 max-w-xl font-serif text-sm leading-relaxed text-ink-soft">
-              Anyone who opens this URL re-runs the same on-chain read. No
-              account. No Ligis server.
-            </p>
-            <div className="mt-5 flex flex-wrap items-baseline gap-4">
-              <code
-                tabIndex={0}
-                aria-label="Share URL"
-                className="block min-w-0 flex-1 basis-72 overflow-x-auto bg-paper-deep px-5 py-4 font-mono text-[12px] leading-relaxed tabular text-ink"
-              >
-                {`${SITE_URL}/gate?${gateParams(scoped ? chain : null, subjectForVerdict, capForVerdict, situation?.id)}`}
-              </code>
-              <CopyButton
-                value={`${SITE_URL}/gate?${gateParams(scoped ? chain : null, subjectForVerdict, capForVerdict, situation?.id)}`}
-                label="copy"
-                className="shrink-0"
-              />
-            </div>
-          </section>
-        )}
-      </div>
-    ) : (
-      <section className="mt-16">
-        <h2 className="eyebrow">Verdict</h2>
-        <p className="mt-4 font-serif text-base italic text-ink-quiet">
-          Enter a payee above and press Gate, or pick a moment below. The answer
-          is GO (safe to pay), STOP (don&rsquo;t pay), or UNKNOWN (not enough to
-          say yes, so don&rsquo;t pay either).
+    invalidTerms && subjectForVerdict && capForVerdict && paymentMode ? (
+      <div>
+        <p role="alert" className="font-serif text-base text-loss">
+          Check the payment terms and currency. No payment was approved.
         </p>
-      </section>
-    );
+      </div>
+    ) : showVerdict &&
+      subjectForVerdict &&
+      capForVerdict &&
+      (!paymentMode || showDecision) ? (
+      <div>
+        {showDecision ? (
+          <GateDecision
+            shareInline={false}
+            payee={subjectForVerdict}
+            amountUsd={decisionAmountUsd!}
+            payment={
+              decisionPayment && typeof decisionPayment !== "string"
+                ? decisionPayment
+                : undefined
+            }
+            purpose={decisionPurpose!}
+            capability={capForVerdict}
+            situation={situation?.id}
+            mandate={
+              hasMandate
+                ? {
+                    payees: decisionMandate.payees,
+                    maxUsd:
+                      decisionMandate.maxUsd !== undefined &&
+                      Number.isFinite(decisionMandate.maxUsd)
+                        ? decisionMandate.maxUsd
+                        : undefined,
+                    expectedUsd:
+                      decisionMandate.expectedUsd !== undefined &&
+                      Number.isFinite(decisionMandate.expectedUsd)
+                        ? decisionMandate.expectedUsd
+                        : undefined,
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <Suspense
+            fallback={
+              <p className="font-serif text-lg italic text-ink-quiet">
+                Reading registry…
+              </p>
+            }
+          >
+            {scoped ? (
+              <Result
+                chain={chain}
+                subject={subjectForVerdict}
+                capability={capForVerdict}
+              />
+            ) : (
+              <Resolved
+                subject={subjectForVerdict}
+                capability={capForVerdict}
+              />
+            )}
+          </Suspense>
+        )}
+        {shareUrl ? (
+          <div className="mt-9">
+            <Disclosure title="Share this check">
+              <div className="flex flex-wrap items-baseline gap-4">
+                <code
+                  tabIndex={0}
+                  aria-label="Share URL"
+                  className="block min-w-0 flex-1 basis-72 break-all whitespace-pre-wrap bg-paper-deep px-5 py-4 font-mono text-[12px] leading-relaxed tabular text-ink"
+                >
+                  {shareUrl}
+                </code>
+                <CopyButton
+                  value={shareUrl}
+                  label="copy"
+                  className="shrink-0"
+                />
+              </div>
+              <p className="mt-3 max-w-xl font-serif text-sm italic leading-relaxed text-ink-quiet">
+                Anyone with this link can see the details and rerun the check.
+              </p>
+            </Disclosure>
+          </div>
+        ) : null}
+      </div>
+    ) : null;
 
   const settlementReceipt =
     !scoped || chain.id === "monad-testnet" ? (
@@ -388,84 +320,22 @@ export default async function VerifyPage({
       <Suspense>
         <ShareLinkCounter bucket="share:gate" />
       </Suspense>
-      <header className="route-header text-xs text-ink-quiet">
+      <header className="route-header text-xs">
         <p className="eyebrow">Ligis · Gate</p>
-        <span className="font-mono tabular text-ink-quiet">
-          {scoped
-            ? `${chain.name.toLowerCase()}${chain.chainId ? ` · chain ${chain.chainId}` : ""}`
-            : "all registries"}
-        </span>
+        {scoped ? (
+          <a
+            href={paymentMode ? "/gate?mode=payment" : "/gate"}
+            className="text-sm text-ink-soft underline underline-offset-4"
+          >
+            {chain.name} · Clear filter
+          </a>
+        ) : null}
       </header>
-
-      <section className="mt-12 sm:mt-16">
-        <h1 className="display text-4xl text-ink sm:text-5xl">
-          {situation ? situation.moment.replace(/\.$/, "") + "." : "Gate it."}
-        </h1>
-        <p className="mt-5 max-w-xl font-serif text-lg leading-relaxed text-ink-soft">
-          {situation ? (
-            <>
-              <span className="text-ink">{situation.role}</span>
-              <span className="mx-2 text-ink-quiet">·</span>
-              <span className="text-loss">Blind:</span> {situation.without}{" "}
-              <span className="text-good">Gated:</span> {situation.withLigis}
-            </>
-          ) : (
-            <>
-              {scoped
-                ? `One on-chain read on ${chain.name}.`
-                : "One read across every live registry."}{" "}
-              <span className="text-good">GO</span> or{" "}
-              <span className="text-loss">STOP</span> before money moves.
-            </>
-          )}
-        </p>
-        {situation ? (
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
-            <code className="normal-case tracking-normal text-ink-soft">
-              {situation.capability}
-            </code>
-            <span className="mx-2">·</span>
-            <a
-              href={scoped ? `/gate?chain=${chain.id}` : "/gate"}
-              className="underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-            >
-              all moments
-            </a>
-          </p>
-        ) : (
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
-            {!scoped ? (
-              <span className="text-ink">everywhere</span>
-            ) : (
-              <a
-                href="/gate"
-                className="underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-terra"
-              >
-                everywhere
-              </a>
-            )}
-            {CHAINS.map((c) => (
-              <span key={c.id}>
-                {" · "}
-                {scoped && c.id === chain.id ? (
-                  <span className="text-ink">{c.name.toLowerCase()}</span>
-                ) : (
-                  <a
-                    href={`/gate?chain=${c.id}`}
-                    className="underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-terra"
-                  >
-                    {c.name.toLowerCase()}
-                  </a>
-                )}
-              </span>
-            ))}
-          </p>
-        )}
-      </section>
 
       <GateFormShell
         chainId={scoped ? chain.id : undefined}
         situationId={situation?.id}
+        startInPaymentMode={paymentMode}
         defaultSubject={rawSubject ?? defaultSubject}
         defaultCapability={defaultCapability}
         defaultAmountUsd={params.amountUsd}
@@ -482,20 +352,24 @@ export default async function VerifyPage({
             : undefined
         }
         capabilityOptions={capabilities}
-        sampleLinks={sampleLinks}
+        samples={demoSubjects.map(({ subject, capability, label, tag }) => ({
+          subject,
+          capability,
+          label: label + tag,
+        }))}
+        situationLabel={situation?.moment}
       >
         {verdictBlock}
       </GateFormShell>
 
-      {!situation ? (
-        <div className="mt-14">
+      <Disclosure name="gate-tools" title="Payment scenarios">
+        {!situation ? (
           <SituationCast chainId={scoped ? chain.id : undefined} />
-        </div>
-      ) : (
-        <div className="mt-12">
-          <p className="eyebrow">Other moments</p>
-          <Rule className="mt-3" />
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em]">
+        ) : (
+          <ul
+            id="situations"
+            className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em]"
+          >
             {SITUATIONS.map((s) => (
               <li key={s.id}>
                 {s.id === situation.id ? (
@@ -511,67 +385,51 @@ export default async function VerifyPage({
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+      </Disclosure>
 
-      <section className="mt-14">
-        <GateStates receipt={settlementReceipt} />
-      </section>
-
-      <section className="mt-14">
-        <details className="group border-y border-rule">
-          <summary className="cursor-pointer list-none py-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft marker:hidden hover:text-ink">
-            <span className="group-open:hidden">
-              Watch the gate&rsquo;s second reader +
-            </span>
-            <span className="hidden group-open:inline">
-              Hide intent telemetry −
-            </span>
-          </summary>
-          <div className="border-t border-rule-soft py-6">
-            <JevTelemetry />
-          </div>
-        </details>
-      </section>
-
-      <section className="mt-16">
-        <h2 className="eyebrow">API</h2>
-        <p className="mt-4 font-serif text-base leading-relaxed text-ink-soft">
-          The same path works as a shareable, self-verifying URL for
-          programmatic checks and audit trails. The{" "}
-          <code className="font-mono">/gate</code> verb aliases{" "}
-          <code className="font-mono">/verify</code> &mdash; use either.
-        </p>
+      <Disclosure name="gate-tools" title="For developers" id="developers">
         <pre
           tabIndex={0}
           aria-label="Example request"
-          className="mt-4 overflow-x-auto bg-paper-deep px-5 py-4 font-mono text-[12px] leading-relaxed tabular text-ink"
+          className="overflow-x-auto bg-paper-deep px-5 py-4 font-mono text-[12px] leading-relaxed tabular text-ink"
         >
           {scoped
             ? `GET /gate?chain=${chain.id}&subject=${casper ? "account-hash-..." : "0x..."}&capability=${capForVerdict ?? "kyc.basic"}`
             : `GET /gate?subject=0x...&capability=${capForVerdict ?? "kyc.basic"}`}
         </pre>
-        {!scoped ? (
-          <p className="mt-3 font-serif text-sm italic leading-relaxed text-ink-quiet">
-            No <code className="font-mono not-italic">chain</code> param &mdash;
-            the subject resolves across every live registry. Add{" "}
-            <code className="font-mono not-italic">&chain=</code> to scope the
-            read to one.
+        <div className="mt-4">
+          <Disclosure title="API access example">
+            <p className="mb-4 font-serif text-sm italic text-ink-quiet">
+              Separate example · not this payment
+            </p>
+            <GateStates receipt={settlementReceipt} />
+          </Disclosure>
+          {process.env.NEXT_PUBLIC_LIGIS_GATE_URL ? (
+            <Disclosure title="Intent activity">
+              <JevTelemetry />
+            </Disclosure>
+          ) : null}
+          <p className="mt-4 max-w-prose font-serif text-xs italic leading-relaxed text-ink-quiet">
+            Privacy: aggregate counters of which branches ran; no payee, amount,
+            or IP is logged.
           </p>
-        ) : null}
-      </section>
+        </div>
+      </Disclosure>
 
       <footer className="route-footer mt-16 text-xs text-ink-quiet">
         <a
           href="/"
           className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
         >
-          ← Home
+          Home
         </a>
-        <span className="font-serif italic text-ink-quiet">
-          Privacy: aggregate counters of which branches ran; no payee, amount,
-          or IP is logged.
-        </span>
+        <a
+          href="/proofs"
+          className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
+        >
+          Evidence
+        </a>
         {scoped ? (
           <a
             href={chain.explorerUrl}
@@ -682,7 +540,7 @@ function ProvenanceRow({
   );
 
   return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-rule-soft py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] first:border-t-0">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-rule-soft py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] first:border-t-0">
       <span className="text-ink-soft">{chain.name.toLowerCase()}</span>
       <span className="flex items-baseline gap-4">
         {state}
@@ -759,11 +617,8 @@ async function Resolved({
         }
       />
       {res.verdicts.length > 1 ? (
-        <div>
-          <p className="eyebrow">
-            Provenance · {res.verdicts.length} registries
-          </p>
-          <div className="mt-3 border-t border-rule-soft">
+        <Disclosure title={`Registry details (${res.verdicts.length})`}>
+          <div className="border-t border-rule-soft">
             {res.verdicts.map((v) => (
               <ProvenanceRow
                 key={v.chain.id}
@@ -773,7 +628,7 @@ async function Resolved({
               />
             ))}
           </div>
-        </div>
+        </Disclosure>
       ) : null}
     </div>
   );

@@ -19,9 +19,12 @@ import type { Decision } from "@/lib/decide";
 export function DecisionVerdict({
   decision,
   eyebrow = "gate · pre-payment check",
+  compact = false,
 }: {
   decision: Pick<Decision, "verdict" | "signals"> & { latencyMs?: number };
   eyebrow?: string;
+  /** Tighter rows: the question line yields to the reason when one exists. */
+  compact?: boolean;
 }) {
   const { verdict, signals } = decision;
   const copy = explainDecision(decision);
@@ -35,12 +38,12 @@ export function DecisionVerdict({
       data-testid="decision-verdict"
     >
       <p className="eyebrow">{eyebrow}</p>
-      <p className="mt-3 display text-3xl sm:text-4xl">
+      <p className="mt-3 flex flex-wrap items-baseline gap-x-3 display text-3xl sm:text-4xl">
         <span className={tone}>
           {go || stop ? <VerdictMark ok={go} className="mr-2" /> : "? "}
           {verdict}
         </span>
-        <span className="ml-3 font-serif text-xl text-ink sm:text-2xl">
+        <span className="font-serif text-xl text-ink sm:text-2xl">
           {copy.headline}
         </span>
       </p>
@@ -70,12 +73,18 @@ export function DecisionVerdict({
             >
               <div className="min-w-0">
                 <p className="font-serif text-base text-ink">{c.label}</p>
-                <p className="font-serif text-sm text-ink-quiet">
-                  {c.question}
-                </p>
+                {!compact || !s.reason ? (
+                  <p className="font-serif text-sm text-ink-quiet">
+                    {c.question}
+                  </p>
+                ) : null}
                 {s.reason ? (
                   <p className="mt-1 break-words font-serif text-sm text-ink-soft [overflow-wrap:anywhere]">
-                    {compactAddresses(s.reason)}
+                    {compact &&
+                    s.id === "in-scope" &&
+                    s.reason === "layer disabled"
+                      ? "Purpose check is off."
+                      : compactAddresses(s.reason)}
                   </p>
                 ) : null}
               </div>

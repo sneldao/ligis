@@ -8,7 +8,9 @@ describe("gateReason", () => {
   it("returns go when capable", () => {
     const r = gateReason({ capable: true, revoked: true, expiresAt: 1n }, NOW);
     assert.equal(r.kind, "go");
-    assert.match(r.text, /may proceed/);
+    assert.match(r.text, /holds the selected permission/);
+    assert.match(r.text, /No invoice, amount or payment history/);
+    assert.doesNotMatch(r.text, /may proceed/);
   });
 
   it("revoked beats expired", () => {

@@ -9,9 +9,10 @@ import {
 } from "@/app/actions";
 import { GateVerdict } from "./GateVerdict";
 import { Rule } from "./Rule";
-import { VerdictMark } from "./VerdictMark";
 import { ChainSwitchHint } from "./ChainSwitchHint";
 import { truncateAddress } from "@/lib/format";
+import { WalletInput } from "@/components/WalletInput";
+import { PERMISSION_LABELS } from "@/lib/capabilities-client";
 import { chainSwitchHref, subjectChainMismatch } from "@/lib/subject-format";
 import { chainById } from "@/lib/network";
 
@@ -28,6 +29,7 @@ export function VerifyDemo({
   capabilities,
   defaultSubject,
   defaultCapability,
+  initialSubject,
   explorerUrl,
   chainId,
 }: {
@@ -35,6 +37,8 @@ export function VerifyDemo({
   defaultSubject: string;
   /** Prefills the capability select (e.g. from a synced moment). */
   defaultCapability?: string;
+  /** Address from a deep link — distinct from the sample defaultSubject. */
+  initialSubject?: string;
   /** Fallback explorer — resolvedChainId on the result takes precedence. */
   explorerUrl?: string;
   /** Omit to resolve the subject across every live registry. */
@@ -57,7 +61,19 @@ export function VerifyDemo({
   const pending = singlePending || batchPending;
   const singleFormRef = useRef<HTMLFormElement>(null);
   const batchFormRef = useRef<HTMLFormElement>(null);
-  const [subjectDraft, setSubjectDraft] = useState(defaultSubject);
+  const [subjectDraft, setSubjectDraft] = useState(
+    initialSubject ?? defaultSubject,
+  );
+  const [capabilityDraft, setCapabilityDraft] = useState(initialCapability);
+  const [edited, setEdited] = useState({ single: false, batch: false });
+  const editSubject = (value: string) => {
+    setSubjectDraft(value);
+    setEdited({ single: true, batch: true });
+  };
+  const showResult =
+    mode === "single"
+      ? singlePending || (singleState !== null && !edited.single)
+      : batchPending || (batchState !== null && !edited.batch);
 
   const chain = chainId ? chainById(chainId) : undefined;
   const liveMismatch = useMemo(() => {
@@ -84,69 +100,73 @@ export function VerifyDemo({
           type="button"
           aria-pressed={mode === "single"}
           onClick={() => setMode("single")}
-          className={`py-1.5 text-sm transition-colors ${mode === "single" ? "text-ink underline decoration-terra decoration-1 underline-offset-4" : "text-ink-quiet hover:text-ink"}`}
+          className="inline-flex min-h-11 items-center text-base transition-colors"
         >
-          single
+          <span
+            className={`${mode === "single" ? "text-ink underline decoration-terra decoration-1 underline-offset-8" : "text-ink-quiet hover:text-ink"}`}
+          >
+            One permission
+          </span>
         </button>
         <button
           type="button"
           aria-pressed={mode === "batch"}
           onClick={() => setMode("batch")}
-          className={`py-1.5 text-sm transition-colors ${mode === "batch" ? "text-ink underline decoration-terra decoration-1 underline-offset-4" : "text-ink-quiet hover:text-ink"}`}
+          className="inline-flex min-h-11 items-center text-base transition-colors"
         >
-          batch
+          <span
+            className={`${mode === "batch" ? "text-ink underline decoration-terra decoration-1 underline-offset-8" : "text-ink-quiet hover:text-ink"}`}
+          >
+            All permissions
+          </span>
         </button>
-        {mode === "batch" ? (
-          <span className="font-mono text-xs text-ink-quiet">
-            isCapableMulti · 1 rpc call
-          </span>
-        ) : (
-          <span className="font-mono text-xs text-ink-quiet">
-            isCapable · 1 rpc call
-          </span>
-        )}
       </div>
 
       {mode === "single" ? (
         <form
           ref={singleFormRef}
           action={singleAction}
-          className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          onSubmit={() => setEdited((e) => ({ ...e, single: false }))}
+          className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
         >
           {chainId ? (
             <input type="hidden" name="chainId" value={chainId} />
           ) : null}
-          <label htmlFor="subject" className="block space-y-2">
-            <span className="eyebrow">subject · wallet</span>
-            <input
+          <label htmlFor="subject" className="block min-w-0 space-y-2">
+            <span className="eyebrow">
+              {subjectDraft === defaultSubject
+                ? "Sample wallet"
+                : "Wallet address"}
+            </span>
+            <WalletInput
               id="subject"
               name="subject"
-              title={subjectDraft}
               value={subjectDraft}
-              onChange={(e) => setSubjectDraft(e.target.value)}
+              onChange={(e) => editSubject(e.target.value)}
               spellCheck={false}
               autoCorrect="off"
               autoCapitalize="off"
-              className="block w-full border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra"
+              disabled={pending}
+              className="block min-h-11 w-full border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
             />
-            {subjectDraft.trim().length > 42 ? (
-              <span className="block break-all font-mono text-[11px] leading-relaxed text-ink-quiet">
-                {subjectDraft.trim()}
-              </span>
-            ) : null}
           </label>
-          <label htmlFor="capability" className="block space-y-2">
-            <span className="eyebrow">capability</span>
+          <label htmlFor="capability" className="block min-w-0 space-y-2">
+            <span className="eyebrow">permission</span>
             <span className="relative block">
               <select
                 id="capability"
                 name="capability"
-                defaultValue={initialCapability}
-                className="block w-full appearance-none border-0 border-b border-rule bg-transparent pb-2 pr-6 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra"
+                value={capabilityDraft}
+                onChange={(e) => {
+                  setCapabilityDraft(e.target.value);
+                  setEdited((prev) => ({ ...prev, single: true }));
+                }}
+                disabled={pending}
+                className="block w-full appearance-none border-0 border-b border-rule bg-transparent pb-2 pr-6 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
               >
                 {capabilities.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.id} — {c.label}
+                    {PERMISSION_LABELS[c.id] ?? c.label ?? c.id}
                   </option>
                 ))}
               </select>
@@ -168,7 +188,7 @@ export function VerifyDemo({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:opacity-50 disabled:hover:bg-paper disabled:hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:opacity-50 disabled:hover:bg-paper disabled:hover:text-ink"
             style={{ borderRadius: 0 }}
           >
             {singlePending ? (
@@ -189,11 +209,11 @@ export function VerifyDemo({
                 verifying…
               </>
             ) : (
-              "verify →"
+              "Check permission"
             )}
           </button>
           {liveMismatch && switchHref ? (
-            <div className="sm:col-span-3">
+            <div className="lg:col-span-3">
               <ChainSwitchHint mismatch={liveMismatch} href={switchHref} />
             </div>
           ) : null}
@@ -202,28 +222,34 @@ export function VerifyDemo({
         <form
           ref={batchFormRef}
           action={batchAction}
+          onSubmit={() => setEdited((e) => ({ ...e, batch: false }))}
           className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[1fr_auto] sm:items-end"
         >
           {chainId ? (
             <input type="hidden" name="chainId" value={chainId} />
           ) : null}
-          <label htmlFor="subject-batch" className="block space-y-2">
-            <span className="eyebrow">subject · wallet</span>
-            <input
+          <label htmlFor="subject-batch" className="block min-w-0 space-y-2">
+            <span className="eyebrow">
+              {subjectDraft === defaultSubject
+                ? "Sample wallet"
+                : "Wallet address"}
+            </span>
+            <WalletInput
               id="subject-batch"
               name="subject"
               value={subjectDraft}
-              onChange={(e) => setSubjectDraft(e.target.value)}
+              onChange={(e) => editSubject(e.target.value)}
               spellCheck={false}
               autoCorrect="off"
               autoCapitalize="off"
-              className="block w-full border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra"
+              disabled={pending}
+              className="block min-h-11 w-full border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
             />
           </label>
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:opacity-50 disabled:hover:bg-paper disabled:hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:opacity-50 disabled:hover:bg-paper disabled:hover:text-ink"
             style={{ borderRadius: 0 }}
           >
             {batchPending ? (
@@ -244,7 +270,7 @@ export function VerifyDemo({
                 checking all…
               </>
             ) : (
-              "check all →"
+              "Check all"
             )}
           </button>
           {liveMismatch && switchHref ? (
@@ -255,74 +281,48 @@ export function VerifyDemo({
         </form>
       )}
 
-      <Rule />
-
-      {mode === "single" ? (
-        <div
-          key={singleState ? resultKey(singleState) : "idle"}
-          className="min-h-[5rem] animate-fade-in"
-        >
-          {singlePending ? (
-            <PendingState label="reading from chain…" />
-          ) : singleState === null ? (
-            <div className="space-y-3">
-              <p className="font-serif text-sm italic text-ink-quiet">
-                Sample subject pre-filled. Hit verify to read the chain.
-              </p>
-              <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]">
-                <span>
-                  <span className="text-good">
-                    <VerdictMark ok /> GO
-                  </span>
-                  <span className="ml-2 text-ink-quiet">proceed</span>
-                </span>
-                <span className="text-rule" aria-hidden>
-                  ·
-                </span>
-                <span>
-                  <span className="text-loss">
-                    <VerdictMark ok={false} /> STOP
-                  </span>
-                  <span className="ml-2 text-ink-quiet">do not pay</span>
-                </span>
-              </p>
+      {showResult ? (
+        <>
+          <Rule />
+          {mode === "single" ? (
+            <div
+              key={singleState ? resultKey(singleState) : "idle"}
+              className="animate-fade-in"
+            >
+              {singlePending ? (
+                <PendingState label="Checking permission…" />
+              ) : singleState === null ? null : !singleState.ok ? (
+                <ErrorRetry
+                  message={singleState.error}
+                  formRef={singleFormRef}
+                  mismatch={singleState.mismatch}
+                  subject={subjectDraft}
+                />
+              ) : (
+                <SingleGate result={singleState} explorerUrl={explorerUrl} />
+              )}
             </div>
-          ) : !singleState.ok ? (
-            <ErrorRetry
-              message={singleState.error}
-              formRef={singleFormRef}
-              mismatch={singleState.mismatch}
-              subject={subjectDraft}
-            />
           ) : (
-            <SingleGate result={singleState} explorerUrl={explorerUrl} />
+            <div
+              key={batchState ? resultKey(batchState) : "idle-batch"}
+              className="animate-fade-in"
+            >
+              {batchPending ? (
+                <PendingState label="Reading permissions…" />
+              ) : batchState === null ? null : !batchState.ok ? (
+                <ErrorRetry
+                  message={batchState.error}
+                  formRef={batchFormRef}
+                  mismatch={batchState.mismatch}
+                  subject={subjectDraft}
+                />
+              ) : (
+                <BatchGate result={batchState} explorerUrl={explorerUrl} />
+              )}
+            </div>
           )}
-        </div>
-      ) : (
-        <div
-          key={batchState ? resultKey(batchState) : "idle-batch"}
-          className="min-h-[5rem] animate-fade-in"
-        >
-          {batchPending ? (
-            <PendingState label="reading all capabilities…" />
-          ) : batchState === null ? (
-            <p className="font-serif text-base italic text-ink-quiet">
-              The result of{" "}
-              <code className="font-mono not-italic">isCapableMulti</code>{" "}
-              appears here. All capabilities, one on-chain read.
-            </p>
-          ) : !batchState.ok ? (
-            <ErrorRetry
-              message={batchState.error}
-              formRef={batchFormRef}
-              mismatch={batchState.mismatch}
-              subject={subjectDraft}
-            />
-          ) : (
-            <BatchGate result={batchState} explorerUrl={explorerUrl} />
-          )}
-        </div>
-      )}
+        </>
+      ) : null}
     </div>
   );
 }
@@ -350,11 +350,16 @@ function SingleGate({
         explorerUrl={resolvedExplorer}
       />
       {result.provenance.length > 1 ? (
-        <div>
-          <p className="eyebrow">
-            Provenance · {result.provenance.length} registries
-          </p>
-          <div className="mt-3 border-t border-rule-soft">
+        <details className="group/registry">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center font-sans text-base font-medium text-ink-soft marker:hidden hover:text-ink">
+            <span className="group-open/registry:hidden">
+              Registry details +
+            </span>
+            <span className="hidden group-open/registry:inline">
+              Registry details −
+            </span>
+          </summary>
+          <div className="border-t border-rule-soft">
             {result.provenance.map((p) => (
               <div
                 key={p.chainId}
@@ -375,7 +380,7 @@ function SingleGate({
               </div>
             ))}
           </div>
-        </div>
+        </details>
       ) : null}
     </div>
   );
@@ -407,11 +412,10 @@ function BatchGate({
           >
             {truncateAddress(result.subject, 6, 4)}
           </a>{" "}
-          — {heldCount} of {result.results.length} capabilities pass the gate.
+          — {heldCount} of {result.results.length} permissions recorded.
         </p>
       </div>
       <p className="pl-[1.5rem] font-mono text-xs text-ink-quiet">
-        {result.rpcCalls} rpc call · isCapableMulti(subject, bytes32[]) ·{" "}
         {chainById(result.resolvedChainId)?.name.toLowerCase() ??
           result.resolvedChainId}
       </p>
@@ -419,11 +423,13 @@ function BatchGate({
         {result.results.map((r) => (
           <div key={r.id}>
             <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-8 py-3 text-sm">
-              <span className="font-mono tabular text-ink">{r.id}</span>
+              <span className="break-all font-mono tabular text-ink">
+                {r.id}
+              </span>
               <span
                 className={`font-mono text-[11px] uppercase tracking-[0.16em] ${r.capable ? "text-good" : "text-loss"}`}
               >
-                {r.capable ? "GO" : "STOP"}
+                {r.capable ? "recorded" : "not found"}
               </span>
             </div>
             <Rule tone="soft" />

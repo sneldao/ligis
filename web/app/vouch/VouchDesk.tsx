@@ -2,10 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { vouchAction, type VouchResult } from "@/app/actions";
-import { capabilities } from "@/lib/capabilities-client";
+import { capabilities, PERMISSION_LABELS } from "@/lib/capabilities-client";
 import { chainById } from "@/lib/network";
 import { truncateAddress } from "@/lib/format";
-import { VerdictMark } from "@/components/VerdictMark";
 
 /**
  * The issuer desk — the supply side of the gate. The demo issuer (the Ligis
@@ -26,6 +25,7 @@ export function VouchDesk({
     null,
   );
   const [subject, setSubject] = useState(defaultSubject);
+  const [capability, setCapability] = useState(capabilities[0]?.id ?? "");
   const [intent, setIntent] = useState<"issue" | "revoke">("issue");
 
   const chain = chainById(chainId);
@@ -42,31 +42,30 @@ export function VouchDesk({
           type="button"
           aria-pressed={intent === "issue"}
           onClick={() => setIntent("issue")}
-          className={`py-1.5 text-sm transition-colors ${intent === "issue" ? "text-ink underline decoration-terra decoration-1 underline-offset-4" : "text-ink-quiet hover:text-ink"}`}
+          className={`inline-flex min-h-11 items-center text-sm transition-colors ${intent === "issue" ? "text-ink underline decoration-terra decoration-1 underline-offset-4" : "text-ink-quiet hover:text-ink"}`}
+          disabled={pending}
         >
-          vouch
+          Issue
         </button>
         <button
           type="button"
           aria-pressed={intent === "revoke"}
           onClick={() => setIntent("revoke")}
-          className={`py-1.5 text-sm transition-colors ${intent === "revoke" ? "text-ink underline decoration-loss decoration-1 underline-offset-4" : "text-ink-quiet hover:text-ink"}`}
+          className={`inline-flex min-h-11 items-center text-sm transition-colors ${intent === "revoke" ? "text-ink underline decoration-loss decoration-1 underline-offset-4" : "text-ink-quiet hover:text-ink"}`}
+          disabled={pending}
         >
-          pull back
+          Revoke
         </button>
-        <span className="font-mono text-xs text-ink-quiet">
-          {intent === "issue" ? "EIP-712 · issue" : "revoke · on-chain"}
-        </span>
       </div>
 
       <form
         action={action}
-        className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+        className="grid grid-cols-1 gap-x-7 gap-y-5 sm:grid-cols-2"
       >
         <input type="hidden" name="chainId" value={chainId} />
         <input type="hidden" name="intent" value={intent} />
         <label htmlFor="vouch-subject" className="block space-y-2">
-          <span className="eyebrow">subject · wallet</span>
+          <span className="eyebrow">Wallet address</span>
           <input
             id="vouch-subject"
             name="subject"
@@ -76,21 +75,23 @@ export function VouchDesk({
             autoCorrect="off"
             autoCapitalize="off"
             disabled={pending || !issuer}
-            className="block w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
+            className="block min-h-11 w-full min-w-0 border-0 border-b border-rule bg-transparent pb-2 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
           />
         </label>
         <label htmlFor="vouch-capability" className="block space-y-2">
-          <span className="eyebrow">capability</span>
+          <span className="eyebrow">Permission</span>
           <span className="relative block">
             <select
               id="vouch-capability"
               name="capability"
+              value={capability}
+              onChange={(e) => setCapability(e.target.value)}
               disabled={pending || !issuer}
-              className="block w-full appearance-none border-0 border-b border-rule bg-transparent pb-2 pr-6 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
+              className="block min-h-11 w-full appearance-none border-0 border-b border-rule bg-transparent pb-2 pr-6 font-mono text-sm tabular text-ink outline-none transition-colors focus:border-terra disabled:opacity-60"
             >
               {capabilities.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.id}
+                  {PERMISSION_LABELS[c.id] ?? c.label ?? c.id}
                 </option>
               ))}
             </select>
@@ -112,24 +113,21 @@ export function VouchDesk({
         <button
           type="submit"
           disabled={pending || !issuer}
-          className="inline-flex items-center gap-2 justify-center border border-terra bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-terra hover:text-paper disabled:border-rule disabled:text-ink-quiet disabled:hover:bg-paper disabled:hover:text-ink-quiet"
-          style={{ borderRadius: 0 }}
+          className="inline-flex min-h-12 items-center justify-center bg-ink px-6 font-sans text-base font-medium text-paper transition-colors hover:bg-terra disabled:opacity-60 sm:col-span-2"
         >
           {pending
             ? intent === "issue"
-              ? "vouching…"
-              : "pulling back…"
+              ? "Issuing…"
+              : "Revoking…"
             : intent === "issue"
-              ? "vouch →"
-              : "pull back →"}
+              ? "Issue credential →"
+              : "Revoke credential →"}
         </button>
       </form>
 
       {!issuer ? (
         <p className="font-serif text-sm italic text-ink-quiet">
-          No issuer key configured on this deployment — the desk is read-only
-          until <code className="font-mono not-italic">LIGIS_STEWARD_KEY</code>{" "}
-          is set.
+          Read only. No demo issuer is configured.
         </p>
       ) : (
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
@@ -146,63 +144,60 @@ export function VouchDesk({
         </p>
       )}
 
-      <div
-        className="min-h-[5rem] border-t border-rule pt-6"
-        aria-live="polite"
-      >
-        {pending ? (
-          <p className="font-serif text-sm italic text-ink-soft">
-            writing to the registry…
-          </p>
-        ) : state === null ? (
-          <p className="font-serif text-sm italic text-ink-quiet">
-            Vouch for a subject and the gate answers{" "}
-            <span className="text-good not-italic">GO</span>. Pull it back and
-            the gate answers{" "}
-            <span className="text-loss not-italic">STOP</span> — on the next
-            read, not eventually.
-          </p>
-        ) : !state.ok ? (
-          <p role="alert" className="font-serif text-base text-loss">
-            {state.error}
-          </p>
-        ) : (
-          <div className="space-y-4 animate-fade-in">
-            <p className="font-serif text-lg leading-snug text-ink">
-              {state.action === "issue" ? "Vouched." : "Pulled back."}{" "}
-              <span
-                className={`font-mono text-sm tabular ${state.capable ? "text-good" : "text-loss"}`}
-              >
-                <VerdictMark ok={state.capable} />{" "}
-                {state.capable ? "GO" : "STOP"}
-              </span>{" "}
-              on the next read
+      {pending || state !== null ? (
+        <div className="border-t border-rule pt-6" aria-live="polite">
+          {pending ? (
+            <p className="font-serif text-sm italic text-ink-soft">
+              writing to the registry…
             </p>
-            <ul className="space-y-1.5">
-              {state.txs.map((tx) => (
-                <li key={tx} className="font-mono text-xs tabular">
-                  <a
-                    href={`${explorer}/tx/${tx}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-                  >
-                    tx {truncateAddress(tx, 8, 6)} ↗
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em]">
-              <a
-                href={`/gate?subject=${state.subject}&capability=${state.capabilityId}`}
-                className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
-              >
-                gate it → shareable check
-              </a>
+          ) : state === null ? null : !state.ok ? (
+            <p role="alert" className="font-serif text-base text-loss">
+              {state.error}
             </p>
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="space-y-4 animate-fade-in">
+              <p className="font-serif text-lg leading-snug text-ink">
+                Last update:{" "}
+                {state.action === "issue"
+                  ? "Credential issued."
+                  : "Credential revoked."}{" "}
+                <span className="text-ink-soft">
+                  {state.capable
+                    ? "Permission recorded"
+                    : "Permission not found"}{" "}
+                  for{" "}
+                  <span className="break-all font-mono text-sm tabular">
+                    {truncateAddress(state.subject, 6, 4)} ·{" "}
+                    {state.capabilityId}
+                  </span>
+                </span>
+              </p>
+              <ul className="space-y-1.5">
+                {state.txs.map((tx) => (
+                  <li key={tx} className="font-mono text-xs tabular">
+                    <a
+                      href={`${explorer}/tx/${tx}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
+                    >
+                      tx {truncateAddress(tx, 8, 6)} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em]">
+                <a
+                  href={`/gate?chain=${chainId}&subject=${state.subject}&capability=${state.capabilityId}`}
+                  className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
+                >
+                  Check this permission →
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

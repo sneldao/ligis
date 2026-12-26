@@ -11,7 +11,7 @@ export function gateReason(
   if (v.capable) {
     return {
       kind: "go",
-      text: "Authorized on-chain. Your agent may proceed with this counterparty.",
+      text: "This wallet holds the selected permission. No invoice, amount or payment history was checked.",
     };
   }
   if (v.revoked) {

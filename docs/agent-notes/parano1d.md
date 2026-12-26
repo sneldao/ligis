@@ -550,3 +550,17 @@ pending a reply, and no NOID has been acquired, approved or spent.
   hosted Noidium verification acceptable supplementary evidence for judges?
 - Does the fixed recipient represent the exact payee address format used by the
   CLI constructors and browser wallet consistently?
+
+## December 26, 2026 UTC — offline contract checks
+
+No matching incoming Noidium reply found on December 26. Testnet docs still redirect to Cloudflare Access. [Public OpenAPI](https://api.noidium.com/v1/openapi.json): 95 paths; receipt routes exist, but no contract or object paths. This does not establish Core contract receipt compatibility. The [Testbed1d repository](https://github.com/testbed1d/testbed1d) linked from its entry returned HTTP 404 on this check; do not rely on its availability.
+
+Ran unmodified [Core v2.1.0 application tests](https://github.com/ignotusnemo/parano1d/blob/848209d5db75137483cb41a94b310ad11463473f/noid_tx/tests/object_applications.rs) in disposable Daytona Linux x86_64 with Rust 1.96.0, Git, curl and build-essential. From that exact release checkout:
+
+    git rev-parse HEAD  # 848209d5db75137483cb41a94b310ad11463473f
+    unshare --user --map-root-user --net true
+    cargo test --release --locked -p noid_tx --test object_applications
+
+The namespace probe succeeded. Eight tests passed, none failed or ignored. In the period-budget case, 55 payout plus 5 fee leaves 40 of 100; 41 is refused in the same period. Closing fails at height 149 and selects recovery authority at 150. These are upstream synthetic values, not quotes, fees or transactions for Ligis. This run involved no Ligis adapter, wallet, node, live submission, consensus or receipt verification.
+
+Next: ask for a supported ABI 3 environment with test coins and object lifecycle access, or a version-matched isolated bank and stopped fixture. The [official live scenarios](https://docs.parano1d.org/developers/testing) need more than a network namespace. Confirm v2.1 parity separately. Without access, keep offline results separate and request explicit approval before any capped mainnet funding.

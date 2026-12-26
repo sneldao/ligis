@@ -9,23 +9,16 @@
 
 ## The bench — three artifacts
 
-### 1. The production gate — live verification with enforcement
-
-`https://ligis.vercel.app/gate` — pick the `casper-testnet · verified agent`
-sample: the v2 credential renders with issuer link and expiry, and the
-`rwa accredited` sample passes under **on-chain accreditation enforcement**
-(namespace policy `rwa` requires an accredited issuer since 2026-11-28).
-Falsifiable: the Monday CI smoke (`demo-credentials.yml`) reads every
-fixture live and fails on regression. Freshness: continuous — verified by
-CI on every push and weekly cron.
-
-### 2. The procurement controller — order-bound payment control
+### 1. Invoice retry — order-bound payment control
 
 A payout times out. Ligis holds the amount committed and blocks a second
 request for the same invoice while the outcome is unknown; only after
 reconciliation and fresh checks does a replacement get GO, and an already
-paid invoice stays blocked. Verify from a checkout with dependencies
-installed — no wallet or payment credentials needed:
+paid invoice stays blocked. The [homepage example](../web/lib/invoice-example.ts)
+replays both outcomes using the same controller and an in-memory provider.
+The supplier, invoice and amount are synthetic. No payment is sent. Verify
+from a checkout with dependencies installed — no wallet or payment
+credentials needed:
 
 ```sh
 node --import tsx --test packages/procurement/test/procurement.test.ts
@@ -33,12 +26,21 @@ node --import tsx --test packages/procurement/test/procurement.test.ts
 
 On 2026-12-25 all 19 procurement tests passed against fixtures, including the paid-invoice, ambiguous-transfer and concurrent-request cases. This is not live settlement. The separate `pnpm demo:airwallex` command can use the Airwallex sandbox when credentials are configured. Its [archived fixture transcript](../scripts/lastrun/airwallex-procurement-demo.lastrun.txt) is a different run, not fresh evidence. Re-run before citing it externally.
 
-### 3. The Jev intent layer — reflexes on the payment path
+### 2. Credential lookup — live verification with enforcement
 
-Every gate decision carries a typed GO/STOP intent verdict (75–160 ms on
-production). Falsifiable: the daily `jev-watchdog` workflow probes the
-provenance line and fails when the route silently dies. Freshness:
-continuous — green runs daily through 2026-11-27.
+On [the Casper payee check](https://ligis.vercel.app/gate?chain=casper-testnet),
+open **Use an example**, choose `verified agent` and select **Check permission**.
+Inspect the issuer and expiry. The `rwa accredited` example also requires an
+accredited issuer under the registry's `rwa` policy. These are credential
+checks, not approval to pay. The [demo credentials workflow](../.github/workflows/demo-credentials.yml)
+checks live fixtures on Mondays, on changes to specified paths and on manual runs.
+
+### 3. Payment policy — terms checked before money moves
+
+A full payment check can include an intent verdict when configured; the
+credential lookup alone does not. A skipped signal is not a pass.
+The [daily watchdog](../.github/workflows/jev-watchdog.yml) checks whether
+the intent service answered. It does not verify settlement.
 
 ## The honest ledger — what does not work
 

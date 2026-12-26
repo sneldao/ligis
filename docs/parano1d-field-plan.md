@@ -85,6 +85,8 @@ flow. Never ask for wallet secrets.
 
 ### First community update
 
+[Published](https://hackathon.parano1d.org/projects/ligis-becc7b17?tab=updates) December 26, 2026 at 00:34 UTC. This is a project update, not a submission.
+
 > Your agent submits a payment. The request times out. There's enough budget to pay again. Would you? Ligis blocks a second payout while the first is unresolved. In January we'll test that workflow on Parano1d. What evidence would you need to retry?
 
 Follow with a real artifact, not a countdown: first verified receipt, then
@@ -103,19 +105,41 @@ financial records, credentials, a wallet or a purchase.
 | [Vic.ai](https://www.vic.ai/partner-request)   | [Vic](https://www.vic.ai/why-vic-ai) matches POs, flags duplicates and schedules payments.                                                                                                                                                                             | If an already approved invoice resurfaces while payment status is uncertain, what does the reviewer need beyond a duplicate flag?    |
 | [Light](https://light.inc/partners)            | Its [bill payment flow](https://light.inc/products/bill-payments) spans invoice checks, approvals, payment and reconciliation.                                                                                                                                         | Which event lets you distinguish a delayed bank acknowledgement from a failed payout when someone asks to pay again?                 |
 
-**Invitation draft:** We're testing how a finance agent should handle one
-invoice when a payout response goes missing. Could we walk your payments
-engineer or AP operator through a 15-minute example with synthetic data?
-We're trying to learn where your existing controls already solve it and
-what, if anything, still needs manual investigation.
+### December 26: first conversations (unsent)
 
-Ask the team's question first. Then show the fixture. Record the current
-workaround, who owns the decision, the evidence they would trust, and whether
-they volunteer a follow-up test. A same-key transport retry is different from
-authorizing a new payout. If existing controls already cover both, narrow the
-problem rather than selling duplicate protection they already have.
+These are conversation openers, not fields to paste into an application. No details submitted. Prefer an introduction to the team that owns exceptions. Ask for a 15-minute walkthrough, not a sales demo.
+
+1. **Routable / payout integrations first.** Their [payout guide](https://www.routable.com/resources/mass-payout-api-integration-guide/) already covers idempotent retries. The [partner form](https://www.routable.com/partners/#become-a-partner) needs a phone number, company and partner type as well as contact details; confirm whether Alliance Partner ISV fits before applying.
+
+   > Your guide explains how to retry a request with the same key. We're studying the next shift: a supplier calls, the first response is missing, and someone creates a fresh request for the same invoice. What do they see before they release it? Could we walk through one synthetic example with your payout integrations team?
+
+2. **Light / procure-to-pay product.** Their [duplicate rule](https://light.inc/help/ai-features/ai-data-cleaning) links vendor and document number, and [Released includes Payment pending](https://light.inc/help/accounts-payable/scheduling-payments). The [partner portal](https://lightpartners.io/signup) starts with work email and may require a new firm application. Don't create an account for discovery.
+
+   > Your guide distinguishes releasing a payment from settling it. A supplier calls about a pending bill and another agent offers to pay it. Which event settles that question for your operator? Could we compare notes on one fictional bill and the evidence needed before a retry?
+
+3. **Vic.ai / VicPay product, as a check on demand.** [VicPay and Increase](https://www.vic.ai/news/vic-ai-partners-with-increase-to-power-vicpay) already describe duplicate-attempt safeguards and backup polling. The [partner form](https://www.vic.ai/partner-request) requires role, company, country, contact details, partner type and timeframe. Technology and an unconfirmed project are available choices, not commitments.
+
+   > You already reconcile payments with backup polling. When an ERP and the payment provider disagree, does an operator ever have to decide whether to release a replacement? We're testing that handoff at Ligis and would value 15 minutes with the person who handles it, even if the answer is that your system already resolves it.
+
+**15-minute interview:** first 5 minutes, ask about the last exception without showing Ligis or requesting private data. Next 5, use fictional INV-42, $1,200 and enough budget for two. Ask what they do while status is unknown, on confirmed payment, and on confirmed failure. Last 5, ask who can authorize a replacement, which IDs survive an ERP re-entry and whether they'd try a synthetic example. Record objections privately. If the platform handles all three branches automatically, do not pitch another duplicate detector.
+
+**Scope to test:** [the executor](../packages/procurement/src/executor.ts) loads attempts for one order; [the controller](../packages/procurement/src/controller.ts) compares exact invoice references. A fresh request for the same order and reference is not a renumbered invoice on a new order. Do not promise cross-system matching or exactly-once settlement.
 
 **Decision target, not traction:** three invitations after approval, two
 workflow conversations and one willing independent tester. Count completed
 conversations separately from replies, and verified runs separately from
 interest. No production customers, volumes or vote commitments are claimed.
+
+## Product walkthrough — December 26, 2026
+
+Observed on [production](https://ligis.vercel.app/) after `f606c8d` at 1450 x 736 and emulated 390 x 844. This is an expert walkthrough, not customer research. Keep the paper evidence pages, dark incident view and clear typography. Fix the decision path first.
+
+1. **Scope the verdict.** [Gate](https://ligis.vercel.app/gate) says GO means “safe to pay”. Selecting the verified-agent sample returned GO with only a wallet and permission. The landing form checks credentials too; amount, purpose and mandate are separate inputs on the full gate. Say “Credential verified. Invoice and previous payments not checked.” Distinguish permission, payment authorization and settlement.
+2. **Make the incident the primary task.** The [retry link](https://ligis.vercel.app/proofs#procurement) leads to prose, a shell command and source. The other path switches to USDC and paid API examples. In January, let a reviewer follow one clearly labelled example without a wallet or terminal. Keep the original request, commitment and submission count visible. While unresolved, show “Retry blocked” and offer “Check original payment”. Confirmed paid stays blocked; only confirmed failure allows a fresh review. Put the source below the outcome. Never show a fixture as live settlement.
+3. **Preserve the comparison.** With reduced motion the sample stays at GO; normally it cycles to unrelated payments. Keep the first authorization and blocked retry together, including reason and invoice reference. At phone width the three hero links measured 16 CSS pixels tall. Give the primary action a 44-pixel target and move registry navigation below it.
+
+**Usability check:** hand the page to an unfamiliar AP operator. Without hints, can they tell what was authorized, whether money moved, and what action is safe next? Ask them to point to the evidence. Record the first point of confusion, not just whether they clicked.
+
+## January decision desk — design only — December 26, 2026
+
+Keep the original invoice, order and attempt trail together. Show provider status, commitment and number of submissions before any action. A status check is read-only. Pending keeps retry blocked; paid closes the obligation; only a confirmed failure offers fresh review. Keep policy authorization, actual submission, confirmed settlement and independently verified receipt separate. Label operator, network and evidence source. Test with a first-time reviewer on mobile and reduced motion without requiring a wallet.

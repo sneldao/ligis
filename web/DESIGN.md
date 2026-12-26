@@ -68,10 +68,14 @@ and reach for typography, whitespace, and hairlines instead.
 
 - The home page is editorial, not a dashboard. Stats appear inline as numerals
   in prose ("1,247 agents minted on Pharos Atlantic"), not as tiles.
-- **Home-page hierarchy**: short hero → interactive moment accordion (one
-  open at a time) → live gate (branch walk + verify) → field invite → Also
-  row. Moat routes (CROO, compose, issuers, steward) are links, never essays
-  on the landing. The home page is a product loop, not a manifesto.
+- **Home-page hierarchy**: illustrated hero story → one action index —
+  three plain-language task rows (payee check, payment terms, developer
+  tools) that reveal one tool at a time → quiet footer. Moat routes (CROO,
+  compose, issuers, steward) are links inside the developer row, never
+  essays on the landing. The home page is a product loop, not a manifesto.
+  On the homepage, Gate and Evidence, network and wallet controls live in the menu. Reuse Spot drawings and disclosure rows. Put the submit action after the request; show results only for unchanged inputs. The
+  illustrated invoice responds to the outcome, with a static equivalent for
+  reduced motion. Plain-language task rows reveal one tool at a time.
 - **Three modes, never one scrolling page**: Ligis is landing, field, and app.
   They do not share a surface or an input model.
   - **Landing (`/`)**: editorial paper. Trust decision first. A framed
@@ -81,15 +85,17 @@ and reach for typography, whitespace, and hairlines instead.
     competing page scroll. Esc and the Ligis mark leave to `/`. Wheel and
     pinch zoom the camera; they never scroll the document.
   - **App** (`/gate` and the moat routes): quiet paper, shared route shell.
-    The dock names only the verb and the field; everything else is ⌘K.
-- **Dock inventory**: persistent items are `Ligis` (home / leave field),
-  `Gate`, and `Field`, plus chain and wallet. `Field`’s accessible name is
-  “Field · live registry” — the visible word stays short; it must not be
-  unexplained chrome. On `/field` the dock hides `Gate`: Ligis is leave,
-  Field is you-are-here. Steward, capabilities, issuers, embed, and CROO
-  must not appear in the dock or in the landing hero. They are command-palette
-  destinations and quiet landing-footer links. Promoting the moat as peer
-  products is a design error.
+    The dock names only the verb and the directory; everything else is ⌘K.
+- **Dock inventory**: on compact surfaces (home, `/gate`, `/proofs`, the
+  payee directory, profiles, issuer and developer pages) the dock shows
+  `Check payee` and `Directory`, and chain plus wallet live in the menu.
+  `Directory` links `/field?view=list` — the accessible list — while `/field`
+  without the param stays the immersive map and keeps its old full dock.
+  On the map the dock hides `Gate`: Ligis is leave, Field is you-are-here.
+  Steward, capabilities, issuers, embed, and CROO must not appear in the dock
+  or in the landing hero. They are command-palette destinations and quiet
+  landing-footer links. Promoting the moat as peer products is a design
+  error.
 - **Field chrome**: one instruction line (controls + esc). No second title
   competing with the dock, no ⌘K hint, no stacked leave buttons. The Ligis
   mark leaves; Esc leaves. Opening a specimen keeps the camera; returning to
@@ -161,15 +167,7 @@ and reach for typography, whitespace, and hairlines instead.
   proof of the primitive — not a competing product and not the wedge.
   See `docs/positioning.md` for the source of truth on signals, glossary,
   and claims.
-- **Verdict vocabulary**: a verification result is a transaction decision,
-  rendered as `✓ GO` (sage) or `✗ STOP` (revoke) — never as
-  "capable / not capable" (that is capability status, not a decision). The
-  stop case carries a plain-language reason ("Payment doesn't match the
-  job the agent was hired to do — your agent should not proceed"). Every
-  surface that shows a verdict uses the same `GateVerdict` primitive so
-  the product reads as one thing everywhere it appears. A skipped signal
-  is `SKIPPED` with the reason, never elided; a verdict built on three
-  signals is the response, not a verdict padded with a fourth.
+- **Verdict vocabulary**: A credential lookup shows Verified or Not verified, never a payment GO. Profiles, the directory and the issuer desk describe permissions as recorded or not found — credentials are never presented as approvals. Full decisions use GO, STOP or UNKNOWN with the evaluated scope and skipped checks. Authorization, submission and settlement are separate facts. The order example shows the first authorization and blocked retry on demand, even without motion.
 
 ## Composition primitives
 
@@ -180,11 +178,11 @@ Only these compose surfaces:
 | `Rule`                                                            | hairline (0.5px) or edge (1px), tone default or soft                                                                                 |
 | `AddressDisplay`                                                  | mono address, optional link to explorer, optional copy                                                                               |
 | `CopyButton`                                                      | quiet tracked-uppercase action, no border                                                                                            |
-| `GateVerdict`                                                     | the GO/STOP pre-payment decision — left rule in tone, display verdict, plain-language reason, provenance line                        |
+| `GateVerdict`                                                     | credential lookup only (verified / not verified) — left rule in tone, display verdict, plain-language reason, provenance line        |
 | `DecisionVerdict`                                                 | the four-signal decision in plain language — ✓/✗ verdict + headline, why, “Next ·” action, one ledger row per check as its question  |
 | `ZkCredential` / `Term`                                           | private-proof result explained before hashes; inline glossary disclosure (button + aria-expanded), never a hover-only tooltip        |
 | `SituationCast`                                                   | exclusive moment accordion — Blind↔Gated flip, keys 1–5; `link` or `sync` mode                                                       |
-| `LandingGate`                                                     | home product loop — moment picker syncs capability into `GateStates` + `VerifyDemo`                                                  |
+| `LandingGate`                                                     | home action index — named-disclosure task rows (payee check, payment terms, developer tools) with spot illustrations                 |
 | `GateStates`                                                      | three-branch x402 toggle (401 / 402 / 200) with path line + status numeral                                                           |
 | `LiveDot` / `ChainBadge`                                          | living registry pulse + chain chip — the only “live” chrome                                                                          |
 | `SignalStack`                                                     | the trust signal ledger — Rule-delimited rows of risk/capability/identity/policy signals with verdict, confidence, and measured cost |

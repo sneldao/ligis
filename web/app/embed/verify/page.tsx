@@ -116,9 +116,9 @@ function Frame(props: {
     : "";
 
   const dotClass = props.capable ? "bg-good" : "bg-loss";
-  const verdict = props.capable ? "GO" : "STOP";
+  const verdict = props.capable ? "Verified" : "Not verified";
   const ariaLabel = [
-    `Ligis gate: ${truncateAddress(props.subject!, 6, 4)}, verdict ${verdict}, for ${props.capabilityId}`,
+    `Ligis credential check: ${truncateAddress(props.subject!, 6, 4)}, ${verdict}, for ${props.capabilityId}`,
     selfIssuedNote,
     props.capable && !props.selfIssued && props.issuer
       ? `, issued by ${truncateAddress(props.issuer, 5, 3)}${
@@ -138,7 +138,7 @@ function Frame(props: {
       className="block bg-paper px-5 py-4 no-underline"
     >
       <div className="flex items-baseline justify-between gap-3 text-[11px] uppercase tracking-[0.16em] text-ink-quiet">
-        <span>Ligis · gate</span>
+        <span>Ligis · credential</span>
         <span className="font-mono tabular">
           {props.chain.name.toLowerCase()}
         </span>
@@ -152,13 +152,13 @@ function Frame(props: {
           <span
             className={`font-mono text-sm tabular ${props.capable ? "text-good" : "text-loss"}`}
           >
-            {props.capable ? "✓ GO" : "✗ STOP"}
+            {props.capable ? "✓ Verified" : "✗ Not verified"}
           </span>{" "}
           <span className="font-mono text-sm tabular">
             {truncateAddress(props.subject!, 6, 4)}
           </span>{" "}
           for{" "}
-          <span className="font-mono text-sm tabular">
+          <span className="break-all font-mono text-sm tabular">
             {props.capabilityId}
           </span>
           .

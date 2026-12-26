@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
@@ -13,6 +14,7 @@ import { QuietField } from "./QuietField";
 import { SceneErrorBoundary } from "./SceneErrorBoundary";
 import {
   resetRig,
+  setActiveId,
   setFieldChainId,
   setFieldLiveAgents,
   ui,
@@ -55,6 +57,7 @@ export function FieldExperience({
     setFieldChainId(chainId);
     if (fresh) resetRig();
     return () => {
+      setActiveId(null);
       setFieldChainId(null);
       setFieldLiveAgents([]);
     };
@@ -126,13 +129,19 @@ export function FieldExperience({
         <div className="absolute inset-0 flex items-center justify-center px-6">
           <p className="max-w-sm text-center font-serif text-base italic leading-relaxed text-ink-soft">
             {reducedMotion
-              ? "Motion is reduced, so the field stays still. The registry is still here."
+              ? "Use the list to browse payees without motion."
               : ready && !webglOk
-                ? "This device can’t run the live field. The rest of Ligis is on the landing page."
+                ? "Use the list to browse payees without the 3D map."
                 : "Opening the field…"}
           </p>
         </div>
       )}
+      <Link
+        href={`/field?view=list&chain=${chainId}`}
+        className="absolute left-5 top-24 z-20 inline-flex min-h-11 items-center bg-paper px-4 text-sm text-ink underline decoration-terra underline-offset-4"
+      >
+        View list →
+      </Link>
       <DynamicIsland />
       <EscListener />
       <FocusPanel />
