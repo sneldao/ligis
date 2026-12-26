@@ -1,0 +1,23 @@
+{
+  "description": "Tools the Holiday Hacks AP agent is expected to enable in Swytchcode. This is documentation for setup, not a replacement for .swytchcode/tooling.json; add methods with swy add method so Swytchcode writes the real schemas and hashes.",
+  "mode": "sandbox",
+  "tools": [
+    "airwallex.transfer.create",
+    "airwallex.transfer.get",
+    "airwallex.transfer.list",
+    "airwallex.balance.current.list",
+    "airwallex.beneficiary.get",
+    "airwallex.simulation.transition.create",
+    "gmail.user.messages.get",
+    "gmail.user.messages.get1",
+    "gmail.user.send.create1"
+  ],
+  "setupOnlyTools": ["airwallex.beneficiary.create"],
+  "deliberatelyNotEnabled": [
+    "airwallex.batch_transfer.create",
+    "airwallex.transfer.cancel",
+    "gmail.user.modify.create",
+    "gmail.user.messages.create",
+    "gmail.user.import.create"
+  ]
+}

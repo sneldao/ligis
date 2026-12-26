@@ -62,6 +62,8 @@
     "format:web": "prettier --write 'web/**/*.{ts,tsx,css}'",
     "demo:monad-x402": "tsx scripts/monad-x402-demo.ts",
     "demo:airwallex": "tsx scripts/airwallex-procurement-demo.ts",
+    "demo:holiday-hacks": "tsx scripts/holiday-hacks-swytchcode-demo.ts",
+    "demo:holiday-hacks:live": "LIGIS_HOLIDAY_SWY_LIVE=1 tsx scripts/holiday-hacks-swytchcode-demo.ts",
     "demo:personal-agents": "tsx scripts/personal-agents-demo.ts",
     "demo:parabank": "tsx scripts/parabank-live-chore.ts"
   },

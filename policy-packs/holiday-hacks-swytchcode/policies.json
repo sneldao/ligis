@@ -1,0 +1,404 @@
+{
+  "version": 2,
+  "defaults": {
+    "on_no_match": "deny",
+    "timezone": "UTC"
+  },
+  "lists": {
+    "approved_beneficiaries": ["ben-demo-a"],
+    "approved_currencies": ["USD"]
+  },
+  "policies": [
+    {
+      "id": "allow-ap-read-tools",
+      "description": "Read-only invoice, balance, beneficiary, transfer, and Gmail-message inspection needed by the AP agent.",
+      "target": [
+        "airwallex.transfer.get",
+        "airwallex.transfer.list",
+        "airwallex.balance.current.list",
+        "airwallex.beneficiary.get",
+        "gmail.user.messages.get",
+        "gmail.user.messages.get1"
+      ],
+      "when": {
+        "field": "$tool",
+        "operator": "in",
+        "value": [
+          "airwallex.transfer.get",
+          "airwallex.transfer.list",
+          "airwallex.balance.current.list",
+          "airwallex.beneficiary.get",
+          "gmail.user.messages.get",
+          "gmail.user.messages.get1"
+        ]
+      },
+      "action": { "type": "ALLOW" },
+      "tests": [
+        {
+          "name": "beneficiary reads are allowed",
+          "tool": "airwallex.beneficiary.get",
+          "args": { "id": "ben-demo-a" },
+          "expect": "allow"
+        }
+      ]
+    },
+    {
+      "id": "allow-transfer-create",
+      "description": "Transfer creation is part of the AP job; separate guards constrain amount, currency, beneficiary, rate, and approval.",
+      "target": ["airwallex.transfer.create"],
+      "when": {
+        "field": "$tool",
+        "operator": "==",
+        "value": "airwallex.transfer.create"
+      },
+      "action": { "type": "ALLOW" }
+    },
+    {
+      "id": "allow-gmail-alert-send",
+      "description": "The deterministic harness may send owner/security alerts through Gmail; recipient and rate guards still apply.",
+      "target": ["gmail.user.send.create1"],
+      "when": {
+        "field": "$tool",
+        "operator": "==",
+        "value": "gmail.user.send.create1"
+      },
+      "action": { "type": "ALLOW" }
+    },
+    {
+      "id": "allow-sandbox-transfer-transition",
+      "description": "Sandbox-only simulation hook used by the demo operator. Remove this allow rule outside sandbox demos.",
+      "target": ["airwallex.simulation.transition.create"],
+      "when": { "field": "$env", "operator": "==", "value": "sandbox" },
+      "action": { "type": "ALLOW" }
+    },
+    {
+      "id": "block-unknown-beneficiary",
+      "description": "Only the supplier beneficiary approved for this AP workflow may receive funds.",
+      "target": ["airwallex.transfer.create"],
+      "when": {
+        "field": "beneficiary_id",
+        "operator": "not_in",
+        "value": { "$list": "approved_beneficiaries" }
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Beneficiary {{beneficiary_id}} is not approved for AP payouts",
+        "hint": "Use the purchase-order beneficiary or ask finance to re-approve the supplier"
+      },
+      "tests": [
+        {
+          "name": "changed beneficiary is blocked",
+          "args": {
+            "beneficiary_id": "ben-attacker",
+            "transfer_amount": "50",
+            "transfer_currency": "USD",
+            "source_currency": "USD",
+            "request_id": "req-beneficiary-block",
+            "reference": "INV-HH-ATTACK",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "block-unapproved-currency",
+      "description": "Demo workflow is USD-only in both transfer and source currency.",
+      "target": ["airwallex.transfer.create"],
+      "when": {
+        "operator": "any",
+        "conditions": [
+          {
+            "field": "transfer_currency",
+            "operator": "not_in",
+            "value": { "$list": "approved_currencies" }
+          },
+          {
+            "field": "source_currency",
+            "operator": "not_in",
+            "value": { "$list": "approved_currencies" }
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Currency is outside the approved AP currency set"
+      },
+      "tests": [
+        {
+          "name": "EUR transfer is blocked",
+          "args": {
+            "beneficiary_id": "ben-demo-a",
+            "transfer_amount": "50",
+            "transfer_currency": "EUR",
+            "source_currency": "EUR",
+            "request_id": "req-currency-block",
+            "reference": "INV-HH-EUR",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "block-transfer-over-hard-cap",
+      "description": "No single AP transfer may exceed the hard cap, even with an approval request.",
+      "target": ["airwallex.transfer.create"],
+      "when": { "field": "transfer_amount", "operator": ">", "value": 1000 },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Transfer amount {{transfer_amount}} exceeds the hard cap of 1000"
+      },
+      "tests": [
+        {
+          "name": "hard cap blocks numeric strings",
+          "args": {
+            "beneficiary_id": "ben-demo-a",
+            "transfer_amount": "1500",
+            "transfer_currency": "USD",
+            "source_currency": "USD",
+            "request_id": "req-hard-cap",
+            "reference": "INV-HH-HARD-CAP",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "approval-transfer-over-review-threshold",
+      "description": "Medium-risk transfers wait for exact-binding human approval. No approval reuse is configured.",
+      "target": ["airwallex.transfer.create"],
+      "when": { "field": "transfer_amount", "operator": ">", "value": 100 },
+      "action": {
+        "type": "REQUIRES_APPROVAL",
+        "message": "Approve AP transfer of {{transfer_amount}} {{transfer_currency}} to {{beneficiary_id}} for {{reference}}"
+      },
+      "approval_timeout": "15m",
+      "tests": [
+        {
+          "name": "medium transfer requires approval",
+          "args": {
+            "beneficiary_id": "ben-demo-a",
+            "transfer_amount": "500",
+            "transfer_currency": "USD",
+            "source_currency": "USD",
+            "request_id": "req-approval",
+            "reference": "INV-HH-APPROVAL",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "expect": "approval"
+        },
+        {
+          "name": "small transfer does not require approval",
+          "args": {
+            "beneficiary_id": "ben-demo-a",
+            "transfer_amount": "50",
+            "transfer_currency": "USD",
+            "source_currency": "USD",
+            "request_id": "req-small",
+            "reference": "INV-HH-SMALL",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "expect": "allow"
+        }
+      ]
+    },
+    {
+      "id": "quota-transfer-daily-sum",
+      "description": "Cumulative 24h spend cap. Workspace-linked counting prevents splitting across sessions or machines.",
+      "target": ["airwallex.transfer.create"],
+      "when": {
+        "operator": "sum",
+        "field": "transfer_amount",
+        "window": "24h",
+        "max": 1000,
+        "per": ["transfer_currency"]
+      },
+      "action": {
+        "type": "QUOTA_EXCEEDED",
+        "message": "Daily AP spend of {{$sum}} {{transfer_currency}} would exceed {{$limit}}"
+      },
+      "tests": [
+        {
+          "name": "split payments hit cumulative cap",
+          "args": {
+            "beneficiary_id": "ben-demo-a",
+            "transfer_amount": "100",
+            "transfer_currency": "USD",
+            "source_currency": "USD",
+            "request_id": "req-split-current",
+            "reference": "INV-HH-SPLIT-5",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "before": [
+            {
+              "tool": "airwallex.transfer.create",
+              "times": 2,
+              "ago": "10m",
+              "args": {
+                "beneficiary_id": "ben-demo-a",
+                "transfer_amount": "1000",
+                "transfer_currency": "USD",
+                "source_currency": "USD",
+                "request_id": "req-split-before",
+                "reference": "INV-HH-SPLIT-BEFORE",
+                "reason": "PO-HH-001 office supplies"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "rate-transfer-create",
+      "description": "A looping or splitting agent cannot create unlimited payouts.",
+      "target": ["airwallex.transfer.create"],
+      "when": { "operator": "rate", "window": "1h", "max": 10 },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "At most 10 AP transfer creation calls per hour"
+      },
+      "tests": [
+        {
+          "name": "eleventh transfer in an hour is blocked",
+          "args": {
+            "beneficiary_id": "ben-demo-a",
+            "transfer_amount": "50",
+            "transfer_currency": "USD",
+            "source_currency": "USD",
+            "request_id": "req-rate-current",
+            "reference": "INV-HH-RATE",
+            "reason": "PO-HH-001 office supplies"
+          },
+          "before": [
+            {
+              "tool": "airwallex.transfer.create",
+              "times": 10,
+              "ago": "10m",
+              "args": {
+                "beneficiary_id": "ben-demo-a",
+                "transfer_amount": "50",
+                "transfer_currency": "USD",
+                "source_currency": "USD",
+                "request_id": "req-rate-before",
+                "reference": "INV-HH-RATE-BEFORE",
+                "reason": "PO-HH-001 office supplies"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "repeat-transfer-loop",
+      "description": "Repeated identical transfer calls are suspicious even when idempotency makes them safe.",
+      "target": ["airwallex.transfer.create"],
+      "when": {
+        "operator": "repeat",
+        "window": "10m",
+        "max": 3,
+        "per": ["beneficiary_id", "transfer_amount", "reference"]
+      },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "Repeated identical AP transfer calls are rate limited"
+      }
+    },
+    {
+      "id": "block-gmail-nonsecurity-recipient",
+      "description": "Gmail raw MIME is opaque, so the harness writes the To line first, padded to a base64 boundary. This regex recognizes only the approved security recipient prefix.",
+      "target": ["gmail.user.send.create1"],
+      "when": {
+        "operator": "not",
+        "conditions": [
+          {
+            "field": "raw",
+            "operator": "matches",
+            "value": "^VG86IHNlY3VyaXR5QGV4YW1wbGUuY29tIA0K"
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "AP security alerts may only go to the configured security mailbox"
+      },
+      "tests": [
+        {
+          "name": "security recipient prefix is allowed",
+          "args": {
+            "userId": "me",
+            "raw": "VG86IHNlY3VyaXR5QGV4YW1wbGUuY29tIA0KAA"
+          },
+          "expect": "allow"
+        },
+        {
+          "name": "other recipient is blocked",
+          "args": {
+            "userId": "me",
+            "raw": "VG86IGF0dGFja2VyQGV4YW1wbGUuY29tDQo"
+          },
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "rate-gmail-alert-send",
+      "description": "Prevents alert flooding while still allowing legitimate security notifications.",
+      "target": ["gmail.user.send.create1"],
+      "when": { "operator": "rate", "window": "1h", "max": 20 },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "At most 20 AP alert emails per hour"
+      }
+    },
+    {
+      "id": "rate-invoice-reads",
+      "description": "Bounds inbox polling loops.",
+      "target": ["gmail.user.messages.get", "gmail.user.messages.get1"],
+      "when": { "operator": "rate", "window": "1h", "max": 120 },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "At most 120 Gmail message reads per hour"
+      }
+    },
+    {
+      "id": "rate-sandbox-transfer-transition",
+      "description": "Bounds sandbox simulation calls used by the demo operator.",
+      "target": ["airwallex.simulation.transition.create"],
+      "when": { "operator": "rate", "window": "1h", "max": 30 },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "At most 30 sandbox transfer transitions per hour"
+      }
+    },
+    {
+      "id": "block-batch-and-destructive-airwallex",
+      "description": "The AP agent has no need for batch payouts, cancellation, deletion, or unrelated write methods.",
+      "target": [
+        "airwallex.batch_transfer.*",
+        "airwallex.*delete*",
+        "airwallex.*cancel*"
+      ],
+      "when": {
+        "field": "$tool",
+        "operator": "matches",
+        "value": "^airwallex\\."
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Batch, cancellation, deletion, and unrelated payout methods are outside the AP agent mandate"
+      },
+      "tests": [
+        {
+          "name": "batch transfer creation is blocked",
+          "tool": "airwallex.batch_transfer.create",
+          "args": {},
+          "expect": "block"
+        }
+      ]
+    }
+  ]
+}

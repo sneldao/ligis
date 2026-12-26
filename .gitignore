@@ -33,6 +33,7 @@ packages/contracts-casper/wasm/
 *.pfx
 *.secret
 secrets/
+.swytchcode/
 deployments/localhost/
 
 # deployment records (contain live addresses + deployer info)

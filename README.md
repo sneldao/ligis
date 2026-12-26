@@ -32,6 +32,21 @@ After `pnpm install`, run the [procurement tests](packages/procurement/test/proc
 node --import tsx --test packages/procurement/test/procurement.test.ts
 ```
 
+### Holiday Hacks / Swytchcode AP attack demo
+
+The additive Swytchcode adapter runs invoice-payment actions through a
+governed execution boundary. The offline demo exercises a legitimate invoice,
+a poisoned beneficiary change, exact approval replay/swap attacks, and a
+death-by-a-thousand-cuts spend-cap attack without credentials:
+
+```sh
+pnpm demo:holiday-hacks
+```
+
+It writes `scripts/lastrun/holiday-hacks-swytchcode-demo.lastrun.txt`.
+Policy pack, live Swytchcode setup, evidence status, and honest limits:
+[`docs/holiday-hacks-swytchcode.md`](docs/holiday-hacks-swytchcode.md).
+
 ## Quick start
 
 ```bash
