@@ -362,7 +362,13 @@ export default async function VerifyPage({
         {verdictBlock}
       </GateFormShell>
 
-      <Disclosure name="gate-tools" title="Payment scenarios">
+      <Disclosure name="gate-tools" title="Gate examples">
+        <Link
+          href="/scenarios"
+          className="mb-4 inline-flex min-h-11 items-center text-ink underline decoration-terra underline-offset-4"
+        >
+          Try the payment scenarios →
+        </Link>
         {!situation ? (
           <SituationCast chainId={scoped ? chain.id : undefined} />
         ) : (

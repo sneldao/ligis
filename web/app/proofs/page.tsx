@@ -139,12 +139,18 @@ export default function ProofsPage() {
             </p>
             {b.replay ? (
               <>
-                <p className="text-sm">
+                <p className="flex flex-wrap items-baseline gap-x-6 text-sm">
                   <Link
                     href="/#invoice-example"
                     className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.14em] text-ink underline decoration-terra decoration-2 underline-offset-8 hover:decoration-terra"
                   >
                     Replay the invoice →
+                  </Link>
+                  <Link
+                    href="/scenarios"
+                    className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.14em] text-ink-soft underline decoration-rule decoration-1 underline-offset-8 hover:text-ink hover:decoration-terra"
+                  >
+                    Try more scenarios →
                   </Link>
                 </p>
                 <details className="group mt-2">

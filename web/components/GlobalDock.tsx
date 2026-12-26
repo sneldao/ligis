@@ -72,6 +72,8 @@ export function GlobalDock() {
     home ||
     directory ||
     pathname.startsWith("/agent/") ||
+    pathname === "/scenarios" ||
+    pathname.startsWith("/scenarios/") ||
     ["/gate", "/proofs", "/compose", "/embed", "/vouch", "/issuers"].includes(
       pathname,
     );

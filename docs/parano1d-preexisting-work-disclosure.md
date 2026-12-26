@@ -31,6 +31,7 @@ The following existed before the build window:
   analysis, network-access research and documentation of test-environment
   constraints;
 - December general website changes: credential wording, navigation, directory list, profile, issuer and developer layouts and replay of the pre-existing procurement controller with a synthetic supplier and in-memory fixture rail (not a Parano1d demo);
+- December 26 payment scenarios: six simulated controller replays and three standalone policy exercises (late bank failure, human verification and conflicting records), illustrated pages, downloadable examples and offline tests. No bank or Parano1d integration, settlement evidence or live recovery;
 - unmodified upstream Core v2.1.0 application tests run in Daytona on December 26 (offline, not Ligis integration);
 - disposable environment probes used only to assess feasibility, with no Ligis
   production adapter or hackathon demo implementation.

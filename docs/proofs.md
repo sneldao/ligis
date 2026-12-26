@@ -26,6 +26,31 @@ node --import tsx --test packages/procurement/test/procurement.test.ts
 
 On 2026-12-25 all 19 procurement tests passed against fixtures, including the paid-invoice, ambiguous-transfer and concurrent-request cases. This is not live settlement. The separate `pnpm demo:airwallex` command can use the Airwallex sandbox when credentials are configured. Its [archived fixture transcript](../scripts/lastrun/airwallex-procurement-demo.lastrun.txt) is a different run, not fresh evidence. Re-run before citing it externally.
 
+#### Reuse the payment scenarios
+
+Open `/scenarios` in the web app. Pick a response, then open **Reuse this test**.
+The JSON contains the synthetic incident and expected result, not the visitor's
+choice. The illustrated example describes a decision, not a bank transaction.
+
+| Cases                                                       | What the [tests](../web/test/payment-scenarios.test.ts) exercise                                                                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timeout`, `already-paid`, `confirmed-failure`              | Snapshots of the homepage controller replay, including the count of simulated submissions and the budget still committed.                                                             |
+| `bank-change`, `concurrent`, `price-change`                 | Fresh in-memory fixtures: changed destination, two requests sharing a ledger, and a price above the approved order.                                                                   |
+| `late-failure`, `human-verification`, `conflicting-records` | [Proposed exception rules](../web/lib/payment-scenarios.ts) only. Null counters mean no executor ran. No live provider, automatic reopening of a paid attempt or permission to retry. |
+
+Run all cases from the repository root with Node 22 and pnpm 10:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @ligis/procurement build
+pnpm --dir web exec node --conditions=react-server --import tsx --test test/payment-scenarios.test.ts
+```
+
+For one exercise, insert `--test-name-pattern='^late-failure$'` before the
+test filename, substituting its URL slug. To test another system, use the
+incident as input and compare its response to the expectation. The included
+tests exercise Ligis, not third-party software.
+
 ### 2. Credential lookup — live verification with enforcement
 
 On [the Casper payee check](https://ligis.vercel.app/gate?chain=casper-testnet),

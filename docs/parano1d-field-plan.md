@@ -96,8 +96,8 @@ single question and a link to the underlying evidence. Drop any unproved claim.
 ## Partner discovery, not a partner announcement
 
 Three possible technology partners, researched December 25. None contacted or
-confirmed. Ask for a 15-minute walkthrough using a synthetic invoice, not real
-financial records, credentials, a wallet or a purchase.
+confirmed. Offer one relevant synthetic exercise they can reuse without a
+meeting, real financial records, credentials, a wallet or a purchase.
 
 | Team and public route                          | Why ask them                                                                                                                                                                                                                                                           | Specific opening question                                                                                                            |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -107,21 +107,22 @@ financial records, credentials, a wallet or a purchase.
 
 ### December 26: first conversations (unsent)
 
-These are conversation openers, not fields to paste into an application. No details submitted. Prefer an introduction to the team that owns exceptions. Ask for a 15-minute walkthrough, not a sales demo.
+Share a [payment scenario](https://ligis.vercel.app/scenarios) instead of
+requesting an interview. Verify each link on production first. No details submitted.
 
 1. **Routable / payout integrations first.** Their [payout guide](https://www.routable.com/resources/mass-payout-api-integration-guide/) already covers idempotent retries. The [partner form](https://www.routable.com/partners/#become-a-partner) needs a phone number, company and partner type as well as contact details; confirm whether Alliance Partner ISV fits before applying.
 
-   > Your guide explains how to retry a request with the same key. We're studying the next shift: a supplier calls, the first response is missing, and someone creates a fresh request for the same invoice. What do they see before they release it? Could we walk through one synthetic example with your payout integrations team?
+   Their [status guide](https://developers.routable.com/docs/payment-statuses) notes that a bank can report a failure after completion. Offer `/scenarios/late-failure` to Developer Experience. Ask what evidence should precede another attempt.
 
 2. **Light / procure-to-pay product.** Their [duplicate rule](https://light.inc/help/ai-features/ai-data-cleaning) links vendor and document number, and [Released includes Payment pending](https://light.inc/help/accounts-payable/scheduling-payments). The [partner portal](https://lightpartners.io/signup) starts with work email and may require a new firm application. Don't create an account for discovery.
 
-   > Your guide distinguishes releasing a payment from settling it. A supplier calls about a pending bill and another agent offers to pay it. Which event settles that question for your operator? Could we compare notes on one fictional bill and the evidence needed before a retry?
+   Offer `/scenarios/human-verification` based on the bank verification step in their retry flow. Ask what the agent should bring the reviewer.
 
 3. **Vic.ai / VicPay product, as a check on demand.** [VicPay and Increase](https://www.vic.ai/news/vic-ai-partners-with-increase-to-power-vicpay) already describe duplicate-attempt safeguards and backup polling. The [partner form](https://www.vic.ai/partner-request) requires role, company, country, contact details, partner type and timeframe. Technology and an unconfirmed project are available choices, not commitments.
 
-   > You already reconcile payments with backup polling. When an ERP and the payment provider disagree, does an operator ever have to decide whether to release a replacement? We're testing that handoff at Ligis and would value 15 minutes with the person who handles it, even if the answer is that your system already resolves it.
+   Offer `/scenarios/conflicting-records` through an introduction. Ask what the agent should check while updates are outstanding.
 
-**15-minute interview:** first 5 minutes, ask about the last exception without showing Ligis or requesting private data. Next 5, use fictional INV-42, $1,200 and enough budget for two. Ask what they do while status is unknown, on confirmed payment, and on confirmed failure. Last 5, ask who can authorize a replacement, which IDs survive an ERP re-entry and whether they'd try a synthetic example. Record objections privately. If the platform handles all three branches automatically, do not pitch another duplicate detector.
+**Follow-up:** record objections privately. If the platform handles all three branches automatically, do not pitch another duplicate detector. A choice on the page is not collected; only count feedback actually received.
 
 **Scope to test:** [the executor](../packages/procurement/src/executor.ts) loads attempts for one order; [the controller](../packages/procurement/src/controller.ts) compares exact invoice references. A fresh request for the same order and reference is not a renumbered invoice on a new order. Do not promise cross-system matching or exactly-once settlement.
 

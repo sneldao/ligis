@@ -55,6 +55,12 @@ const STATIC: Command[] = [
     href: "/field?view=list",
   },
   {
+    id: "payment-scenarios",
+    label: "Payment scenarios",
+    hint: "test payment exceptions and retries",
+    href: "/scenarios",
+  },
+  {
     id: "invoice-example",
     label: "Invoice retry",
     hint: "check a duplicate payment",

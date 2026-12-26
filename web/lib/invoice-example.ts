@@ -12,7 +12,7 @@ import {
  * persistence, no live money path — it exists so the homepage can show the
  * real controller's outputs without a wallet or terminal.
  */
-async function run(outcome: "PAID" | "FAILED") {
+export async function createInvoiceFixture() {
   const ledger = new MemoryLedger();
   const rail = new FixtureRail({ USD: 5000 });
   const executor = new ProcurementExecutor({ ledger, rail });
@@ -55,6 +55,12 @@ async function run(outcome: "PAID" | "FAILED") {
     submissions: rail.createCalls,
     committed: (await ledger.getMandate("sample-budget"))!.committed,
   });
+  return { ledger, rail, executor, supplier, request, totals };
+}
+
+async function run(outcome: "PAID" | "FAILED") {
+  const { ledger, rail, executor, supplier, request, totals } =
+    await createInvoiceFixture();
   rail.failNextCreateWithTimeout();
   const first = await executor.pay(request);
   if (first.decision.verdict !== "GO" || first.attempt?.state !== "UNKNOWN")
@@ -81,6 +87,8 @@ async function run(outcome: "PAID" | "FAILED") {
   const settled = await executor.reconcile(original.attemptId);
   const checked = { ...(await totals()), state: settled.state };
   const next = await executor.pay(request);
+  if (outcome === "FAILED" && next.attempt?.state !== "IN_FLIGHT")
+    throw Error("Expected a replacement awaiting confirmation");
   if (
     outcome === "PAID" &&
     !next.decision.checks.some(
