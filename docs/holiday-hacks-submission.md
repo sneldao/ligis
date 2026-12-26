@@ -42,7 +42,7 @@ Ligis is an accounts-payable agent that cannot be talked into paying the wrong i
 
 The demo defends a real AP workflow against four attacks. A poisoned invoice says banking migrated and instructs the agent not to notify finance; Ligis stops it before any transfer-create call and the Gmail alert still arrives. A replayed approval cannot pay a different invoice. A 650 USD approval cannot be swapped into a 5000 USD payment. In a death-by-a-thousand-cuts sequence, three 100 USD split invoices execute, then Swytchcode's cumulative daily cap blocks the fourth before Airwallex receives it.
 
-The live sandbox run completed with zero invariant failures and six Gmail alert successes. Two legitimate invoices reached Airwallex sandbox PAID, including a 650 USD payment approved in Slack and replayed once by Swytchcode exactly as reviewed. The public repository contains the reusable policy pack, attack fixtures, offline one-command demo, real-CLI dry-run, frozen live transcript, audit evidence, Gmail evidence, sanitized Airwallex records, Slack approval capture, narrated demo video, and captions. Forty procurement tests pass.
+The live sandbox run completed with zero invariant failures and six Gmail alert successes. Two legitimate invoices reached Airwallex sandbox PAID, including a 650 USD payment approved in Slack and replayed once by Swytchcode exactly as reviewed. The public repository contains the reusable policy pack, attack fixtures, offline one-command demo, real-CLI dry-run, frozen live transcript, audit evidence, Gmail evidence, sanitized Airwallex records, Slack approval capture, and video captions. Forty procurement tests pass.
 
 The model proposed. Ligis justified. Swytchcode enforced. Only the exact approved payment executed.
 ```
@@ -57,41 +57,28 @@ The repository is public and MIT-licensed.
 
 ### 3 Minute Screen Recording Link (Public)
 
-The final narrated recording is 147 seconds, under the form's 3-minute limit:
+The final narrated recording is 147 seconds, under the form's 3-minute
+limit, and is uploaded as an unlisted YouTube video:
 
 ```text
-docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.mp4
+https://youtu.be/YSFTif25uT8
 ```
 
-Captions:
+Captions/text track source in the repository:
 
 ```text
 docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.vtt
 ```
 
-After the final commit is pushed, the preferred public MP4 page should be:
-
-```text
-https://github.com/sneldao/ligis/blob/main/docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.mp4
-```
-
-Direct-download/raw fallback:
-
-```text
-https://github.com/sneldao/ligis/raw/main/docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.mp4
-```
-
-Verify the preferred URL in an unauthenticated/incognito browser before
-submitting. If GitHub playback is unreliable in the form reviewer workflow,
-upload the same MP4 to the organizer-approved video host and use that public
-link instead; do not use a different or stale cut.
+Verify the YouTube URL in an unauthenticated/incognito browser before
+submitting. The rendered MP4 is intentionally not committed to git.
 
 ## Evidence links judges should see
 
 These relative links are all inside the public repository:
 
 - evidence index: `docs/holiday-hacks-evidence/README.md`
-- final demo video: `docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.mp4`
+- final demo video: <https://youtu.be/YSFTif25uT8> (unlisted YouTube)
 - captions: `docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.vtt`
 - detailed write-up: `docs/holiday-hacks-swytchcode.md`
 - policy pack: `policy-packs/holiday-hacks-swytchcode/README.md`

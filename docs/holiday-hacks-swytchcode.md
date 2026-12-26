@@ -195,7 +195,7 @@ The live run completed at `2026-12-26T20:14:46Z` with `invariant_failures: 0`,
 Key artifacts:
 
 - final narrated demo video and captions:
-  `docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.mp4`,
+  <https://youtu.be/YSFTif25uT8>,
   `docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.vtt`;
 - live transcript:
   `docs/holiday-hacks-evidence/live-demo-transcript.txt` (canonical frozen copy; the `scripts/lastrun/` path is overwritten by future demo runs);
@@ -406,10 +406,8 @@ add team/contact details that are not public repository facts.
 > `quota-transfer-daily-sum`; six real Gmail alerts arrive in the secondary
 > inbox; and Slack HITL approval fingerprint
 > `8843faeb6b8bef1359fbd946a8983606fd7f752e77ff8a95c1da56bab2176454` is approved
-> and replayed once. Demo video:
-> `docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.mp4` (147 seconds,
-> captions in the adjacent `.vtt`). Evidence index:
-> `docs/holiday-hacks-evidence/`.
+> and replayed once. Demo video: <https://youtu.be/YSFTif25uT8> (147
+> seconds, unlisted). Evidence index: `docs/holiday-hacks-evidence/`.
 
 **Baseline disclosure**
 
