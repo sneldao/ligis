@@ -60,6 +60,12 @@ export default async function HomePage({
           Payment scenarios
         </Link>
         <Link
+          href="/journal"
+          className="font-mono text-[11px] uppercase tracking-[0.14em] underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
+        >
+          Journal
+        </Link>
+        <Link
           href="/proofs"
           className="font-mono text-[11px] uppercase tracking-[0.14em] underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
         >

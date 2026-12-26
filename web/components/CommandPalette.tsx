@@ -61,6 +61,12 @@ const STATIC: Command[] = [
     href: "/scenarios",
   },
   {
+    id: "journal",
+    label: "Journal",
+    hint: "read illustrated payment field notes",
+    href: "/journal",
+  },
+  {
     id: "invoice-example",
     label: "Invoice retry",
     hint: "check a duplicate payment",

@@ -66,6 +66,12 @@ export default function ScenariosPage() {
           ← Home
         </Link>
         <Link
+          href="/journal"
+          className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-terra"
+        >
+          Journal →
+        </Link>
+        <Link
           href="/proofs"
           className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-terra"
         >
