@@ -49,6 +49,10 @@ the real installed schemas and policies with the real CLI but no provider
 calls.
 Policy pack, live Swytchcode setup, evidence status, and honest limits:
 [`docs/holiday-hacks-swytchcode.md`](docs/holiday-hacks-swytchcode.md).
+Form-ready submission copy:
+[`docs/holiday-hacks-submission.md`](docs/holiday-hacks-submission.md).
+Final narrated demo video (147 seconds) and frozen live evidence:
+[`docs/holiday-hacks-evidence/`](docs/holiday-hacks-evidence/README.md).
 
 ## Quick start
 

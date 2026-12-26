@@ -68,7 +68,8 @@
     "demo:parabank": "tsx scripts/parabank-live-chore.ts",
     "demo:holiday-hacks:policy-dryrun": "tsx scripts/holiday-hacks-swytchcode-policy-dryrun.ts",
     "connect:holiday-hacks:airwallex": "tsx scripts/holiday-hacks-connect-airwallex.ts",
-    "discover:holiday-hacks:airwallex-beneficiary": "tsx scripts/holiday-hacks-discover-airwallex-beneficiary.ts"
+    "discover:holiday-hacks:airwallex-beneficiary": "tsx scripts/holiday-hacks-discover-airwallex-beneficiary.ts",
+    "video:holiday-hacks": "python3 scripts/holiday-hacks-render-video.py"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json,md,yml,yaml,css}": "prettier --write"

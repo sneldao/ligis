@@ -12,6 +12,15 @@ Primary transcript:
 Swytchcode audit capture:
 [`swytchcode-audit-live.txt`](swytchcode-audit-live.txt)
 
+Demo video:
+[`ligis-holiday-hacks-demo.mp4`](ligis-holiday-hacks-demo.mp4) — 147 seconds,
+1920×1080 H.264/AAC, assembled from the frozen live evidence rather than a
+cap-consuming rerun. Captions:
+[`ligis-holiday-hacks-demo.vtt`](ligis-holiday-hacks-demo.vtt). Generator:
+[`scripts/holiday-hacks-render-video.py`](../../scripts/holiday-hacks-render-video.py).
+SHA-256:
+`02b8ffb2cfcee8dfd48e24a45d25403e53f92a38571e0215541a7a1eac2dcd2f`.
+
 ## Live outcomes
 
 | Scenario                                         | Evidence                                                                                                                                                                                                                                        |
@@ -27,6 +36,8 @@ Swytchcode audit capture:
 
 ## Files
 
+- `ligis-holiday-hacks-demo.mp4` — final narrated submission video.
+- `ligis-holiday-hacks-demo.vtt` — caption track for the submission video.
 - `slack-hitl-approved.png` — Slack approval card after approval, showing the
   exact canonical call body and `Approved by papaandthejimjams`.
 - `swytchcode-hitl-approval.json` — local Swytchcode approval-row evidence,
