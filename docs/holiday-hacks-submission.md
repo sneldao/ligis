@@ -17,15 +17,15 @@ The Luma event ends **1 Jan 2027, 04:30 GMT**. The public submission form is
 
 ### Who's on your team?
 
-Use the real submitter details. Likely starting point, but confirm before
-submitting:
+Confirmed submitter line:
 
 ```text
-Papa, papaandthejimjams@gmail.com, thisyearnofear, <LinkedIn URL>
+Papa, papaandthejimjams@gmail.com, thisyearnofear
 ```
 
-Do not submit the placeholder `<LinkedIn URL>`. If there is another teammate,
-add them in the same format; team size must be under 3.
+The submitter chose to omit LinkedIn even though the form prompt suggests
+including it. If there is another teammate, add them in the same format; team
+size must be under 3.
 
 ### Name of Your Project
 
