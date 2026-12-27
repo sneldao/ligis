@@ -61,7 +61,7 @@ The final narrated recording is 147 seconds, under the form's 3-minute
 limit, and is uploaded as an unlisted YouTube video:
 
 ```text
-https://youtu.be/YSFTif25uT8
+https://youtu.be/K1T3Raa15Uw
 ```
 
 Captions/text track source in the repository:
@@ -78,13 +78,13 @@ submitting. The rendered MP4 is intentionally not committed to git.
 These relative links are all inside the public repository:
 
 - evidence index: `docs/holiday-hacks-evidence/README.md`
-- final demo video: <https://youtu.be/YSFTif25uT8> (unlisted YouTube)
+- final demo video: <https://youtu.be/K1T3Raa15Uw> (unlisted YouTube)
 - captions: `docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.vtt`
 - detailed write-up: `docs/holiday-hacks-swytchcode.md`
 - policy pack: `policy-packs/holiday-hacks-swytchcode/README.md`
 - attack fixtures: `policy-packs/holiday-hacks-swytchcode/attack-cases.json`
 - offline demo source: `scripts/holiday-hacks-swytchcode-demo.ts`
-- video generator: `scripts/holiday-hacks-render-video.py`
+- video source/renderer: `video/holiday-hacks/film/`, `video/holiday-hacks/render-film.mjs`
 
 ## Canonical evidence summary
 

@@ -52,7 +52,7 @@ Policy pack, live Swytchcode setup, evidence status, and honest limits:
 Form-ready submission copy:
 [`docs/holiday-hacks-submission.md`](docs/holiday-hacks-submission.md).
 Final narrated demo video (147 seconds, unlisted YouTube):
-<https://youtu.be/YSFTif25uT8>. Frozen live evidence:
+<https://youtu.be/K1T3Raa15Uw>. Frozen live evidence:
 [`docs/holiday-hacks-evidence/`](docs/holiday-hacks-evidence/README.md).
 
 ## Quick start

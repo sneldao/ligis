@@ -13,11 +13,15 @@ Swytchcode audit capture:
 [`swytchcode-audit-live.txt`](swytchcode-audit-live.txt)
 
 Demo video:
-[unlisted YouTube upload](https://youtu.be/YSFTif25uT8) — 147 seconds,
-assembled from the frozen live evidence rather than a cap-consuming rerun.
-Captions/text track source:
-[`ligis-holiday-hacks-demo.vtt`](ligis-holiday-hacks-demo.vtt). Generator:
-[`scripts/holiday-hacks-render-video.py`](../../scripts/holiday-hacks-render-video.py).
+[unlisted YouTube upload](https://youtu.be/K1T3Raa15Uw) — 147 seconds,
+a paper-journal evidence film assembled from the frozen live evidence rather
+than a cap-consuming rerun. Captions/text track source:
+[`ligis-holiday-hacks-demo.vtt`](ligis-holiday-hacks-demo.vtt). Caption
+generator:
+[`video/holiday-hacks/generate-film-captions.mjs`](../../video/holiday-hacks/generate-film-captions.mjs);
+film source and deterministic renderer:
+[`video/holiday-hacks/film/`](../../video/holiday-hacks/film/),
+[`video/holiday-hacks/render-film.mjs`](../../video/holiday-hacks/render-film.mjs).
 The rendered MP4 is intentionally not committed; rendered video output remains
 covered by the repository's binary-media ignore rules.
 

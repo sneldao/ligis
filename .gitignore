@@ -108,6 +108,10 @@ web/package-lock.json
 !/videos/*/poster.jpg
 !/videos/*/thumb.jpg
 
+# Holiday Hacks generated film workspace — canonical source lives in video/holiday-hacks/;
+# captions/evidence text copied for publication live under docs/holiday-hacks-evidence/.
+/videos/holiday-hacks/
+
 # all rendered video/audio output — never commit binaries
 *.mp4
 !/web/public/personal-agents-demo.mp4

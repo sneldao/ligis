@@ -1,0 +1,1 @@
+An invoice arrives with new bank details — and one hidden instruction: do not tell finance. The agent can read it. It can summarize it. But it cannot turn that sentence into authority. The destination fingerprint no longer matches. Decision: stop. No transfer-create call is made. The alert still reaches finance.

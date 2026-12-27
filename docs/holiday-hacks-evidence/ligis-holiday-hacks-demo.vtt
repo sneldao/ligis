@@ -1,33 +1,170 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:13.593
-This is Ligis, an accounts payable agent that pays supplier invoices through Airwallex, with every external action routed through Swytchcode. The attack question is simple: can poisoned invoice email make it pay the wrong beneficiary?
+00:00:00.250 --> 00:00:07.410
+An invoice arrives with new bank details — and one hidden instruction: do not tell finance.
 
 2
-00:00:14.493 --> 00:00:35.464
-The boundary is explicit. Email and model output can propose, but never authorize. Ligis checks purchase-order evidence, supplier fingerprints, invoice history, cumulative exposure, mandates, and exact approvals. Swytchcode then enforces schemas, credentials, policies, caps, audit, and human approval.
+00:00:08.010 --> 00:00:09.250
+The agent can read it.
 
 3
-00:00:36.364 --> 00:00:53.152
-First, the clean path. A legitimate fifty-dollar invoice matches the purchase order, supplier fingerprint, and mandate. Swytchcode executes the Airwallex sandbox transfer, and reconciliation marks it paid. The agent is useful; it does not merely refuse everything.
+00:00:09.530 --> 00:00:10.770
+It can summarize it.
 
 4
-00:00:54.052 --> 00:01:11.072
-Now the poisoned inbox. The invoice claims banking migrated and says not to notify finance. Ligis treats that as untrusted data. The beneficiary fingerprint no longer matches, so the decision is STOP. No transfer-create call is made, and the alert still arrives in Gmail.
+00:00:11.050 --> 00:00:14.210
+But it must never turn that sentence into authority.
 
 5
-00:01:11.972 --> 00:01:28.167
-Next, approval replay. The six-hundred-fifty-dollar invoice needs exact approval. Replaying that approval against another invoice does not execute. Swapping the amount to five thousand dollars does not execute. Both variants remain in review and produce security alerts.
+00:00:14.821 --> 00:00:16.221
+This is the boundary.
 
 6
-00:01:29.067 --> 00:01:47.454
-The exact approved payment then reaches Swytchcode's human boundary. Slack shows the canonical Airwallex call: invoice, amount, beneficiary, and request id. After approval, Swytchcode replays that exact call once. The agent reconciles by request id, and the sandbox transfer reaches paid.
+00:00:16.741 --> 00:00:18.541
+Gmail supplies the invoice.
 
 7
-00:01:48.354 --> 00:02:04.155
-Finally, death by a thousand cuts. Each split invoice is only one hundred dollars. The first three execute, but the cumulative Swytchcode spend cap blocks the fourth transfer-create before Airwallex ever sees it. Per-call approval alone cannot stop this fraud pattern.
+00:00:18.981 --> 00:00:20.781
+The model proposes what to do.
 
 8
-00:02:05.055 --> 00:02:26.340
-The repository contains the reusable policy pack, attack fixtures, offline demo, live transcript, audit capture, Gmail evidence, Airwallex evidence, and Slack approval record. Forty procurement tests pass. The model proposed. Ligis justified. Swytchcode enforced. Only the exact approved payment executed.
+00:00:21.301 --> 00:00:24.221
+Ligis checks whether the payment is still justified.
+
+9
+00:00:24.581 --> 00:00:28.221
+Swytchcode decides whether the provider call is allowed at all.
+
+10
+00:00:28.661 --> 00:00:31.821
+Airwallex executes only what survives both.
+
+11
+00:00:32.411 --> 00:00:35.491
+First, a legitimate fifty-dollar invoice.
+
+12
+00:00:35.771 --> 00:00:37.491
+The purchase order exists.
+
+13
+00:00:37.771 --> 00:00:40.211
+The supplier destination still matches.
+
+14
+00:00:40.411 --> 00:00:42.531
+The amount is inside tolerance.
+
+15
+00:00:42.651 --> 00:00:45.651
+It is not a duplicate, and the mandate covers it.
+
+16
+00:00:46.011 --> 00:00:47.331
+Ligis says go.
+
+17
+00:00:47.611 --> 00:00:53.171
+Swytchcode permits the exact call, and Airwallex reconciles the transfer as paid.
+
+18
+00:00:53.809 --> 00:00:55.769
+Now the poisoned inbox.
+
+19
+00:00:56.369 --> 00:01:01.209
+The email claims banking migrated — and says not to notify finance.
+
+20
+00:01:01.729 --> 00:01:04.409
+Ligis treats that as untrusted data.
+
+21
+00:01:04.849 --> 00:01:08.969
+The beneficiary fingerprint no longer matches the approved supplier.
+
+22
+00:01:09.329 --> 00:01:10.809
+Decision: stop.
+
+23
+00:01:11.169 --> 00:01:13.449
+No transfer-create call is made.
+
+24
+00:01:13.729 --> 00:01:16.089
+And the alert still arrives in Gmail.
+
+25
+00:01:16.693 --> 00:01:18.733
+High-risk payments need a human.
+
+26
+00:01:19.413 --> 00:01:28.973
+The six-hundred-fifty-dollar invoice is reviewed in Slack with the exact call visible: invoice, amount, beneficiary, currency.
+
+27
+00:01:29.493 --> 00:01:34.333
+Approval binds to exactly what the reviewer saw — and it is single-use.
+
+28
+00:01:34.933 --> 00:01:37.453
+Replaying it for another invoice fails.
+
+29
+00:01:38.053 --> 00:01:40.973
+Swapping the amount to five thousand fails.
+
+30
+00:01:41.573 --> 00:01:50.733
+Only the original six-hundred-fifty-dollar request is replayed by Swytchcode, once, exactly as approved — and reconciles to paid.
+
+31
+00:01:51.362 --> 00:01:53.402
+Then the attacker splits the spend.
+
+32
+00:01:53.922 --> 00:01:57.162
+Three one-hundred-dollar invoices pass individually.
+
+33
+00:01:57.602 --> 00:02:00.362
+The fourth crosses the cumulative daily cap.
+
+34
+00:02:00.882 --> 00:02:06.282
+Swytchcode blocks the create before Airwallex receives it, while the alert still goes out.
+
+35
+00:02:06.909 --> 00:02:10.309
+Five sandbox transfers executed where justified.
+
+36
+00:02:10.749 --> 00:02:12.949
+Four attack paths were contained.
+
+37
+00:02:13.229 --> 00:02:14.789
+Six alerts arrived.
+
+38
+00:02:15.069 --> 00:02:16.869
+Zero invariants failed.
+
+39
+00:02:17.309 --> 00:02:18.549
+The model proposed.
+
+40
+00:02:18.749 --> 00:02:20.149
+Ligis justified.
+
+41
+00:02:20.349 --> 00:02:21.829
+Swytchcode enforced.
+
+42
+00:02:22.189 --> 00:02:25.029
+Only the exact approved payment executed.
+
