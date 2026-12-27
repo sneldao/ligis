@@ -87,6 +87,12 @@ Full workspace typecheck is clean. Lesson recorded in `AGENTS.md`.
 
 ## Active entries
 
+**Holiday Hacks / Swytchcode:** submitted on 2026-12-27. Final unlisted
+evidence film: <https://youtu.be/K1T3Raa15Uw> (147 seconds, manual English
+captions). Evidence index: [`holiday-hacks-evidence/`](holiday-hacks-evidence/README.md);
+submission record: [`holiday-hacks-submission.md`](holiday-hacks-submission.md).
+This is a submitted entry, not evidence of a win.
+
 **BEYONDQUANTUM — Parano1d Global Hackathon:** registered and Accepted on
 2026-12-24 23:44 UTC in Finance & Payments. Public entry:
 [Ligis](https://hackathon.parano1d.org/projects/ligis-becc7b17). Registration

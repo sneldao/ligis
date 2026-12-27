@@ -1,12 +1,11 @@
-# Ligis × Swytchcode — Holiday Hacks submission draft
+# Ligis × Swytchcode — Holiday Hacks submission and evidence
 
-> Status: **live evidence and demo video complete, 2026-12-26**. Offline
+> Status: **submitted 2026-12-27; live evidence and demo video complete**. Offline
 > fixture, authenticated bundle-schema reconciliation, real CLI policy dry-run,
 > live Gmail delivery, live Airwallex sandbox execution, cumulative-cap
 > blocking, native Slack HITL approval/replay, and the narrated 147-second demo
-> video are all verified. Final form submission remains pending only for team
-> details, final push/hosted-video verification, and the submitter's Google Form
-> action. Exact form fields are documented in
+> video are all verified. The Google Form was submitted on 2026-12-27 with
+> the final unlisted evidence-film link. Exact form fields are documented in
 > [`docs/holiday-hacks-submission.md`](./holiday-hacks-submission.md).
 
 ## One-sentence product
@@ -349,13 +348,12 @@ credentials and project state are not.
   Business approval workflows, that limitation must be disclosed rather than
   worked around silently.
 
-## Submission copy draft
+## Submission copy
 
-A shorter form-ready version is maintained in
-[`docs/holiday-hacks-submission.md`](./holiday-hacks-submission.md). This copy
-now reflects the completed offline and live evidence. Before pasting either
-version into the form, verify whether the form imposes shorter field limits and
-add team/contact details that are not public repository facts.
+The exact shorter form answers are preserved in
+[`docs/holiday-hacks-submission.md`](./holiday-hacks-submission.md). That copy
+reflects the completed offline and live evidence and was submitted on
+2026-12-27 with the final unlisted evidence-film link.
 
 **Tagline**
 

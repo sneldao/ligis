@@ -1,4 +1,4 @@
-# Holiday Hacks form-ready submission copy — Ligis × Swytchcode
+# Holiday Hacks submission record — Ligis × Swytchcode
 
 The real submission form was verified from the registered Luma event page on
 2026-12-26. It is short and has only these required fields:
@@ -12,6 +12,9 @@ The real submission form was verified from the registered Luma event page on
 
 The Luma event ends **1 Jan 2027, 04:30 GMT**. The public submission form is
 <https://forms.gle/o5JCvAAndvr6gotG9>.
+
+**Submission status:** submitted on 2026-12-27 with the final unlisted
+evidence-film link below.
 
 ## Field answers
 
@@ -70,8 +73,9 @@ Captions/text track source in the repository:
 docs/holiday-hacks-evidence/ligis-holiday-hacks-demo.vtt
 ```
 
-Verify the YouTube URL in an unauthenticated/incognito browser before
-submitting. The rendered MP4 is intentionally not committed to git.
+The YouTube URL was verified as an unlisted, playable upload with the custom
+thumbnail and manual English captions before submission. The rendered MP4 is
+intentionally not committed to git.
 
 ## Evidence links judges should see
 
