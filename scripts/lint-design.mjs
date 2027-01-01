@@ -215,6 +215,7 @@ const VERDICT_COLOR_ALLOW_PATHS = [
   /^components\/arena\//, // night-mode arena primitives
   /^components\/landing\//, // night-themed hero surfaces
   /^components\/steward\//, // phase indicators (verdict-adjacent)
+  /^components\/retry\//, // payment-memory ledger, stamps, and decision causes
 ];
 const VERDICT_COLOR_ALLOW_FILES = new Set([
   // Verdict primitives (paper mode)

@@ -10,6 +10,7 @@ import { ArenaVerdict } from "@/components/arena/ArenaVerdict";
 import { Rule } from "@/components/Rule";
 import { StyleguideInteractions } from "@/components/StyleguideInteractions";
 import { addresses, network, readAgentId } from "@/lib/chain";
+import { retryExperimentData } from "@/lib/invoice-example";
 import type { JudgeResponse } from "@/lib/arena/scenario";
 
 const SAMPLE_WALLET: Address = "0xd21a4c7ab1a52a2Ab48A6f0271984d5c3D4027Ec";
@@ -106,6 +107,7 @@ export default async function StyleguidePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await searchParams;
+  const { trace: retryTrace } = await retryExperimentData();
   return (
     <main className="route-shell max-w-3xl">
       <header className="route-header text-xs text-ink-quiet">
@@ -477,12 +479,12 @@ export default async function StyleguidePage({
             <code className="font-mono text-ink"> text-ink-soft</code>,
             <code className="font-mono text-ink"> text-ink-quiet</code>,
             <code className="font-mono text-ink"> text-terra</code>, and
-            <code className="font-mono text-ink"> text-progress</code> are used. The
-            verdict colors stay reserved for the wedges that earn them.
+            <code className="font-mono text-ink"> text-progress</code> are used.
+            The verdict colors stay reserved for the wedges that earn them.
           </p>
         </section>
 
-        <StyleguideInteractions />
+        <StyleguideInteractions retryTrace={retryTrace} />
       </div>
 
       <footer className="mt-20 border-t border-rule pt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">

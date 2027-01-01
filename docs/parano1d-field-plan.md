@@ -305,3 +305,22 @@ For the first public slice, express this as the `/parano1d` challenge:
    funding artifact, call/receipt, bypass outcome and recovery state;
 7. link the existing incident scenarios as attack cards rather than hiding them
    behind documentation language.
+
+### January 1: first fruition slice implemented
+
+The `/parano1d` hero is now a controller-backed tactile retry desk rather than
+a static explanation. The visitor sends the first INV-42 payment, loses the
+confirmation, pulls or presses the second copy, sees it held before submission,
+then resolves the original through the paid or failed fixture branch. The desk
+keeps submissions, commitment, attempt state and the controlling controller
+check visible. The result ticket is textual and explicitly says the replay is a
+fixture with no money movement.
+
+Validation for the slice is remote, not local to the constrained Mac: full
+TypeScript tests, web production build, `lint-design`, keyboard operation,
+reduced-motion operation, 390px overflow check, pointer-drag activation and
+browser smoke. The public evidence pack remains schema
+`ligis.payment-memory-evidence/v0` with hash
+`98b22a792204a019ca88aa9ef2c9671604230d9bff3faa219679ca27a41219b0`; the four
+Parano1d chain artifacts remain pending/unknown. The next frontend slice is the
+Evidence Suitcase, not a broader dashboard.

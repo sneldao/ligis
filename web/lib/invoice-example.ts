@@ -6,6 +6,11 @@ import {
   type Decision,
   type PaymentRequest,
 } from "@ligis/procurement";
+import {
+  createRetryTrace,
+  type RetryRunInput,
+  type RetryTrace,
+} from "./retry-trace";
 
 /**
  * A deterministic replay of the existing procurement fixture: one order, one
@@ -72,6 +77,10 @@ function decisionEvidence(decision: Decision) {
   };
 }
 
+function snapshot<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 async function run(outcome: "PAID" | "FAILED") {
   const { ledger, rail, executor, supplier, request, totals } =
     await createInvoiceFixture();
@@ -79,10 +88,13 @@ async function run(outcome: "PAID" | "FAILED") {
   const first = await executor.pay(request);
   if (first.decision.verdict !== "GO" || first.attempt?.state !== "UNKNOWN")
     throw Error("Expected an ambiguous fixture transfer");
+  const firstSnapshot = snapshot(first);
   const retry = await executor.pay(request);
   const original = await ledger.getAttempt(first.attempt.attemptId);
+  if (!original) throw Error("Expected the original fixture attempt");
+  const originalAfterRetry = snapshot(original);
   if (
-    !original?.transferId ||
+    !original.transferId ||
     original.state !== "IN_FLIGHT" ||
     retry.decision.verdict !== "STOP" ||
     !retry.decision.checks.some(
@@ -99,6 +111,7 @@ async function run(outcome: "PAID" | "FAILED") {
   await rail.transition(original.transferId, "SENT");
   await rail.transition(original.transferId, outcome);
   const settled = await executor.reconcile(original.attemptId);
+  const settledOriginal = snapshot(settled);
   const checked = { ...(await totals()), state: settled.state };
   const next = await executor.pay(request);
   if (outcome === "FAILED" && next.attempt?.state !== "IN_FLIGHT")
@@ -115,6 +128,28 @@ async function run(outcome: "PAID" | "FAILED") {
     verdict: next.decision.verdict,
     linked: next.attempt?.replaces === original.attemptId,
   };
+  const raw: RetryRunInput = {
+    outcome,
+    first: firstSnapshot,
+    retry: snapshot(retry),
+    originalAfterRetry,
+    settledOriginal,
+    next: snapshot(next),
+    totals: {
+      pending: {
+        submissions: pending.submissions,
+        committed: pending.committed,
+      },
+      afterResolution: {
+        submissions: checked.submissions,
+        committed: checked.committed,
+      },
+      final: {
+        submissions: reviewed.submissions,
+        committed: reviewed.committed,
+      },
+    },
+  };
   return {
     supplier: supplier.name,
     orderId: request.orderId,
@@ -128,10 +163,11 @@ async function run(outcome: "PAID" | "FAILED") {
       unresolvedRetry: decisionEvidence(retry.decision),
       afterSettlement: decisionEvidence(next.decision),
     },
+    raw,
   };
 }
 
-export async function invoiceExample() {
+async function runBoth() {
   const [paid, failed] = await Promise.all([run("PAID"), run("FAILED")]);
   if (
     paid.checked.state !== "PAID" ||
@@ -144,11 +180,44 @@ export async function invoiceExample() {
     failed.reviewed.submissions !== 2
   )
     throw Error("Unexpected fixture outcome");
+  return { paid, failed };
+}
+
+function summarizeRuns({ paid, failed }: Awaited<ReturnType<typeof runBoth>>) {
+  const { raw: _paidRaw, ...paidSummary } = paid;
   return {
-    ...paid,
+    ...paidSummary,
     evidence: { paid: paid.evidence, failed: failed.evidence },
     failed: failed.checked,
     replacement: failed.reviewed,
+  };
+}
+
+export async function invoiceExample() {
+  return summarizeRuns(await runBoth());
+}
+
+/** Public example plus the full check-level replay used by the retry desk. */
+export async function retryExperimentData(): Promise<{
+  example: InvoiceExample;
+  trace: RetryTrace;
+}> {
+  const runs = await runBoth();
+  const { paid, failed } = runs;
+  return {
+    example: summarizeRuns(runs),
+    trace: createRetryTrace({
+      paid: paid.raw,
+      failed: failed.raw,
+      subject: {
+        supplier: paid.supplier,
+        orderId: paid.orderId,
+        invoiceRef: paid.invoiceRef,
+        amount: paid.amount,
+        currency: "USD",
+        purpose: "Market data feed",
+      },
+    }),
   };
 }
 

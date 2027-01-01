@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Disclosure } from "@/components/Disclosure";
 import { TaskHeading } from "@/components/TaskHeading";
-import { invoiceExample } from "@/lib/invoice-example";
+import { RetryExperiment } from "@/components/retry/RetryExperiment";
+import { retryExperimentData } from "@/lib/invoice-example";
 import { buildPaymentMemoryPack } from "@/lib/payment-memory-pack";
 import { scenarios } from "@/lib/payment-scenarios";
 
@@ -11,14 +12,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Can you pay INV-42 twice?",
   description:
-    "Payment memory for agents, backed by a hard Parano1d boundary. One invoice. One payment. Evidence anyone can check.",
+    "Payment memory for agents, with the funded Parano1d boundary still to be proved. One invoice. One payment. Evidence anyone can check.",
 };
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
 
 const truthStyles: Record<string, string> = {
   "chain-verified": "border-terra text-terra",
@@ -48,14 +43,14 @@ const attackSlugs = [
 ] as const;
 
 export default async function Parano1dPage() {
-  const example = await invoiceExample();
+  const { example, trace } = await retryExperimentData();
   const pack = buildPaymentMemoryPack(example);
   const attacks = attackSlugs
     .map((slug) => scenarios.find((s) => s.slug === slug))
     .filter((s) => s !== undefined);
 
   return (
-    <main className="route-shell max-w-4xl">
+    <main className="route-shell max-w-5xl">
       <div className="field-texture" aria-hidden />
       <div className="field-fog" aria-hidden />
       <header className="route-header text-xs">
@@ -67,104 +62,15 @@ export default async function Parano1dPage() {
         lead="Can you pay"
         accent="INV-42 twice?"
         kind="terms"
-        description="One invoice. One payment. Evidence anyone can check."
+        description="Send the first payment, lose the confirmation, then pull the second copy. Ligis remembers what the first attempt still means."
       />
 
-      <section className="mt-10 border-y border-rule py-6">
-        <p className="max-w-2xl font-serif text-xl leading-snug text-ink sm:text-2xl">
-          Payment memory for agents, backed by a hard chain boundary.
-        </p>
-        <p className="mt-3 max-w-xl text-base leading-snug text-ink-soft">
-          A budget bounds the loss. Ligis decides whether the invoice is still
-          owed. Parano1d will independently bound what the agent can spend.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/scenarios/timeout"
-            className="inline-flex min-h-11 items-center border border-ink px-4 text-sm font-medium text-ink transition-colors hover:border-terra hover:text-terra focus-visible:outline-terra"
-          >
-            Try the timeout attack
-          </Link>
-          <a
-            href="/api/parano1d/evidence-pack"
-            className="inline-flex min-h-11 items-center border border-rule px-4 text-sm text-ink-soft transition-colors hover:border-ink hover:text-terra focus-visible:outline-terra"
-          >
-            Inspect the evidence pack JSON
-          </a>
-        </div>
-        <p className="mt-4 max-w-xl font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-quiet">
-          Current state: controller replay only · simulated payment rail · no
-          NOID spent · no chain receipt yet
-        </p>
-      </section>
+      <p className="mt-6 max-w-2xl font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-quiet">
+        Payment-memory fixture: working · funded Parano1d boundary: still to be
+        proved · simulated rail · no money moves
+      </p>
 
-      <section className="mt-14">
-        <p className="eyebrow">Payment memory</p>
-        <h2 className="mt-3 font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
-          The agent forgets the first attempt. Ligis does not.
-        </h2>
-        <div className="mt-8 grid gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
-          <div className="bg-paper p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
-              01 · First request
-            </p>
-            <p className="mt-3 font-serif text-xl leading-snug text-ink">GO</p>
-            <p className="mt-2 text-sm leading-snug text-ink-soft">
-              Supplier, destination and amount match. One transfer is submitted.
-            </p>
-            <p className="mt-4 font-mono text-xs tabular text-ink">
-              {example.pending.submissions} submission ·{" "}
-              {usd.format(example.pending.committed)} committed
-            </p>
-          </div>
-          <div className="bg-paper p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
-              02 · Confirmation missing
-            </p>
-            <p className="mt-3 font-serif text-xl leading-snug text-terra">
-              WAIT
-            </p>
-            <p className="mt-2 text-sm leading-snug text-ink-soft">
-              A fresh request for the same invoice is blocked while the original
-              remains unresolved.
-            </p>
-            <p className="mt-4 font-mono text-xs tabular text-ink">
-              still {example.pending.submissions} submission
-            </p>
-          </div>
-          <div className="bg-paper p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
-              03 · Original paid
-            </p>
-            <p className="mt-3 font-serif text-xl leading-snug text-ink">
-              STOP
-            </p>
-            <p className="mt-2 text-sm leading-snug text-ink-soft">
-              The invoice is already paid. A copied email is not a new
-              obligation.
-            </p>
-            <p className="mt-4 font-mono text-xs tabular text-ink">
-              {example.reviewed.submissions} submission total
-            </p>
-          </div>
-          <div className="bg-paper p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-quiet">
-              04 · Confirmed failure
-            </p>
-            <p className="mt-3 font-serif text-xl leading-snug text-ink">
-              Recheck
-            </p>
-            <p className="mt-2 text-sm leading-snug text-ink-soft">
-              The commitment is released only after decisive failure. A linked
-              replacement may then be submitted.
-            </p>
-            <p className="mt-4 font-mono text-xs tabular text-ink">
-              {example.replacement.submissions} submissions · linked:{" "}
-              {String(example.replacement.linked)}
-            </p>
-          </div>
-        </div>
-      </section>
+      <RetryExperiment trace={trace} />
 
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">

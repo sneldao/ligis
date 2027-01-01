@@ -272,6 +272,15 @@ describe("ambiguous transfer (timeout → reconcile → fail → replace)", () =
     const res2 = await executor.pay(request());
     assert.equal(res2.decision.verdict, "STOP");
     assert.match(res2.decision.reason, /prior attempt unresolved/);
+    assert.equal(res2.executed, false);
+    assert.equal(res2.attempt, undefined);
+
+    const repeated = await executor.pay(request());
+    assert.equal(repeated.decision.verdict, "STOP");
+    assert.equal(repeated.executed, false);
+    assert.equal(repeated.attempt, undefined);
+    assert.equal(rail.createCalls, 1);
+
     const attempt1 = await ledger.getAttempt(res1.attempt!.attemptId);
     assert.equal(attempt1!.state, "IN_FLIGHT");
     assert.ok(attempt1!.transferId);

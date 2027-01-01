@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { HeroCtaCounter } from "@/components/landing/HeroCtaCounter";
 import { InvoiceArt } from "@/components/landing/InvoiceArt";
@@ -141,6 +142,15 @@ export function HeroWire({ example: e }: { example: InvoiceExample }) {
             </button>
           ) : null}
         </div>
+
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-fog-quiet">
+          <Link
+            href="/parano1d"
+            className="inline-flex min-h-11 items-center text-fog underline decoration-terra decoration-2 underline-offset-8 transition-colors hover:text-terra-soft"
+          >
+            Try the INV-42 retry desk →
+          </Link>
+        </p>
 
         <details className="group mt-5 max-w-[25rem] border-t border-night-rule">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-sans text-base font-medium text-fog-quiet transition-colors marker:hidden hover:text-fog">

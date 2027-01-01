@@ -42,6 +42,10 @@ describe("payment memory evidence pack", () => {
     const second = buildPaymentMemoryPack(await invoiceExample());
     assert.equal(first.generatedAt, second.generatedAt);
     assert.equal(first.packHash, second.packHash);
+    assert.equal(
+      first.packHash,
+      "98b22a792204a019ca88aa9ef2c9671604230d9bff3faa219679ca27a41219b0",
+    );
   });
 
   it("exposes decision evidence hashes for reproduction", async () => {

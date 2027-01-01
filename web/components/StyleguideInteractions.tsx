@@ -6,14 +6,42 @@ import { GateStates } from "@/components/GateStates";
 import { LiveDot } from "@/components/LiveDot";
 import { Rule } from "@/components/Rule";
 import { SituationCast } from "@/components/SituationCast";
+import { AttemptLedger } from "@/components/retry/AttemptLedger";
+import { DecisionCause } from "@/components/retry/DecisionCause";
+import { ExperimentShare } from "@/components/retry/ExperimentShare";
+import { PayableInvoice } from "@/components/retry/PayableInvoice";
+import { RetryTab } from "@/components/retry/RetryTab";
 import { PHAROS_ATLANTIC } from "@/lib/network";
+import type { RetryTrace } from "@/lib/retry-trace";
 
 /**
  * Interactive styleguide specimens — the delight primitives that page
  * authors must compose from, not reinvent.
  */
-export function StyleguideInteractions() {
+export function StyleguideInteractions({
+  retryTrace,
+}: {
+  retryTrace: RetryTrace;
+}) {
   const [synced, setSynced] = useState(false);
+  const [retryPulled, setRetryPulled] = useState(false);
+  const retryDecision = retryTrace.unresolved.retry.decision;
+  const retryEntries = [
+    {
+      id: "original",
+      label: "Original transfer submitted",
+      state: "IN_FLIGHT",
+      tone: "progress" as const,
+      detail: retryTrace.unresolved.original.attempt?.requestId,
+    },
+    {
+      id: "retry",
+      label: "Second copy evaluated",
+      state: "STOP",
+      tone: "loss" as const,
+      detail: retryDecision.reason,
+    },
+  ];
 
   return (
     <div className="space-y-20">
@@ -53,7 +81,63 @@ export function StyleguideInteractions() {
 
       <section className="space-y-6">
         <header className="flex items-baseline justify-between">
-          <p className="eyebrow">10 · Live chrome</p>
+          <p className="eyebrow">10 · Payment memory desk</p>
+          <span className="font-mono text-xs text-ink-quiet">
+            paper · stamp · ledger · cause
+          </span>
+        </header>
+        <Rule />
+        <p className="max-w-prose font-serif text-sm leading-relaxed text-ink-soft">
+          The retry desk makes payment memory physical without shadows or a
+          browser-side payment engine.{" "}
+          <code className="font-mono text-ink">PayableInvoice</code> is layered
+          square paper; <code className="font-mono text-ink">RetryTab</code> is
+          always a native button with optional bounded drag;{" "}
+          <code className="font-mono text-ink">AttemptLedger</code> and{" "}
+          <code className="font-mono text-ink">DecisionCause</code> render the
+          controller replay. The full composition lives on /parano1d.
+        </p>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="min-w-0">
+            <RetryTab
+              label={retryPulled ? "Copy held" : "Pay again"}
+              disabled={retryPulled}
+              onRetry={() => setRetryPulled(true)}
+            >
+              <PayableInvoice
+                supplier={retryTrace.subject.supplier}
+                orderId={retryTrace.subject.orderId}
+                invoiceRef={retryTrace.subject.invoiceRef}
+                amount={retryTrace.subject.amount}
+                variant="duplicate"
+                stamp={retryPulled ? "WAIT" : undefined}
+                stampTone="ceremony"
+                stateNote="same invoice reference · same destination"
+              />
+            </RetryTab>
+            <ExperimentShare
+              result="I tried to pay INV-42 twice. Ligis stopped the duplicate."
+              detail="1 submission · $1,200 committed · invoice closed"
+            />
+          </div>
+          <div className="min-w-0 space-y-8">
+            <AttemptLedger
+              entries={retryEntries}
+              submissions={retryTrace.unresolved.totals.submissions}
+              committed={retryTrace.unresolved.totals.committed}
+            />
+            <DecisionCause
+              decision={retryDecision}
+              focusCheckId="prior-attempt"
+              context="The retry was evaluated before it could reach the rail."
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-6">
+        <header className="flex items-baseline justify-between">
+          <p className="eyebrow">11 · Live chrome</p>
           <span className="font-mono text-xs text-ink-quiet">
             LiveDot · ChainBadge · sync-flash
           </span>
