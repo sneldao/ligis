@@ -29,151 +29,151 @@ There is one concrete reference limitation: the Scrollaroids article ID encounte
 The useful lesson is selective. Many of the newest Codrops pieces are shader, WebGPU, cloth, or long-scroll spectacle. Their best qualities are rhythm, object presence, and spatial relationships—not an instruction to ship Three.js. For Ligis, adapt bounded drag, physical continuity, carefully staged proof reveal, and honest microinteraction state. Reject mandatory choreography, cursor theatre, and effect stacks that conceal the payment state.
 Complexity is relative implementation complexity, S / M / L, not a two-week time estimate.
 Reference and direct links
-	
+
 Exact technique worth adapting
-	
+
 Ligis fit and restraint
-	
+
 Complexity
-	
+
 Performance / accessibility risk; what not to copy
 
 
-1. Playful Interaction for Draggable Elements — 
-article, 
-demo, 
+1. Playful Interaction for Draggable Elements —
+article,
+demo,
 source
-	
+
 Distance-linked scale, rotation and child translation; spring return within bounds versus dismissal outside them.
-	
+
 Best match for the retry tab: one bounded object moves, its paper shadow and attached duplicate lag slightly, then state commits. Pulling retries; it never confirms a payment.
-	
+
 M
-	
+
 Many per-move style writes and reads; invisible full-surface handle; pointer-only dismissal; div dialog semantics and focus handling. Do not copy: drag-to-dismiss, free rotation, invisible hit targets, or removed focus outlines.
 
 
-2. Draggable Menu with Image Grid Previews — 
-article, 
-demo, 
+2. Draggable Menu with Image Grid Previews —
+article,
+demo,
 source
-	
+
 Axis-constrained preview and transition from scattered to orderly composition; selection moves the next object into place.
-	
+
 The evidence desk can go from spread-out documents to one tidy proof stack. A scenario strip can preview the next investigation, with explicit Next/Open controls.
-	
+
 M
-	
+
 Perpetual RAF, background-image preload dependency, decorative anchors, unlabeled back navigation. Do not copy: dozens of preview images or replacing readable links with custom cursor actions.
 
 
-3. Image Dragging Effects — 
-article, 
-demo, 
+3. Image Dragging Effects —
+article,
+demo,
 source
-	
+
 Outer translated/scaled surface and inner cropped image with its own parallax; lerped position and scale.
-	
+
 One invoice front can reveal the original order beneath it when pulled. The revealed field is useful, not just a visual texture.
-	
+
 M
-	
+
 Perpetual RAF per object; some demos multiply trails and blur work. Do not copy: image trails, dozens of draggables, or hiding required evidence inside a parallax image.
 
 
-4. On-Scroll SVG Mask Transitions — 
-article, 
-demo, 
+4. On-Scroll SVG Mask Transitions —
+article,
+demo,
 source
-	
+
 Coordinated SVG mask bands reveal successive image surfaces within a sticky chapter.
-	
+
 A restrained paper-strip wipe can move one evidence region from the original order to the decision slip. Use one meaningful reveal, not a full-screen effect.
-	
+
 L
-	
+
 Hundreds of rects, multiple full-screen masked layers, scrubbed long sticky section; source lacks a reduced-motion branch. Do not copy: scroll hijacking, complex masks for normal route changes, or text hidden inside images.
 
 
-5. Scrollaroids — 
-hub entry, 
-demo, 
+5. Scrollaroids —
+hub entry,
+demo,
 CodePen source
-	
+
 Fixed SVG camera; an invisible focal point follows motion paths while inverse pan and rotation/scale change the view.
-	
+
 Only as an optional focal-point idea for a receipt hotspot: move attention from amount to attempt to exception. The transaction view must remain readable without the camera.
-	
+
 L
-	
+
 Fixed full-screen SVG, mandatory snap, raster backdrop, invisible focal semantics. Do not copy: scroll-locking the evidence or making the camera the only way to understand state. The article mapping is faulty; see the limitation above.
 
 
-6. Sticky Grid Scroll — 
-article, 
-demo, 
+6. Sticky Grid Scroll —
+article,
+demo,
 source
-	
+
 Alternating column reveal, scale and separation, then a final readable content state within a sticky grid.
-	
+
 A short invoice → retry cause → evidence suitcase assembly can make three related parts feel like one object system. The ledger remains visible throughout.
-	
+
 L
-	
+
 Long sticky region, scrollbar suppression, opacity-zero content that stays focusable, aggressive zoom, preload gates. Do not copy: the scale factor or the requirement to scroll to unlock actions.
 
 
-7. Gooey Search Interaction with Framer Motion and React — 
-article, 
-demo, 
+7. Gooey Search Interaction with Framer Motion and React —
+article,
+demo,
 source
-	
+
 SVG blur/color-matrix/composite creates a connective goo effect; Framer Motion animates the container and result pills.
-	
+
 At most, an optional low-frequency transition between evidence scopes. A native button group is probably better.
-	
+
 M
-	
+
 GPU filters and blur text, filter fallbacks, pointer-only div button, incomplete listbox semantics, artificial delay. Do not copy: goo around money, search-driven critical decisions, or decorative delay.
 
 
-8. Morphing Play/Pause — 
-hub, 
+8. Morphing Play/Pause —
+hub,
 demo/source
-	
+
 Semantic button with two SVG states morphing between play/pause; a single object changes its meaning.
-	
+
 A replay/pause icon can morph with a stable accessible label when replaying the short demo. It communicates control, not success.
-	
+
 S
-	
+
 GSAP MorphSVG is a paid-plugin dependency; global click confetti; incomplete state announcement. Do not copy: confetti, click bombs, or animation as the only state feedback.
 
 
-9. Sketch022 — SVG Path Page Transition Horizontal — 
-hub page, 
-demo, 
+9. Sketch022 — SVG Path Page Transition Horizontal —
+hub page,
+demo,
 source
-	
+
 Two stacked panels plus a full-viewport SVG path morph; swap while covered, then uncover.
-	
+
 Only a very short local invoice-to-evidence handoff, sharing the same paper identity. Keep routes normal.
-	
+
 M
-	
+
 Scroll lock, hidden focusable buttons, approximately 2.15-second transition, no reduced-motion branch. Do not copy: full-viewport wipe between every route, delayed content, or focus disappearing under the panel.
 
 
-10. Custom Slider with GSAP — 
-hub, 
+10. Custom Slider with GSAP —
+hub,
 demo/source
-	
+
 Draggable/inertia proxy maps horizontal movement to looping timeline progress; labels and Prev/Next controls.
-	
+
 Borrow the scrubbable evidence timeline, not the physics stack. Native range input and explicit stage buttons let visitors revisit the first attempt, missing confirmation, retry, and resolution.
-	
+
 M
-	
+
 Inertia/paid plugins, looping slides, pointer-only slide access, hover-only captions, mislabeled navigation, absent reduced motion. Do not copy: endless looping of payment state or a slider that changes only pictures.
 What this library actually contributes
 The first three references are useful because a small DOM object can have weight, inertia, and memory. The newer scroll and SVG work is useful because sequence matters. For Ligis, the right object is an invoice with a payment history, not an image to show off. The right sequence is a payment state with a cause, not a destination to reach through scroll.
@@ -219,65 +219,65 @@ Make time controllable without hijacking scroll
 Add a small payment-time strip below the invoice: Original sent 00:00 · Retry 00:04 · Resolution 00:07. It is a native range input when used for review, not a scroll-scrubbed page. Buttons provide the same choices. The time markers map to actual fixture event positions, not fictional minutes of network performance.
 The states are concrete:
 Time / stage
-	
+
 Payment memory question
-	
+
 Visible outcome
-	
+
 What must remain readable
 
 
 Original sent
-	
+
 Was a transfer submitted?
-	
+
 One request; attempt IN_FLIGHT; commitment held
-	
+
 Request ID, amount, submitted count, uncertain confirmation
 
 
 Confirmation missing
-	
+
 Is a second send safe?
-	
+
 UNKNOWN; original unresolved
-	
+
 “Missing confirmation is not failure”
 
 
 Retry requested
-	
+
 Does the same invoice bypass memory?
-	
+
 R2 decision STOP; no additional submission
-	
+
 Prior-attempt check and held total
 
 
 Reconcile original
-	
+
 What does the original actually say?
-	
+
 PAID or definitively FAILED, depending on the fixture branch
-	
+
 Source of the new state; this is a fixture replay, not a live settlement query
 
 
 After PAID
-	
+
 Is the invoice still payable?
-	
+
 R3 duplicate STOP; one submission remains
-	
+
 Original PAID and duplicate rejection are different facts
 
 
 After FAILED
-	
+
 May a replacement be tried?
-	
+
 Commitment released, R3 fresh checks GO, linked replacement pending
-	
+
 Two submissions total, and the original attempt it replaces
 R2 was a request, not a submission. This distinction matters. Ligis must display request ordinals, submitted-attempt count, and final commitment separately. Otherwise “attempt 2” can accidentally imply “paid twice.”
 The fixture does not expose a fully interactive live payment console. The first slice should offer two truthful branches, Run the paid replay and Run the failed replay, each generated through the existing controller. Those buttons select known deterministic scenarios; they are not “mark this transfer paid” production controls. Label that context once at the experiment entrance and in the evidence drawer.
@@ -322,47 +322,47 @@ Stamped, solid outline: artifact present and inspectable. The stamp says OP or t
 Dashed, folded edge: missing or unknown; next proof required.
 Four reader-facing levels can organize the pack without pretending to upgrade it:
 Level
-	
+
 What exists now
-	
+
 What it lets the person claim
-	
+
 What it does not prove
 
 
 Controller fixture
-	
+
 Order/invoice, attempt memory, linked failure/replacement
-	
+
 The current procurement controller produces these decisions under deterministic local inputs
-	
+
 A real provider paid, failed, or was queried successfully
 
 
 Reproducible operator evidence
-	
+
 Canonical pack, artifact references, test descriptions
-	
+
 This published bundle is internally hash-consistent and can be reproduced from the fixture
-	
+
 Independent operator honesty or funded chain execution
 
 
 Chain execution
-	
+
 Pending: no funded opening or call receipt
-	
+
 Nothing yet about this public funded run
-	
+
 A real transaction, hard boundary, or provider behavior
 
 
 Hard boundary / recovery
-	
+
 Pending: bypass and recovery artifacts unknown
-	
+
 Nothing yet about a funded bypass or owner recovery
-	
+
 Any real refusal, recovery, or authority enforcement
 The live-node schema probe is evidence of a read-only adapter probe, not a funded opening. The scripted lifecycle rehearsal is evidence that mock lifecycle code exists, not that a funded lifecycle ran. Their labels and summaries must remain specific. Do not collapse them into “chain tested.”
 The receipt verifier must lead with the current honest summary:
@@ -386,30 +386,30 @@ D. Scenario index and detail: an investigation cabinet, not nine questions
 Keep the existing /scenarios/late-failure, /scenarios/timeout, and /scenarios/conflicting-records URLs. At the top, make the three controller experiments dominant: three paper files with one-line failure stories, payment-state tags and direct Open buttons. They share a flat, editorial cabinet layout with enough whitespace to compare; no drag-only horizontal strip.
 Suggested labels:
 Experiment
-	
+
 Index copy
-	
+
 Detail starting point
 
 
 Late failure
-	
+
 “The payment failed after we’d already reconciled it.”
-	
+
 Show the new status observation and the fact that its timing changes the recovery branch
 
 
 Timeout
-	
+
 “The confirmation went missing. Does that mean failure?”
-	
+
 Start the same invoice at the unresolved attempt; make no new transfer
 
 
 Conflicting records
-	
+
 “Two records. One obligation.”
-	
+
 Compare the two source claims before choosing a payment action; do not imply a single chain receipt settles business truth
 This is a recommendation to check the three controller fixtures actually cover these interactions before presenting them as equivalent playable demos. They already have tested controller paths; if a detail lacks the action-level state, keep it an explanatory case until it earns the playable label. Do not imply all nine policy examples have been tested against providers.
 Below a clear divider, show Policy questions. These are smaller editorial entries with a “Proposed rule only” stamp. They link to their source material where available. Their answer should be policy reasoning, not a fabricated controller result. The current policy disclosure already says the right thing; retain that language and make it more prominent than the quiz-like A/B interaction.
@@ -422,30 +422,30 @@ E. Evidence sharing: one invoice, not the whole business
 The share experience starts from a Share ticket attached to the experiment result, not a separate social landing page. It offers Copy my result, Share a scoped invoice file, and Open the full audit file. Do not pre-check all fields.
 Three scopes are enough:
 Scope
-	
+
 Appropriate projection
-	
+
 Keep out of the initial projection
 
 
 Supplier
-	
+
 Invoice reference, obligation amount, reason for hold, next action
-	
+
 Internal budgets, other suppliers, other requests, private agent notes
 
 
 Finance
-	
+
 Invoice/order reference, approved amount, original/retry status, commitment, replacement relation
-	
+
 Unrelated transaction history and internal documents
 
 
 Auditor
-	
+
 Relevant order/invoice terms, decision references, artifact list, truth labels, limitations
-	
+
 Unrelated records; retain full artifact access through a separate explicit audit-file action
 These are content scopes, not cryptographic confidential-sharing guarantees. Build a small new server-side share projection from an allowlist. The current full pack can remain the source of artifact references; the shared JSON should contain a stable share-schema version and the original pack hash/reference, but not the full pack plus visually hidden fields.
 If the full pack is public, hiding it in the client would leak the evidence. If a future funded transaction puts business metadata publicly on-chain, a redacted UI cannot make that metadata private. State that limitation once in the share drawer. Do not use base64, vague “encrypted” labels, or blur as substitutes for privacy.
@@ -535,94 +535,94 @@ Color and texture
 Keep the existing warm palette. Use paper, paper-deep, ink, ink-soft, ink-quiet, rule, terra, sage, revoke, sky, night, signal. Do not introduce a second arbitrary design language.
 Suggested meanings:
 Role
-	
+
 Treatment
 
 
 Attention / blocked retry
-	
+
 Terracotta stamp and underline; label WAIT or STOP, not “error” by default
 
 
 Informational / inspect
-	
+
 Ink and sky-blue tab lines; clear action hierarchy
 
 
 Positive outcome
-	
+
 Actual PAID state; do not give green to every fixture “present” artifact
 
 
 Verified chain fact
-	
+
 Distinct external-proof mark, with source and receipt available; never a global green status
 
 
 Missing / unknown
-	
+
 Dashed graphite outline, gap count, readable explanation
 
 
 Boundary
-	
+
 A separate sealed pocket/rail with its own source, not the invoice's green border
 The current sage role can support an actual settled/positive state where appropriate, but presence is not success. Do not style operator-attested or hash-consistent with the same success treatment as chain-verified. Use symbol, pattern and words alongside color.
 Use a small halftone/paper texture on the backdrop if it helps depth; no continuous noise shader. Shadows should follow the paper metaphor: one or two physical layers, not floating SaaS cards. Keep the fold and envelope construction; avoid visually hiding important fields behind a flap by default.
 Motion language
 Event
-	
+
 Target motion
-	
+
 Constraint
 
 
 Hover / focus / press
-	
+
 120–180ms
-	
+
 No layout movement of evidence on hover
 
 
 Invoice lift
-	
+
 180–280ms
-	
+
 Small reading-plane offset; no scale past 1.03
 
 
 Retry drag
-	
+
 Direct tracking during gesture
-	
+
 Only one draggable object; clamp distance
 
 
 Retry release / stamp
-	
+
 280–420ms
-	
+
 Clear state change; restrained return, no celebratory bounce
 
 
 Suitcase tab / panel
-	
+
 180–260ms
-	
+
 Focus stays logical; no full-screen wipe
 
 
 Evidence cause highlight
-	
+
 240–360ms
-	
+
 Highlight actual check; do not animate every ledger cell
 
 
 Replay icon
-	
+
 160ms
-	
+
 Stable accessible label; optional only
 Do not make the drag commit on a long distance or an invisible full-screen zone. Let a short pull preview the duplicate, and a reachable threshold commit the retry. Do not use inertia to carry the invoice into a new route or critical state. Critical state has no “throw to pay” interaction.
 There is no perpetual RAF on the invoice, no idle floating, no continuous noise, no infinite marquee and no cursor follower. The page should look still when the payment state is still.
@@ -652,92 +652,92 @@ Only consider a spatial object later if it makes a relationship easier to unders
 This assumes the submission/demo target is the end of the next two-week window; exact hackathon deadlines should override the schedule. The goal is one excellent experiment plus credible evidence, not a miniature creative-development agency for every page.
 The work has eight gates. Gate 1 protects truth. Gate 2 protects the memorable interaction. Gate 3 makes the outcome shareable. Gate 4 protects the evidence. Funded chain work has an explicit cutoff so the last days do not become a race against an unavailable rail.
 Gate / working window
-	
+
 Build
-	
+
 Dependency / stop rule
-	
+
 Proof artifact
 
 
 0. D0: inventory and scope
-	
+
 List current controller outputs, pack IDs, public hash, routes and gaps. Choose one canonical experiment. Write the exact outcome copy.
-	
+
 No new chain claims from aspiration. Freeze what is fixture vs funded.
-	
+
 One-page proof inventory and approved result-copy variants
 
 
 1. D0–D2: chain access gate
-	
+
 Establish funded access, responsible contact, credential scope, object/transaction eligibility, receipts and reproduction method. If unavailable, label the funded ladder pending and proceed.
-	
+
 Make the go/no-go decision early. Do not spend the last week discovering the rail cannot be exercised.
-	
+
 Actual access/proof checklist; explicit “funded unavailable” decision if applicable
 
 
 2. D1–D3: controller-backed trap
-	
+
 New trace adapter using the real executor; invoice/retry interaction; persistent ledger; exact PAID/FAILED branches; cause drawer.
-	
+
 No hand-coded payment engine or made-up status timers. Review outcomes and check IDs against controller tests.
-	
+
 Reproducible test transcript, two 20-second recordings, attempt/submission counts
 
 
 3. D2–D4: one coherent entrance and index
-	
+
 Homepage teaser, canonical Parano1d entrance, three-experiment cabinet, detail template, proposed-policy divider.
-	
+
 Reuse the same object and ledger; stop inventing new art for each route.
-	
+
 Mobile and keyboard capture; direct-link test; page hierarchy before/after
 
 
 4. D3–D5: evidence suitcase and verifier
-	
+
 Artifact tabs, real truth labels, proof ladder, local verification, full pack link.
-	
+
 Keep schema and canonical hash unchanged. Verify actual published sample.
-	
+
 Matching SHA-256, readable verifier output, missing-receipt explanation
 
 
 5. D4–D6: scoped share and result tickets
-	
+
 Allowlisted projection, preview, share text, stable URLs, OG image, fallback copy.
-	
+
 Do not ship full-pack-in-a-hidden-field. Use sanitized scenario/result versions.
-	
+
 Leak test, mobile share-card preview, route/OG screenshot
 
 
 6. D7–D9: funded boundary only if gate 1 passed
-	
+
 Actual chain execution adapter, opening/receipt artifacts, direct-bypass experiment; owner recovery only if authority model and evidence are validated.
-	
+
 If no funded evidence, freeze the pending ladder. Do not animate a replacement “funded” experience.
-	
+
 Actual receipt/run artifact with network and hash; otherwise explicit pending statement
 
 
 7. D9–D11: polish, film, independent verification
-	
+
 One performance/accessibility pass; record the real interaction; hackathon cover; demo film; reproduction instructions.
-	
+
 Film the working build before polishing further. A motion capture cannot rescue a missing state.
-	
+
 Recorded live demo, captions, verified pack, cover thumbnail, tester checklist
 
 
 8. D12–D14: freeze and distribute
-	
+
 Fix only comprehension/blocking issues. Update proof inventory. Publish a stable experiment and result links.
-	
+
 No new framework, page or experimental animation stack. Keep release notes truthful.
-	
+
 Frozen build, test results, shareable results, final evidence pack
 Component sequence and dependencies
 Build in this order:
@@ -1075,79 +1075,79 @@ Do not use this recovery copy as a live instruction when the funded action does 
 Demo film: a 2:25 story, with an honest short version
 A 2:15–2:25 film is sufficient. If funded evidence is unavailable, stop the demo after the fixture/share section; do not pad it with architecture slides to make the story feel larger.
 Time
-	
+
 Picture and action
-	
+
 Narration / on-screen proof
 
 
 0:00–0:12
-	
+
 Open the homepage. The invoice, $1,200 amount, original request and UNKNOWN state are visible.
-	
+
 “Your agent started paying an invoice. Then the confirmation disappeared.”
 
 
 0:12–0:28
-	
+
 Send the original fixture transfer. Zoom to the ledger: one submission, commitment held.
-	
+
 “The invoice still looks unpaid. That does not mean the transfer failed.”
 
 
 0:28–0:50
-	
+
 Pull the second invoice copy; the tab snaps back and the WAIT stamp lands. Replay the moment at normal speed, not slow-motion-only.
-	
+
 “Ligis remembers the unresolved original. It holds the retry before another send.”
 
 
 0:50–1:05
-	
+
 Open the reason. Show prior-attempt STOP and the unchanged submission total.
-	
+
 “Request two. No second submission. The controller rejected the retry.”
 
 
 1:05–1:25
-	
+
 Run the PAID fixture branch; show duplicate STOP and one total. Then show the FAILED branch: released commitment, linked replacement pending and two total submissions.
-	
+
 “If the original was paid, stop. If it definitively failed, a linked replacement is a different decision—not a duplicate send.”
 
 
 1:25–1:42
-	
+
 Change the destination/amount in the prepared adversarial case. Show the approved value, requested value and relevant check.
-	
+
 “Ligis checks the obligation too: order, supplier, amount and the unresolved original.”
 
 
 1:42–2:02
-	
+
 Open Evidence Suitcase. Switch Invoice → Decision → Proofs. Verify the real pack; reveal six operator-attested, four unknown and no funded receipt.
-	
+
 “You can inspect the reason and verify this file. Six artifacts are attested. Four are still unknown.”
 
 
 2:02–2:18
-	
+
 Choose Supplier / Finance / Auditor; show field counts; copy result; open the share ticket.
-	
+
 “Share what matters without handing over the whole business. A replay is a replay—not a live payment.”
 
 
 2:18–2:30
-	
+
 Boundary ladder: show real funded proof only if available; otherwise show pending. If authorized, open recovery only in the later demonstration.
-	
+
 “The next proof is the funded boundary and its receipt. Until it exists, Ligis says so.”
 
 
 2:30–2:40
-	
+
 Return to the invoice desk and the share ticket; hold on the title plus a readable state.
-	
+
 “Ligis helps an agent remember what it started—and makes the next payment answerable.”
 For a sub-three-minute cut, this is already enough. If editing gets tight, cut the adversarial control from the film, not the real cause, verifier or scoped share. If the funded demo is unavailable, finish at about 2:05–2:15 with the honest boundary line. Do not show a fake funded receipt just to fill the final forty seconds.
 Use captions, readable amounts and truthful source labels. The demo should not rely on narration alone: a judge should be able to pause at the WAIT stamp, the check result, and the verifier and understand each. Include a persistent small footer when the screen is a fixture. Remove it only when the funded experiment and its evidence actually replace that source.
@@ -1157,41 +1157,41 @@ Agents don't just need to get paid. They need to remember what they already star
 The craft makes that sentence tangible. The invoice stays on the desk. The retry physically fails. The evidence explains why. The gaps remain visible. That is one unforgettable interaction—and it is connected to the product, not pasted onto it.
 Selected Codrops source index
 1.
-Playful Interaction for Draggable Elements · 
-demo · 
+Playful Interaction for Draggable Elements ·
+demo ·
 source
 2.
-Draggable Menu with Image Grid Previews · 
-demo · 
+Draggable Menu with Image Grid Previews ·
+demo ·
 source
 3.
-Image Dragging Effects · 
-demo · 
+Image Dragging Effects ·
+demo ·
 source
 4.
-On-Scroll SVG Mask Transitions · 
-demo · 
+On-Scroll SVG Mask Transitions ·
+demo ·
 source
 5.
-Scrollaroids hub entry · 
-demo · 
+Scrollaroids hub entry ·
+demo ·
 CodePen — original article mapping faulty
 6.
-Sticky Grid Scroll · 
-demo · 
+Sticky Grid Scroll ·
+demo ·
 source
 7.
-Gooey Search Interaction with Framer Motion and React · 
-demo · 
+Gooey Search Interaction with Framer Motion and React ·
+demo ·
 source
 8.
-Morphing Play/Pause · 
+Morphing Play/Pause ·
 runtime demo — no dedicated article
 9.
-Sketch022 SVG horizontal page transition · 
-source — hub 
+Sketch022 SVG horizontal page transition ·
+source — hub
 archive reference
 10.
-Custom Slider with GSAP · 
+Custom Slider with GSAP ·
 runtime demo — no dedicated article
 Reference audit notes and limitations are saved separately in codrops-notes.md. The design board is a direction, not a funded proof artifact.
