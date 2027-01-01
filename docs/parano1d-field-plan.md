@@ -115,11 +115,15 @@ previewable transaction id.
 | What if the agent skips Ligis?     | Record the exact over-limit outcome and where it occurred. A preview error is not a confirmed chain rejection. An in-limit unauthorized payment may still be possible outside Ligis.                            |
 | Can someone else check the result? | A second operator verifies the exported receipt without the originating UI. Show who can recover the remainder, when, and the real close outcome if performed.                                                  |
 
-## Test-access follow-up draft — approved but not yet sent
+## Test-access follow-up — sent
 
-Preferred recipients: `dev@parano1d.org` with `support@noidium.com` in cc.
-Use the existing thread if available; otherwise use the subject below. Do not
-send a second copy to both places separately.
+Sent January 1, 2027 at 14:51 UTC through Gmail to `dev@parano1d.org` with
+`support@noidium.com` in cc, using the subject and body below. It was sent as
+a new message rather than a reply; a subsequent Gmail search found the earlier
+threads `Which test environment supports a Parano1d contract receipt?`
+(December 26) and `BEYONDQUANTUM: ABI 3 test access and contract lifecycle
+surface` (December 25). Do not send another copy to either recipient unless
+they ask or a further follow-up is explicitly approved.
 
 **Subject:** Follow-up: ABI 3 test access for Ligis
 
