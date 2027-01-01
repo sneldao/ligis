@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { invoiceExample } from "@/lib/invoice-example";
 import { buildPaymentMemoryPack } from "@/lib/payment-memory-pack";
+
+const pythonAvailable =
+  spawnSync("python3", ["--version"], { stdio: "ignore" }).status === 0;
 
 describe("payment memory evidence pack", () => {
   it("marks the current public slice as fixture-only", async () => {
@@ -45,5 +52,85 @@ describe("payment memory evidence pack", () => {
       /^[0-9a-f]{64}$/,
     );
     assert.match(pack.packHash, /^[0-9a-f]{64}$/);
+  });
+
+  it(
+    "passes the independent Python verifier and rejects tampering",
+    { skip: pythonAvailable ? false : "python3 unavailable" },
+    async () => {
+      const pack = buildPaymentMemoryPack(await invoiceExample());
+      const dir = mkdtempSync(join(tmpdir(), "ligis-pack-verify-"));
+      const file = join(dir, "pack.json");
+      writeFileSync(file, `${JSON.stringify(pack, null, 2)}\n`, "utf8");
+      const verifier = join(
+        process.cwd(),
+        "..",
+        "scripts",
+        "verify-payment-memory-pack.py",
+      );
+
+      const ok = spawnSync("python3", [verifier, file, "--json"], {
+        encoding: "utf8",
+      });
+      assert.equal(ok.status, 0, `${ok.stderr}\n${ok.stdout}`);
+      const report = JSON.parse(ok.stdout);
+      assert.equal(report.ok, true);
+      assert.equal(report.computedHash, pack.packHash);
+      assert.deepEqual(
+        report.chainArtifacts.map((a: { id: string }) => a.id),
+        [
+          "parano1d-opening",
+          "parano1d-receipt",
+          "parano1d-bypass",
+          "parano1d-recovery",
+        ],
+      );
+
+      const corrupt = join(dir, "corrupt.json");
+      writeFileSync(
+        corrupt,
+        JSON.stringify({ ...pack, packHash: "0".repeat(64) }),
+        "utf8",
+      );
+      const bad = spawnSync("python3", [verifier, corrupt, "--json"], {
+        encoding: "utf8",
+      });
+      assert.equal(bad.status, 1, `${bad.stderr}\n${bad.stdout}`);
+      const badReport = JSON.parse(bad.stdout);
+      assert.equal(badReport.ok, false);
+      assert.match(badReport.errors.join("\n"), /packHash mismatch/);
+    },
+  );
+
+  it("reproduces and compares the pack through the standalone CLI", async () => {
+    const pack = buildPaymentMemoryPack(await invoiceExample());
+    const dir = mkdtempSync(join(tmpdir(), "ligis-pack-reproduce-"));
+    const expected = join(dir, "public.json");
+    const out = join(dir, "reproduced.json");
+    writeFileSync(expected, `${JSON.stringify(pack, null, 2)}\n`, "utf8");
+    const script = join(
+      process.cwd(),
+      "scripts",
+      "reproduce-payment-memory-pack.ts",
+    );
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--conditions=react-server",
+        "--import",
+        "tsx",
+        script,
+        "--out",
+        out,
+        "--compare",
+        expected,
+        "--expect-hash",
+        pack.packHash,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, `${result.stderr}\n${result.stdout}`);
+    assert.match(result.stdout, /comparison: match/);
+    assert.deepEqual(JSON.parse(readFileSync(out, "utf8")), pack);
   });
 });

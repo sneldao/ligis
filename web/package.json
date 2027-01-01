@@ -13,6 +13,7 @@
     "pretypecheck": "cd .. && pnpm --filter @ligis/zerog --filter @ligis/adapter-zcash --filter @ligis/adapter-genlayer --filter @ligis/circuits-zcash --filter @ligis/procurement --filter @ligis/notte-rail build",
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --import tsx --test test/*.test.ts",
+    "reproduce:payment-memory": "node --conditions=react-server --import tsx scripts/reproduce-payment-memory-pack.ts",
     "demo:zk": "node --conditions=react-server --import tsx scripts/zk-gate-demo.ts"
   },
   "dependencies": {

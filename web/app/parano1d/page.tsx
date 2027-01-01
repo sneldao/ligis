@@ -234,6 +234,40 @@ export default async function Parano1dPage() {
         <p className="mt-4 font-mono text-[11px] leading-relaxed break-all text-ink-quiet">
           pack hash {pack.packHash}
         </p>
+        <div className="mt-6">
+          <Disclosure name="parano1d" title="Reproduce and verify this pack">
+            <p className="max-w-xl text-sm leading-snug text-ink-soft">
+              The Python verifier does not import Ligis code. It checks the v0
+              schema invariants, recomputes the canonical pack hash and prints
+              which chain artifacts remain pending. The Node command reruns the
+              deterministic payment-memory fixture and compares it with the
+              public pack.
+            </p>
+            <pre className="mt-4 overflow-x-auto border border-rule p-3 font-mono text-[11px] leading-relaxed text-ink-soft">
+              {`curl -fsSL https://ligis.vercel.app/api/parano1d/evidence-pack -o /tmp/ligis-public-pack.json
+python3 scripts/verify-payment-memory-pack.py /tmp/ligis-public-pack.json
+
+pnpm install --frozen-lockfile
+pnpm --filter @ligis/procurement build
+cd web
+node --conditions=react-server --import tsx scripts/reproduce-payment-memory-pack.ts \
+  --out /tmp/ligis-reproduced-pack.json \
+  --compare /tmp/ligis-public-pack.json`}
+            </pre>
+            <p className="mt-4 max-w-xl text-sm leading-snug text-ink-soft">
+              A matching pack is hash-consistent operator evidence. It is not
+              proof that a NOID payment happened; the chain artifact slots above
+              remain pending until a funded object receipt can be independently
+              verified.
+            </p>
+            <a
+              href="https://github.com/sneldao/ligis/blob/main/docs/parano1d-field-plan.md#proof-a-stranger-can-check"
+              className="mt-3 inline-flex min-h-11 items-center text-sm text-terra underline decoration-terra/40 decoration-1 underline-offset-4 hover:decoration-terra"
+            >
+              Full verification notes ↗
+            </a>
+          </Disclosure>
+        </div>
       </section>
 
       <section className="mt-16">

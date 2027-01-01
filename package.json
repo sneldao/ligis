@@ -70,7 +70,9 @@
     "connect:holiday-hacks:airwallex": "tsx scripts/holiday-hacks-connect-airwallex.ts",
     "discover:holiday-hacks:airwallex-beneficiary": "tsx scripts/holiday-hacks-discover-airwallex-beneficiary.ts",
     "video:holiday-hacks": "python3 scripts/holiday-hacks-render-video.py",
-    "rehearsal:parano1d": "tsx scripts/parano1d-rehearsal.ts"
+    "rehearsal:parano1d": "tsx scripts/parano1d-rehearsal.ts",
+    "verify:parano1d-pack": "python3 scripts/verify-payment-memory-pack.py",
+    "reproduce:parano1d-pack": "bash scripts/reproduce-payment-memory-pack.sh"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json,md,yml,yaml,css}": "prettier --write"

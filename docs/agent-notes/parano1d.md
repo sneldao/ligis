@@ -658,6 +658,14 @@ replays and require identical decision ids, timestamps and evidence hashes.
 This does not make the evidence chain-verified; it makes the operator-attested
 fixture independently reproducible.
 
+Independent checking is split deliberately. `scripts/verify-payment-memory-pack.py`
+uses only the Python standard library: it does not import Ligis code, checks
+schema-v0 invariants, recomputes the canonical pack hash and reports pending
+chain artifacts. `web/scripts/reproduce-payment-memory-pack.ts` reruns the
+deterministic fixture with Ligis code and can compare a saved/public pack.
+Passing both means the operator evidence is reproducible and unaltered under
+the stated canonicalization; it still says nothing about funded chain execution.
+
 The adapter now includes a mock-tested procurement rail facade. It requires an
 explicit invoice-money-to-μNOID conversion callback, treats the Parano1d
 recipient address itself as the rail beneficiary fingerprint, selects a funded

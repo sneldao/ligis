@@ -87,15 +87,51 @@ receipt lens to chase adjacent projects.
 
 ## Proof a stranger can check
 
-**Today:** from a checkout with dependencies installed, run
-`pnpm --filter @ligis/procurement test && pnpm --filter @ligis/adapter-parano1d test`.
-Inspect [the existing fixture cases](../packages/procurement/test/procurement.test.ts)
-for a paid invoice, an ambiguous transfer, and concurrent requests. The new
-adapter tests cover exact u64 transport, bech32m validation, preview-bound
-submission artifacts and the mock executor integration: one reviewed contract
-call, no duplicate retry, then receipt-driven settlement. No live rail,
-customer or Parano1d transaction is involved. The public stateless gate does
-not store invoice history.
+**Today:** the public evidence pack can be checked without Ligis code, a
+wallet or a purchase. The verifier is dependency-free Python; it checks the v0
+schema invariants, recomputes the canonical SHA-256 pack hash, validates the
+truth labels/states and prints which Parano1d chain artifacts remain pending:
+
+```sh
+curl -fsSL https://ligis.vercel.app/api/parano1d/evidence-pack \
+  -o /tmp/ligis-public-pack.json
+python3 scripts/verify-payment-memory-pack.py /tmp/ligis-public-pack.json
+```
+
+A passing result means the published bundle is internally hash-consistent. It
+does **not** prove that a NOID payment happened. The current pack is expected
+to report `fixture-only-no-chain-artifacts` and four pending/unknown chain
+slots: opening, receipt, bypass and recovery.
+
+For schema v0, `packHash` is the SHA-256 of the UTF-8 canonical JSON body with
+`packHash` removed: object keys are sorted recursively in UTF-16 code-unit
+order, array order is preserved, and no whitespace is emitted. The current
+fixture uses integer JSON numbers only; the verifier rejects non-integer
+numbers rather than guessing JavaScript/Python number-format equivalence.
+
+To reproduce the operator evidence independently from a checkout:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @ligis/procurement build
+cd web
+node --conditions=react-server --import tsx scripts/reproduce-payment-memory-pack.ts \
+  --out /tmp/ligis-reproduced-pack.json \
+  --compare /tmp/ligis-public-pack.json
+python3 ../scripts/verify-payment-memory-pack.py /tmp/ligis-reproduced-pack.json
+```
+
+The rerun should produce the same deterministic pack hash and `comparison:
+match`. Root conveniences are `pnpm verify:parano1d-pack` (defaults to the
+public URL) and `pnpm reproduce:parano1d-pack` (builds the controller package,
+regenerates the pack and writes `${TMPDIR:-/tmp}/ligis-payment-memory-pack.json`).
+For controller behavior, inspect [the existing fixture cases](../packages/procurement/test/procurement.test.ts)
+for a paid invoice, an ambiguous transfer, and concurrent requests. The adapter
+tests cover exact u64 transport, bech32m validation, preview-bound submission
+artifacts and the mock executor integration: one reviewed contract call, no
+duplicate retry, then receipt-driven settlement. No live rail, customer or
+Parano1d transaction is involved. The public stateless gate does not store
+invoice history.
 
 **January target:** give a reviewer a read-only path from one order and invoice
 to the attempt log, exact funded instance and raw receipts. No wallet, purchase
