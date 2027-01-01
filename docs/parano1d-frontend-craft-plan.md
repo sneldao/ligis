@@ -1,7 +1,7 @@
 # Parano1d frontend craft plan — make the retry unforgettable
 
-> **Status:** implementation-ready design direction, distilled 2027-01-01 from
-> the Manus Codrops review and validated against this repository.
+> **Status:** active design direction, distilled 2027-01-01 from the Manus
+> Codrops review, validated against this repository, with Slice 1 implemented.
 > **Source artifacts:** rendered-text extraction and concept board are in
 > [`docs/parano1d-evidence/frontend-craft-review-2027-01-01/`](parano1d-evidence/frontend-craft-review-2027-01-01/).
 > **Truth state:** this plan changes presentation and evidence access only. It

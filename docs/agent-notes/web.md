@@ -118,3 +118,16 @@ database off the public internet.
   routes get it by using those structures. All motion is gated by
   `prefers-reduced-motion: no-preference`.
 - Don't use ✓/✗ glyphs in display text — the display font lacks them.
+
+## Payment-memory retry desk primitives (2027-01-01)
+
+`web/components/retry/` contains the `/parano1d` tactile payment-memory desk:
+`PayableInvoice`, `RetryTab`, `AttemptLedger`, `DecisionCause`, `TruthStamp`
+and `ExperimentShare`. The components render a serialized controller replay
+from `web/lib/retry-trace.ts`; do not move invoice/mandate/retry logic into
+the client reducer. `RetryTab` must always expose a native button/keyboard
+path even when the optional bounded drag is enabled, and reduced motion must
+not remove the underlying facts or action. Verdict/tone tokens are deliberately
+allowlisted for `components/retry/` in `scripts/lint-design.mjs` because the
+ledger, stamp and decision-cause surfaces render payment verdicts. Depth comes
+from square layered paper, hairlines, rotation and stamps — not shadows.

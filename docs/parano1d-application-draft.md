@@ -5,6 +5,12 @@
 > <https://hackathon.parano1d.org/projects/ligis-becc7b17>. Keep this file as
 > the source of truth when editing the application during the build window;
 > character limits are from application schema version 6.
+>
+> **January 1 implementation note:** the adapter and playable INV-42 payment-memory
+> retry desk now exist as January work, but the funded contract lifecycle,
+> bypass outcome, recovery receipt and independent funded-chain verification do
+> not. Final application edits must not turn the aspirational hard-boundary
+> language below into a completed-chain claim.
 
 ## Project
 
@@ -109,7 +115,7 @@ The intended business model is usage-based payment-control infrastructure for pl
 ```text
 Ligis will use Parano1d ABI 3 allowance and period-budget objects as enforceable mandate containers. Each approved order or spending mandate maps to explicit public terms: agent spending authority, business recovery authority, optional fixed payout recipient, per-call ceiling, retained reserve, period budget, start/recovery heights and fee ceiling.
 
-The integration will use the local JSON-RPC contract API to discover runtime availability, create openings, fund instances, watch terms, enumerate exact live instances, preview calls, submit reviewed calls, export contract receipts and verify those receipts independently. The TypeScript integration will preserve u64 values as strings and bind submission to the previewed transaction rather than blindly executing a call.
+The integration will use the local JSON-RPC contract API to discover runtime availability, create openings, fund instances, watch terms, enumerate exact live instances, preview calls, submit reviewed calls, export contract receipts and verify those receipts independently. The TypeScript integration will preserve u64 values losslessly as bigint values in application code, serialize constructor/call amounts as JSON numbers for the source-checked RPC schema, and bind submission to the previewed transaction rather than blindly executing a call.
 
 Parano1d is used for what consensus can actually enforce: authority separation, cumulative budget, payout ceiling, optional recipient restriction, fee discipline, recovery and verifiable inclusion. Ligis remains responsible for what consensus cannot know: order identity, invoice duplication, price tolerance, changed supplier details, retry ambiguity and decision evidence.
 ```

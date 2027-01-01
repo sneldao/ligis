@@ -1,11 +1,17 @@
 # BEYONDQUANTUM three-minute demo storyboard and evidence plan
 
-> **Status:** pre-build creative/evidence plan, prepared 2026-12-25.
-> **Scope:** documentation only. This does not start the Parano1d adapter,
-> demo surface, video composition, funded network use, or final submission.
+> **Status:** active build creative/evidence plan, updated 2027-01-01.
+> **Scope:** documentation and capture planning. This document does not
+> authorize funded network use, custody changes, or final submission.
 > **Target:** 174–178 seconds, never over the three-minute cap.
 
 The working film title is **“One invoice. One payment.”**
+
+**January 1 capture update:** the first real capture surface is now the tactile
+INV-42 retry desk on `/parano1d`: first payment, missing confirmation, second
+copy, retry held, paid/failed branch and visible attempt ledger. Capture that
+real interface before adding motion graphics. The ledger-strip device below is
+a film-level explanatory motif, not a requirement to build a separate demo UI.
 
 Its job is to make the judge answer the central question before the reveal:
 the response to a payout is missing and the budget could cover a second
@@ -373,10 +379,10 @@ workflow.
 - **Testnet/mainnet label.** Whatever network is used must be named plainly
   in the evidence surface and endcard disclosure.
 
-## 10. Pre-January completion state
+## 10. December completion state (historical)
 
-This document is sufficient as the December creative/evidence plan. The only
-remaining pre-build video work should be copy refinement and asset inventory.
-Do not scaffold the final video composition or implement capture automation
-for the Parano1d demo until the January build window, unless the user
-explicitly decides that generic non-implementation preparation is acceptable.
+This document was sufficient as the December creative/evidence plan. At that
+point, the only remaining pre-build video work was copy refinement and asset
+inventory. The January build window is now active: capture the implemented
+retry desk first, then decide how much of the ledger-strip motion layer is
+still needed.

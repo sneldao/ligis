@@ -537,10 +537,10 @@ The pre-build three-minute storyboard and capture plan lives in
 [`../parano1d-demo-storyboard.md`](../parano1d-demo-storyboard.md), and the
 field/competition plan with metrics, outreach drafts and evidence criteria is
 in [`../parano1d-field-plan.md`](../parano1d-field-plan.md). Both are
-creative/planning documents only: no adapter implementation, video
-composition, funded transaction or submission action has started. The central
-capture sequence is the valid GO with one submission, the unresolved-retry
-STOP, the reconciled original plus already-paid STOP, the direct bypass
+creative/planning documents only at that time: no adapter implementation,
+video composition, funded transaction or submission action had started. The
+central capture sequence is the valid GO with one submission, the
+unresolved-retry STOP, the reconciled original plus already-paid STOP, the direct bypass
 outcome, recovery if implemented, independent verification output, and
 explicit existing-vs-January truth tags.
 
@@ -753,3 +753,36 @@ the live successor instance and previews a terminal no-payout call. A local
 fake-RPC smoke run exercised the runner through prepare, fund, pay, verify,
 bypass-preview, recover and verify-recovery without any chain endpoint. These
 paths are still mock-tested only; they need funded-network validation.
+
+## January 1, 2027 UTC — controller-backed retry desk frontend
+
+The `/parano1d` hero is now a playable tactile retry desk rather than a static
+four-step explanation. It uses a serializable `ligis.retry-trace/v1` replay
+captured from the real procurement fixture: original ambiguous transfer,
+unresolved retry `STOP` on `prior-attempt`, paid-branch duplicate `STOP` on
+`duplicate-invoice`, and failed-branch release plus exactly one linked
+replacement. The browser reducer selects among those precomputed controller
+states; it must not grow into a second payment engine or reimplement invoice,
+mandate, retry or reconciliation logic.
+
+Operational invariants for future edits:
+
+- preserve all 11 real check ids/results/details/evidence in
+  `web/lib/retry-trace.ts`; do not substitute invented UI checks;
+- keep the public evidence pack schema and hash stable unless a deliberate,
+  separately reviewed schema migration is made;
+- the pull gesture is optional and bounded. The native button and keyboard
+  path must expose the same transition, including under reduced motion;
+- paper tactility comes from square layered sheets, hairlines, rotation and
+  stamps. Do not add shadows, WebGL, scroll hijacking or a shader background;
+- result copy must continue to say fixture replay / no money moves while the
+  funded Parano1d artifacts remain pending or unknown;
+- bypass and recovery interfaces remain pending-proof slots until real funded
+  artifacts exist. Do not fake them as successful chain interactions.
+
+Remote validation for this slice covered production Next.js build/typecheck,
+focused web tests (11), procurement tests (19), `lint-design`, SSR smoke,
+keyboard operation, reduced-motion operation, a 390px overflow check,
+pointer-drag activation and browser smoke. The detailed frontend direction is
+in [`../parano1d-frontend-craft-plan.md`](../parano1d-frontend-craft-plan.md);
+the next frontend slice is the Evidence Suitcase.

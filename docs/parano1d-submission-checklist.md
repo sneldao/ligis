@@ -1,7 +1,9 @@
 # BEYONDQUANTUM submission checklist
 
-> **Status:** pre-build checklist, updated 2026-12-25.  
-> **Rules version checked:** v1.4, updated 2026-12-14.  
+> **Status:** active build checklist, updated 2027-01-01.
+>
+> **Rules version checked:** v1.4, updated 2026-12-14.
+>
 > **Actual submission window:** 2027-01-01 through 2027-01-14 23:59 UTC.
 
 The final **Submit project** action is part of the same accepted project form
@@ -17,13 +19,17 @@ hides the final button until server time reaches 2027-01-01T00:00:00Z. See
 
 ## January 1 status update
 
-The unfunded public slice now exists locally: `/parano1d`, the evidence-pack
-API, deterministic invoice replay, mock-tested adapter/procurement rail,
-successor-aware object selection, funding/call/recovery artifacts and the
-`rehearsal:parano1d` runner. A synced mainnet node accepted the adapter's
-constructor schema in a read-only probe. Nothing is funded or submitted on
-chain. The checklist rows below remain accurate until the public deployment
-and funded lifecycle evidence exist.
+The first playable frontend slice now exists in the repository: `/parano1d` is
+a controller-backed INV-42 retry desk, not only a static challenge page. A
+visitor can lose the first confirmation, attempt the duplicate, inspect the
+real controller cause, and follow either the paid or failed branch. The public
+evidence pack remains deterministic and fixture-only; no chain artifacts are
+claimed.
+
+The adapter/procurement rail, rehearsal runner and read-only mainnet probe
+remain mock-tested or unfunded exactly as noted in
+`docs/agent-notes/parano1d.md`. Production verification after each push is
+still required, and the funded lifecycle evidence remains missing.
 
 Custody/funding posture: wait for supported test access first. If a later
 explicit decision uses mainnet, reconfirm the conditional cap recorded in
@@ -31,25 +37,25 @@ explicit decision uses mainnet, reconfirm the conditional cap recorded in
 
 ## Current readiness
 
-| Requirement                              | Current state  | Before-deadline action                                                                                                                             |
-| ---------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accepted project                         | Done           | Keep the entry eligible and accurate.                                                                                                              |
-| Connected GitHub profile                 | Done           | Keep `sneldao` connected.                                                                                                                          |
-| Public GitHub repository                 | Done           | Keep source, setup instructions and January evidence public.                                                                                       |
-| Website or working live product          | Partial        | `https://ligis.vercel.app/` is linked; add the Parano1d demo surface.                                                                              |
-| Team/author X link                       | Partial        | `@papajimjams` is linked; confirm final public team identity.                                                                                      |
-| Product demo up to three minutes         | Missing        | Record after the January vertical slice works.                                                                                                     |
-| Working product                          | Missing        | Build only inside January 1–14.                                                                                                                    |
-| Parano1d integration explanation         | Drafted        | Update with exact implemented behavior and evidence.                                                                                               |
-| Build-period work explanation            | Drafted        | Finalize with dated January commits and artifacts.                                                                                                 |
-| Pre-existing-work disclosure             | Draft          | Review and correct `parano1d-preexisting-work-disclosure.md` against the actual repo state.                                                        |
-| Attempt-trace and receipt verification   | Missing        | Before filming: confirm the trace shows no second submission while unresolved, the original's confirmation, and an independently verified receipt. |
-| Setup instructions sufficient for judges | Partial        | Add the exact adapter/node/funding/receipt path after implementation.                                                                              |
-| Public accessibility of all four links   | Not re-checked | Re-check in a clean browser immediately before submission.                                                                                         |
+| Requirement                              | Current state  | Before-deadline action                                                                                                                                |
+| ---------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accepted project                         | Done           | Keep the entry eligible and accurate.                                                                                                                 |
+| Connected GitHub profile                 | Done           | Keep `sneldao` connected.                                                                                                                             |
+| Public GitHub repository                 | Done           | Keep source, setup instructions and January evidence public.                                                                                          |
+| Website or working live product          | Partial        | `/parano1d` is implemented as a playable fixture in the repository; verify the production deployment after push and keep funded-lifecycle claims out. |
+| Team/author X link                       | Partial        | `@papajimjams` is linked; confirm final public team identity.                                                                                         |
+| Product demo up to three minutes         | Missing        | Record after the playable surface and available proof artifacts are frozen.                                                                           |
+| Working product                          | Partial        | The payment-memory fixture is playable; the funded Parano1d lifecycle remains missing.                                                                |
+| Parano1d integration explanation         | Drafted        | Update with exact implemented behavior, the retry desk, adapter state and pending chain artifacts.                                                    |
+| Build-period work explanation            | Drafted        | Finalize with dated January commits and artifacts.                                                                                                    |
+| Pre-existing-work disclosure             | Draft          | Review and correct `parano1d-preexisting-work-disclosure.md` against the actual repo state.                                                           |
+| Attempt-trace and receipt verification   | Partial        | The fixture attempt trace shows no second unresolved submission; an independently verified funded receipt is still missing.                           |
+| Setup instructions sufficient for judges | Partial        | Evidence-pack reproduction exists; add the exact adapter/node/funding/receipt path after implementation.                                              |
+| Public accessibility of all four links   | Not re-checked | Re-check in a clean browser immediately before submission.                                                                                            |
 
-## Permissible December preparation
+## Non-implementation preparation and operations
 
-These are organization and eligibility tasks, not the judged implementation:
+These remain organization and eligibility tasks rather than the judged implementation itself:
 
 - finish the pre-existing-work disclosure draft;
 - decide whether `@papajimjams` remains the public team identity;
@@ -60,7 +66,11 @@ These are organization and eligibility tasks, not the judged implementation:
 - draft, but do not need to publish, short project updates;
 - keep application copy accurate if facts change.
 
-## Do not start before January 1
+## Historical pre-window boundary
+
+The following were prohibited before the January build window opened. They are
+retained here to explain what counts as January work; implementation is now in
+scope, while funded mainnet demonstration still requires explicit user approval:
 
 - production Parano1d adapter implementation;
 - mandate/order mapping implementation;
