@@ -1,6 +1,12 @@
 # Agent Arena demo
 
 > **Status:** Showcase — kept working, not extended. See the [tier table](../../README.md#what-is-core-and-what-is-showcase).
+>
+> **2026-12-24:** the Vultr Serverless Inference subscription was deleted
+> (free credits exhausted). The Vultr LLM judge below now reports `skipped`
+> in production until a new subscription is provisioned and
+> `VULTR_API_KEY`/`VULTR_INFERENCE_API_KEY` rotated; the verification history
+> below is unchanged.
 
 ## Agent Arena demo (`/arena`, Vultr hackathon)
 

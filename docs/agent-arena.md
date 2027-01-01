@@ -61,6 +61,14 @@ Agent (Atlas) ──intent──▶ /api/arena/judge ──┬──▶ Jev inte
   payment, and the fetched content (capped at 700 characters), and is told to
   treat fetched content as untrusted. Model pinned to `laguna-s-2.1` (the
   cheapest non-reasoning chat model); override with `VULTR_INFERENCE_MODEL`.
+
+  > **2026-12-24:** the Vultr subscription behind this judge (`agent-inference`)
+  > was deleted when the Vultr free credits ran out. Any `VULTR_API_KEY` /
+  > `VULTR_INFERENCE_API_KEY` currently set in production is therefore dead:
+  > either remove it (Vultr judge reports `skipped`; Featherless answers as
+  > fallback when configured) or provision a new Serverless Inference
+  > subscription and rotate the key. The code path is unchanged.
+
 - **Featherless** (`api.featherless.ai/v1`, `Qwen/Qwen2.5-7B-Instruct`) answers
   only when Vultr fails (bad key, timeout, rate limit, unreadable reply). The
   verdict card names whichever provider actually answered.
@@ -143,7 +151,9 @@ The arena is one scene. The same gate powers the rest of
 - [x] Live demo at `/arena` with a live judge API
 - [x] Jev judge verified live (GO / STOP above)
 - [x] Vultr Serverless Inference judge live in production (`VULTR_API_KEY`),
-      with Featherless fallback
+      with Featherless fallback — **subscription deleted 2026-12-24**
+      (credits exhausted); Vultr judge now `skipped` until a new
+      subscription/key is provisioned. See note above.
 - [x] Attack lab, verdict caching and spend limits live
 - [ ] NetBird "Zero-Port Access" bonus: **not claimed.** `NETBIRD_SETUP_KEY`
       is provisioned, but nothing runs on a Vultr VM behind NetBird yet. The
