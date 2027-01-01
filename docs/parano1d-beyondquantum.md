@@ -1,13 +1,13 @@
 # BEYONDQUANTUM — Parano1d Global Hackathon entry plan
 
-> **Status:** registered and **Accepted** on 2026-12-24 23:44 UTC.
+> **Status:** registered and **Accepted** on 2026-12-24 23:44 UTC; build window open.
 > **Public entry:** <https://hackathon.parano1d.org/projects/ligis-becc7b17>
 > **Registration evidence:** [`parano1d-evidence/registration.json`](parano1d-evidence/registration.json)
 > **Primary track:** Finance & Payments.
 > **Official site:** <https://hackathon.parano1d.org/>
 > **Rules:** <https://hackathon.parano1d.org/rules> · version 1.4, updated 2026-12-14.
-> **Registration deadline:** 2026-12-31 23:59 UTC.
-> **Build/submission window:** 2027-01-01 through 2027-01-14 23:59 UTC.
+> **Registration deadline:** 2026-12-31 23:59 UTC — closed.
+> **Build/submission window:** 2027-01-01 through 2027-01-14 23:59 UTC — active.
 
 Registration working materials:
 
@@ -71,6 +71,63 @@ Reference docs:
 
 [The field plan](parano1d-field-plan.md) covers the December snapshot, partner discovery and community voting. Leash and Governed Agent Treasury are direct Finance rivals. Mandate, Aegis Agent SDK and ProofGuard are adjacent Tools entries, not Finance rivals. A spending cap or invoice check alone is not unique. Show how the decision changes when the evidence changes and what the contract can still enforce without Ligis.
 
+## Community traction synthesis — January 1 scan
+
+A nonexclusive keyword scan of the 155 public catalogue cards found a crowded
+proof/receipt/verification field: about 53 cards used proof, receipt,
+verification, evidence or audit vocabulary, including roughly 15 of 37 Finance
+entries. Direct agent/AI language was much less common. The ecosystem's center
+of gravity is not “AI payments” as an abstract category; it is bounded
+authority, portable receipts, human-scale payment stories, selective disclosure,
+offline/degraded verification and adversarial demonstrations.
+
+That changes the community-facing translation, not the product thesis:
+
+> **Payment memory for agents, backed by a hard chain boundary.**
+>
+> **One invoice. One payment. Evidence anyone can check.**
+
+The wedge against cap/allowance competitors is:
+
+> **A budget bounds the loss. Ligis decides whether the invoice is still owed.**
+
+The primitives to make visible are:
+
+1. **Payment memory** — the durable obligation-scoped record of every payment
+   attempt, especially the attempt whose confirmation never arrived.
+2. **Evidence lock** — supplier, destination, amount, order/invoice references,
+   mandate terms and evidence hashes bound before money moves.
+3. **Hard boundary** — Parano1d independently enforces the monetary ceiling,
+   recipient restriction where configured and recovery path.
+4. **Verifiable evidence pack** — a portable bundle joining decision evidence,
+   contract terms, call/funding artifacts and receipt verification notes.
+5. **Truth ladder** — label each artifact `chain-verified`,
+   `hash-consistent`, `operator-attested`, `unverified` or `unknown`; never use
+   “proof” as a blanket adjective.
+6. **Recovery switch** — the business keeps a visible exit from unused mandate
+   funds; the agent receives a bounded right, not the wallet.
+7. **Selective auditor view** — share the evidence for one invoice/order
+   without exposing unrelated finances.
+
+The preferred modality is participatory: **“Can you pay INV-42 twice?”** Let a
+visitor choose the duplicate retry, changed destination, inflated amount,
+concurrent-agent and bypass attacks, then inspect the evidence. This uses the
+existing scenario system as the top of funnel instead of hiding it behind
+procurement jargon. The chain receipt should be framed as proof that a transfer
+or call happened; Ligis decision evidence explains why it was justified and
+what was unknown. Do not compete with receipt explorers — give them artifacts
+they can independently verify.
+
+External ecosystem research reinforces the same shape. x402 values one-line,
+open, composable payment surfaces while leaving budget/session policy outside
+the core scope. AP2 normalizes mandate/audit vocabulary. Enterprise
+agent-payment systems treat deterministic idempotency, attribution and budgets
+as table stakes. Zcash-style selective disclosure values precise statements
+about what is guaranteed, unverified or unknown. Offline-payment systems treat
+missing confirmation as a first-class state rather than a silent success or
+failure. Ligis should borrow those modalities without expanding scope into a
+general x402/AP2 implementation, offline settlement system, explorer or wallet.
+
 ## Smallest credible build
 
 Follow the repository rule for event-specific work: put the integration in a
@@ -91,11 +148,15 @@ Proposed vertical slice:
 4. **Chain-only bypass rehearsal** — a deliberate hostile/buggy agent path
    attempts an over-budget payment without Ligis approval; the contract rejects
    or constrains it. This is the central proof.
-5. **Receipt trail** — decision evidence, opening hex, funding transaction,
-   call preview, submitted call, rejection/recovery and exported object receipt
-   rendered in one judge-readable surface.
-6. **Demo UI or CLI** — a narrow `/parano1d` folio or one-command script. Prefer
-   the smallest surface that can show the four-act demo below.
+5. **Receipt trail / evidence pack** — decision evidence, opening hex, funding
+   transaction, call preview, submitted call, rejection/recovery and exported
+   object receipt rendered in one judge-readable surface, with exact truth
+   labels and independent verification instructions.
+6. **Public challenge surface** — a narrow `/parano1d` page that asks “Can you
+   pay INV-42 twice?”, reuses the existing incident engine for the Ligis-side
+   attacks, and then shows the chain-side mandate boundary. Prefer this over a
+   broad dashboard. A one-command CLI remains useful for judges, but the
+   community artifact should be playable without a wallet.
 
 ## Four-act judge demo
 
@@ -155,22 +216,20 @@ Submitted entry until the deadline.
 
 ## Timing discipline
 
-Before January 1:
-
-- register the project and connect GitHub;
-- prepare artwork, copy, repository hygiene and the pre-existing-work
-  disclosure;
-- run only a throwaway/read-only feasibility spike against the Parano1d docs,
-  SDK or local node;
-- do not build the production adapter or demo implementation early.
-
-During January 1–14:
+The December preparation freeze ended when the build window opened. January
+1–14 implementation is now explicitly in scope:
 
 - implement the adapter and vertical slice;
+- build the public `/parano1d` challenge/evidence surface first, using clearly
+  labelled fixtures where no chain artifact exists yet;
 - collect transaction/receipt evidence;
 - deploy the public demo surface;
 - record the ≤3 minute demo;
 - submit through the same project page.
+
+Funding and mainnet spend remain separately gated: no NOID purchase, wallet
+funding, contract funding call or live spend without explicit user approval of
+the route, amount, fee cap and custody model.
 
 ## Feasibility spike questions
 
@@ -209,9 +268,10 @@ The other questions remain open because they require authority/custody design,
 funded transactions or browser-wallet investigation. Full measurements are in
 [`agent-notes/parano1d.md`](agent-notes/parano1d.md).
 
-## Working pre-build decisions — 2026-12-25
+## Working implementation decisions — carried into January
 
-These are planning decisions, not implemented hackathon work:
+These began as December planning decisions. They remain constraints unless a
+January test falsifies them:
 
 - **Contract shape:** start with `period_budget_wallet`; keep
   `allowance_wallet` as the simpler fallback for one fixed supplier/order.
@@ -231,14 +291,18 @@ These are planning decisions, not implemented hackathon work:
 - **Funding:** no NOID purchase or mainnet spend has been approved or made.
   Request test-network access first; use SafeTrade or another source only after
   explicit user approval of amount, cost, exchange/withdrawal risk and custody.
-- **Implementation freeze:** no adapter, demo surface or product integration
-  before January 1. The remaining December work is access resolution, copy,
-  disclosure and reproducibility planning.
+- **Build-window start:** the December implementation freeze ended on
+  2027-01-01. Begin with unfunded local/public-surface work while access and
+  funding approval are resolved; keep every fixture clearly labelled.
 
 ## Explicitly out of scope
 
 - Porting all existing Ligis chains or showcases.
-- Building a general Parano1d wallet, explorer or SDK product.
+- Building a general Parano1d wallet, explorer, receipt lens or SDK product.
+- Building offline payment settlement; offline/degraded evidence verification
+  is enough for this entry.
+- Implementing broad AP2 or x402 compliance before the core Parano1d evidence
+  path works; use their vocabulary only where it clarifies the adapter.
 - Claiming invoice semantics, supplier identity or external evidence are
   enforced by consensus when they are not.
 - Token launches, NFT add-ons, prediction markets or payment-volume gimmicks.

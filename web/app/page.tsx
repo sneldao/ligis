@@ -54,6 +54,12 @@ export default async function HomePage({
 
       <footer className="mx-auto flex max-w-5xl flex-col gap-3 border-t border-rule px-5 pt-4 pb-16 text-xs text-ink-quiet sm:flex-row sm:items-baseline sm:justify-between sm:px-8 sm:pb-28">
         <Link
+          href="/parano1d"
+          className="font-mono text-[11px] uppercase tracking-[0.14em] underline decoration-terra decoration-2 underline-offset-4 hover:text-ink"
+        >
+          INV-42 challenge
+        </Link>
+        <Link
           href="/scenarios"
           className="font-mono text-[11px] uppercase tracking-[0.14em] underline decoration-rule decoration-1 underline-offset-4 hover:text-ink hover:decoration-terra"
         >

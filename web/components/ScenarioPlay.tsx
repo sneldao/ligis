@@ -30,6 +30,10 @@ export function ScenarioPlay({
   const first = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLHeadingElement>(null);
   const policy = s.incident.kind === "policy";
+  const displayDecision =
+    s.slug === "timeout" && replay.decision === "STOP"
+      ? "WAIT — original unresolved"
+      : replay.decision;
   const price = s.incident.kind === "price" ? s.incident.requestedUsd : 1200;
   const link = "/scenarios/" + s.slug;
   const split = s.title.lastIndexOf(" ");
@@ -195,7 +199,7 @@ export function ScenarioPlay({
                       Decision
                     </dt>
                     <dd className="font-mono text-sm tabular text-ink">
-                      {replay.decision}
+                      {displayDecision}
                     </dd>
                   </div>
                   <div className="grid grid-cols-1 gap-y-0.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-6">

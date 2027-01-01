@@ -1,0 +1,85 @@
+{
+  "evidence_type": "parano1d_adapter_unfunded_live_rpc_probe",
+  "recorded_utc": "2027-01-01T06:40:00Z",
+  "scope": {
+    "noid_spent": false,
+    "funding_transaction": false,
+    "contract_call_submitted": false,
+    "registered_wallet_used": false,
+    "secrets_copied_or_recorded": false,
+    "network": "mainnet",
+    "note": "createObject is local term encoding; instance query and unfunded preview were read-only RPC operations. The disposable node wallet was not funded or used for a transaction."
+  },
+  "environment": {
+    "provider": "Daytona ephemeral sandbox",
+    "image": "node22",
+    "core_version": "2.1.0",
+    "sha256_check": "passed for parano1d-core-v2.1.0-linux-x86_64.tar.gz",
+    "lifecycle": "20-minute auto-delete probe sandbox"
+  },
+  "result": {
+    "protocol": {
+      "tip_height": 446709,
+      "tip_height_type": "number",
+      "active_at_next_block": true,
+      "runtime_available": true,
+      "abi_version": 3,
+      "instructions": 16,
+      "persistent_registers": 2,
+      "classes": [
+        {
+          "class": "small",
+          "pages": 63,
+          "live_inputs": 504,
+          "contract_calls": 63
+        },
+        {
+          "class": "large",
+          "pages": 206,
+          "live_inputs": 504,
+          "contract_calls": 63
+        },
+        {
+          "class": "native",
+          "pages": 63,
+          "live_inputs": 504,
+          "contract_calls": 63
+        }
+      ]
+    },
+    "instances": {
+      "address": "o1x554eywf48fg0vh9r0hz4ywzrj92gwe7dv5qyvlxnxu4yrhv2thq5ysakx",
+      "height": 446709,
+      "slots": 0,
+      "next_slot": null
+    },
+    "unfundedPreviewError": {
+      "name": "Parano1dRpcError",
+      "message": "opening or incarnation does not match the current contract State",
+      "code": -32000
+    },
+    "object": {
+      "abi_version": 3,
+      "address": "o1x554eywf48fg0vh9r0hz4ywzrj92gwe7dv5qyvlxnxu4yrhv2thq5ysakx",
+      "opening_hex_length": 1398,
+      "code_id_length": 64,
+      "deadline_height": 999999999,
+      "max_fee_micronoid": 10000,
+      "max_fee_type": "number",
+      "max_payout_micronoid": 1250000,
+      "max_payout_type": "number",
+      "state": ["5000000", "2881"],
+      "state_types": ["string", "string"],
+      "program_steps": 16,
+      "claim_authority": "o1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqs8ldvsz",
+      "recovery_authority": "o1qgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpq2f2t92",
+      "claim_recipient": "o1qvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvps0mn3ng"
+    }
+  },
+  "interpretation": {
+    "adapter_createobject_schema": "accepted by v2.1.0 mainnet node RPC",
+    "opening_hex_length": 1398,
+    "u64_response_types": "small u64 values parsed as JavaScript numbers; adapter parser preserves out-of-range integers as bigint when present",
+    "unfunded_preview": "structured JSON-RPC error before any submission; no payment or chain write occurred"
+  }
+}

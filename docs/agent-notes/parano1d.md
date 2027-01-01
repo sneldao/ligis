@@ -112,10 +112,15 @@ funding, previews and calls require `runtime_available = true`.
 
 Amounts:
 
-- RPC uses integer μNOID strings.
+- RPC constructor, funding and call amount fields are JSON `u64` integers in
+  μNOID (source-checked in `noid_rpc/src/object_types.rs`).
+- ABI state/counter and instruction-immediate values are canonical decimal
+  u64 strings; do not confuse these with constructor amount fields.
 - CLI uses decimal NOID.
 - `1 NOID = 1,000,000 μNOID`.
-- Do not pass u64 values through JavaScript `Number`.
+- Do not pass u64 values through JavaScript `Number`. The Ligis adapter keeps
+  inputs as `bigint` and uses a custom JSON serializer so large values are not
+  quoted incorrectly or rounded before transport.
 
 Use block heights for deadlines. The isolated node reported
 `next_block_time_seconds: 20` at height 0; the synced mainnet probe reported
@@ -305,9 +310,10 @@ broadcasts. The registered wallet was not used.
 - `parano1d-cli address --new` produced a disposable `o1` address at index 1.
   Both `contract allowance` and `contract budget` accepted it as the spending
   key without funding. Each opening was 1,398 hex characters (699 bytes).
-  The allowance object reported `abi_version: 1`; distinguish the object's
-  version from the node's protocol response. Separate indexes in one wallet
-  do not demonstrate independent custody.
+  Separate indexes in one wallet do not demonstrate independent custody.
+  January 1 correction: both the v2.1.0 CLI and direct `createObject` RPC now
+  report object `abi_version: 3`; the earlier `abi_version: 1` note should not
+  be used for implementation decisions.
 
 Next: reproduce the synced-node probe near the build window or use a small
 persistent operator node. Price funding with the real input/output counts and
@@ -564,3 +570,164 @@ Ran unmodified [Core v2.1.0 application tests](https://github.com/ignotusnemo/pa
 The namespace probe succeeded. Eight tests passed, none failed or ignored. In the period-budget case, 55 payout plus 5 fee leaves 40 of 100; 41 is refused in the same period. Closing fails at height 149 and selects recovery authority at 150. These are upstream synthetic values, not quotes, fees or transactions for Ligis. This run involved no Ligis adapter, wallet, node, live submission, consensus or receipt verification.
 
 Next: ask for a supported ABI 3 environment with test coins and object lifecycle access, or a version-matched isolated bank and stopped fixture. The [official live scenarios](https://docs.parano1d.org/developers/testing) need more than a network namespace. Confirm v2.1 parity separately. Without access, keep offline results separate and request explicit approval before any capped mainnet funding.
+
+## January 1, 2027 UTC — build-window start, unfunded adapter slice
+
+The build window is open. Started the event-specific implementation without
+NOID purchase, wallet funding, live transaction broadcast or secret use:
+
+- added `packages/adapter-parano1d/` with a typed JSON-RPC client, exact
+  decimal-NOID conversion, allowance/period-budget constructors, call-request
+  construction and preview binding;
+- the client refuses non-loopback owner-scope RPC unless
+  `allowRemoteOwnerTransport` is explicitly true; this is a transport warning,
+  not a substitute for a private authenticated tunnel;
+- inputs carry u64 values as `bigint` and the request serializer emits them as
+  JSON numbers, matching the source-checked `u64` constructor/call fields;
+- initial mock tests cover exact amount conversion, period-budget/allowance
+  constructor shape, loopback refusal, RPC method envelopes, malformed preview
+  rejection and review binding;
+- added the unfunded `/parano1d` public challenge surface and
+  `/api/parano1d/evidence-pack` fixture pack. It is explicitly labelled
+  fixture-only: no chain artifacts, no live payment rail and no NOID spend.
+
+Important correction from source inspection: constructor, funding and call
+amount fields are serde `u64` values (JSON numbers), while ABI program counter
+and instruction-immediate values use canonical decimal u64 strings. The earlier
+note that all RPC μNOID fields were strings was too broad.
+
+Response-side parsing is lossless for integer u64 values: integers inside the
+safe JS range become numbers and out-of-range integers remain bigint values.
+Decimal/exponent JSON numbers remain JavaScript numbers. Not yet done: live
+object creation, funding, inclusion tracking, receipt export/import
+verification, custody separation or any chain transaction.
+
+## January 1, 2027 UTC — access recheck
+
+Public endpoint metadata only; no login, wallet secret, transaction or funded
+probe:
+
+- hackathon `/api/status` still reports mainnet (`chain.testnet: false`), Core
+  version 2.1.0 and height 446637 at check time;
+- Noidium mainnet OpenAPI still has 95 paths and no object/contract paths;
+  receipt routes remain `/v1/wallets/{addr}/receipts`, `/v1/tx/{txid}/receipt`
+  and `/v1/receipts/verify`;
+- `testnet-api.noidium.com` still redirects to Cloudflare Access. No test-coin
+  or ABI 3 contract lifecycle access is available without organizer/Noidium
+  credentials.
+
+Operational consequence: unfunded adapter and public-surface work can continue
+now, but live contract evidence still requires either a positive access reply
+or explicit user approval for a small mainnet funding route.
+
+Adapter persistence added in the same unfunded slice:
+`previewObjectCallArtifact` writes the exact reviewed request/preview to an
+atomic JSON artifact before submission; `submitObjectCallArtifact` refuses to
+resubmit an already-submitted artifact, records transport failure as
+`submission-unknown`, records response divergence as `response-mismatch`, and
+never treats an RPC timeout as proof of failure or authorization to retry.
+The artifact contains public transaction/review terms only — no seed phrase,
+spending key or wallet secret.
+
+Address and opening validation now matches the pinned v2.1.0 source more
+closely: o1 recipients/authorities are decoded as 32-byte bech32m payloads
+with checksum validation, spending and recovery authorities must be distinct,
+`slot_index` is bounded to u32, and object-call openings must be canonical
+lowercase hex for the exact 699-byte opening body. This remains local input
+validation; it is not chain validation or proof of custody separation.
+
+The public invoice fixture is now byte-reproducible at the decision-evidence
+level: the procurement executor, controller and fixture rail accept optional
+id/clock injection, and the `/parano1d` fixture uses deterministic fixture
+ids plus a fixed January 1 clock sequence. Tests compare two independent
+replays and require identical decision ids, timestamps and evidence hashes.
+This does not make the evidence chain-verified; it makes the operator-attested
+fixture independently reproducible.
+
+The adapter now includes a mock-tested procurement rail facade. It requires an
+explicit invoice-money-to-μNOID conversion callback, treats the Parano1d
+recipient address itself as the rail beneficiary fingerprint, selects a funded
+object instance that covers payout + fee + retained reserve, writes the exact
+preview artifact before submission, and returns `RECEIVED` only for mempool
+admission. `getTransfer` reports `PAID` only after canonical receipt export
+plus receipt verification; a missing receipt remains unresolved rather than a
+failure. A source-checked structured JSON-RPC rejection before admission is
+recorded as `rejected`; transport/timeout failures remain
+`submission-unknown` and cannot be retried automatically. The procurement
+executor now recognizes definite rail rejections structurally by status/code,
+so adapter errors do not need to inherit from the Airwallex fixture error
+class. A mock integration test drives the real executor end to end: one GO
+submits one preview-bound contract call, an unresolved retry STOPs with no
+second call, a verified receipt reconciles PAID, and the later duplicate STOPs.
+Still absent: live object creation/funding, mempool inclusion timing,
+reorg/pruning behavior, real recovery and any NOID spend.
+
+## January 1, 2027 UTC — unfunded live adapter RPC probe
+
+Repeated the disposable Daytona mainnet probe after the adapter implementation.
+No registered wallet, wallet secret copy, funding transaction, contract-call
+submission, mining or NOID spend was involved. Core v2.1.0 passed the release
+checksum in the sandbox; the node reached height 446709 with ABI 3 active and
+small/large/native runtime classes available.
+
+The TypeScript adapter's `periodBudgetWalletDefinition` was accepted by live
+`createObject`: opening length 1,398 hex characters, 16 program steps, object
+`abi_version: 3`, ABI state/counter values as canonical decimal strings, and
+small constructor policy u64 values as JSON numbers. `getObjectInstances`
+returned zero slots for the unfunded opening. `previewObjectCall` for a dummy
+incarnation failed with structured JSON-RPC code -32000, `opening or
+incarnation does not match the current contract State`, before any submission.
+Machine-readable evidence:
+[`../parano1d-evidence/adapter-live-probe-2027-01-01.json`](../parano1d-evidence/adapter-live-probe-2027-01-01.json).
+
+This validates the constructor wire schema and read-only client path against a
+synced mainnet node. It does not validate funded slot selection, mempool
+admission, inclusion, receipt export, reorg behavior, recovery or custody
+separation. Those still require the access/funding decision.
+
+Upstream mempool semantics also corrected one lifecycle edge case: structured
+`already admitted` is not a decisive pre-admission rejection. The exact
+reviewed transaction may already occupy the mempool, so the adapter now records
+that outcome as `submission-unknown` and blocks automatic retry for operator
+reconciliation, just like a transport failure or transaction-identity change.
+Ordinary structured validation failures remain definite pre-admission
+rejections.
+
+## January 1, 2027 UTC — funding and custody decision posture
+
+The user chose to **wait for supported test access** rather than acquire mainnet
+NOID immediately. No purchase, transfer, contract funding or chain spend is
+approved by that choice. If a later explicit decision does use mainnet, the
+approved envelope to reconfirm at execution time is: acquire at most 5 NOID,
+fund a 1 NOID rehearsal mandate, and cap total chain fees at 0.1 NOID. The
+approved first-rehearsal custody model is separately keyed owner/spender/payee
+demo wallets in isolated remote data directories, with secrets never printed or
+exported; public evidence must describe this as agent-operated rehearsal
+custody, not independent user custody.
+
+## January 1, 2027 UTC — scripted rehearsal runner, still unfunded
+
+`scripts/parano1d-rehearsal.ts` now prepares the funded-object lifecycle without
+spending: read active addresses from separate owner/spender/payee wallet RPCs,
+build the period-budget object, save the opening, plan and submit the funding
+transaction, run one payment through the review-bound object rail, export and
+verify receipts, record a bypass preview, and prepare/submit a terminal
+recovery call. `fund`, `pay` and `recover` all require an explicit
+`--yes-spend` flag. The runner has not been executed against a funded wallet.
+
+The adapter now has local memory for two different transaction types:
+
+- object calls are exactly review-bound to preview txid, height, authority and
+  recovery branch before submission;
+- object funding uses the best available upstream wallet surface: plan first,
+  persist the plan, submit once, and stop after an unknown outcome. It is
+  marked `reviewExact: false` because `walletPlanSend` does not expose a
+  transaction id and `walletFundObject` cannot bind that exact reviewed body.
+
+The rail now follows retained successor incarnations rather than assuming that
+funds remain under the original opening after a call. Receipt export uses the
+exact input opening recorded in the call artifact. Recovery preparation selects
+the live successor instance and previews a terminal no-payout call. A local
+fake-RPC smoke run exercised the runner through prepare, fund, pay, verify,
+bypass-preview, recover and verify-recovery without any chain endpoint. These
+paths are still mock-tested only; they need funded-network validation.

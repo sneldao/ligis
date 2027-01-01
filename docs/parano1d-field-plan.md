@@ -1,6 +1,7 @@
 # Ligis at BEYONDQUANTUM: one invoice, one payment
 
-> December 25, 2026. Pre-build strategy, not a ranking or a claim of traction.
+> December 25, 2026; updated January 1, 2027 when the build window opened.
+> Not a ranking or a claim of traction.
 > [Entry](https://hackathon.parano1d.org/projects/ligis-becc7b17) ·
 > [Build plan](parano1d-beyondquantum.md) · [Film](parano1d-demo-storyboard.md) ·
 > [Submission checklist](parano1d-submission-checklist.md)
@@ -44,19 +45,67 @@ already describes a contract cap plus host policy, and [Ramp](https://ramp.com/b
 describes PO matching and duplicate detection. Test the combination; do not
 pitch any of these features as a first.
 
+## What the January 1 ecosystem scan changed
+
+A nonexclusive scan of all 155 catalogue cards found proof/receipt/verification
+language everywhere — about 53 cards overall and roughly 15 of 37 in Finance —
+while direct agent/AI language was much less common. The community is already
+crowded with caps, allowances, receipts, proofs, privacy, offline operation and
+key-recovery projects. “We have receipts” is not a wedge.
+
+The valued modalities are clearer:
+
+- **bounded authority** — agents get a narrow right, not the whole wallet;
+- **portable verification** — receipts and evidence should survive pruning,
+  UI failure and operator absence;
+- **human-scale stories** — freelancers, merchants, families, clinics, shops
+  and small treasuries, not abstract platform infrastructure;
+- **selective disclosure** — show exactly what an auditor needs for one
+  payment, not the whole business;
+- **offline/degraded truth** — missing confirmation is a first-class state;
+- **adversarial play** — let people try to break the claim.
+
+Ligis's community translation is therefore **payment memory**, not “agentic
+procurement infrastructure.” Use:
+
+> **One invoice. One payment. Evidence anyone can check.**
+
+and, when comparing with budget/cap products:
+
+> **A budget bounds the loss. Ligis decides whether the invoice is still owed.**
+
+A chain receipt says a transfer or contract call happened. Ligis decision
+evidence explains why it was justified and what was unknown. Every artifact
+must carry a truth label: `chain-verified`, `hash-consistent`,
+`operator-attested`, `unverified` or `unknown`.
+
+The community surface should be a playable challenge — **“Can you pay INV-42
+twice?”** — not a dashboard tour. Reuse the existing incident engine, then add
+the Parano1d boundary and evidence pack when chain artifacts exist. Do not build
+a general explorer, offline settlement, broad x402/AP2 compliance or a second
+receipt lens to chase adjacent projects.
+
 ## Proof a stranger can check
 
 **Today:** from a checkout with dependencies installed, run
-`node --import tsx --test packages/procurement/test/procurement.test.ts`.
+`pnpm --filter @ligis/procurement test && pnpm --filter @ligis/adapter-parano1d test`.
 Inspect [the existing fixture cases](../packages/procurement/test/procurement.test.ts)
-for a paid invoice, an ambiguous transfer, and concurrent requests. No live
-rail, customer or Parano1d transaction is involved. The public stateless gate
-does not store invoice history.
+for a paid invoice, an ambiguous transfer, and concurrent requests. The new
+adapter tests cover exact u64 transport, bech32m validation, preview-bound
+submission artifacts and the mock executor integration: one reviewed contract
+call, no duplicate retry, then receipt-driven settlement. No live rail,
+customer or Parano1d transaction is involved. The public stateless gate does
+not store invoice history.
 
 **January target:** give a reviewer a read-only path from one order and invoice
 to the attempt log, exact funded instance and raw receipts. No wallet, purchase
 or hosted signing required to inspect evidence. Independent verification must
-name its prerequisites and distinguish an operator's log from a chain fact.
+name its prerequisites and distinguish an operator's log from a chain fact. The
+scripted runner is `scripts/parano1d-rehearsal.ts`; it is prepared for test
+access but has not spent or submitted anything. Object calls are exact-review
+artifacts. Funding artifacts are stop-retry memory only and are explicitly
+`reviewExact: false` because the upstream funding API does not expose a
+previewable transaction id.
 
 | Question                           | Evidence needed to pass                                                                                                                                                                                         |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,15 +117,15 @@ name its prerequisites and distinguish an operator's log from a chain fact.
 
 ## Community and delivery calendar
 
-| When      | Owner and action                                                                                                                                                                            | Evidence to record                                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Dec 25–31 | Product: align public copy, invite three platform teams to critique the retry case, ask builders how they reconcile uncertainty. No integration work.                                       | Approved post URL, substantive questions, objections and requests to reproduce. Keep private responses out of this repo.             |
-| Jan 1–2   | Engineering: confirm supported ABI 3 test access or matching isolated environment. If neither works, request a specific mainnet route, amount, fee cap and custody approval before funding. | Network, authority model, costs and fallback decision. Without approval keep tests isolated and label gaps.                          |
-| Jan 3–6   | Engineering: capture one real funded instance, payment and exported receipt on the chosen network.                                                                                          | Reproduction instructions and independent verification output; report blockers rather than simulated success.                        |
-| Jan 7–11  | Product + engineering: demonstrate the retry and bypass separately, then invite an independent builder to reproduce the path.                                                               | Record where they got stuck, time to first verified receipt and fixes. Target: at least one independent reproduction before filming. |
-| Jan 12–14 | Product: freeze evidence, record the short film, check all four public links signed out, submit by Jan 14 23:59 UTC.                                                                        | Submission timestamp, final links, disclosure and commit IDs.                                                                        |
-| Jan 15–21 | Community: share the verification path, answer questions and link to official voting instructions.                                                                                          | Log UTC, confirmed support and track position when observable; distinguish pending from confirmed. Never present interest as votes.  |
-| Jan 22–29 | Engineering: keep the judged version and artifacts accessible.                                                                                                                              | Check links and answer reproducibility questions without rewriting the judged record.                                                |
+| When      | Owner and action                                                                                                                                                                                                                                                                          | Evidence to record                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Dec 25–31 | Product: align public copy, invite three platform teams to critique the retry case, ask builders how they reconcile uncertainty. No integration work.                                                                                                                                     | Approved post URL, substantive questions, objections and requests to reproduce. Keep private responses out of this repo.             |
+| Jan 1–2   | Engineering: build the unfunded `/parano1d` payment-memory challenge and evidence-pack schema; in parallel confirm supported ABI 3 test access or matching isolated environment. If neither works, request a specific mainnet route, amount, fee cap and custody approval before funding. | Network, authority model, costs and fallback decision. Without approval keep tests isolated and label gaps.                          |
+| Jan 3–6   | Engineering: capture one real funded instance, payment and exported receipt on the chosen network.                                                                                                                                                                                        | Reproduction instructions and independent verification output; report blockers rather than simulated success.                        |
+| Jan 7–11  | Product + engineering: demonstrate the retry and bypass separately, then invite an independent builder to reproduce the path.                                                                                                                                                             | Record where they got stuck, time to first verified receipt and fixes. Target: at least one independent reproduction before filming. |
+| Jan 12–14 | Product: freeze evidence, record the short film, check all four public links signed out, submit by Jan 14 23:59 UTC.                                                                                                                                                                      | Submission timestamp, final links, disclosure and commit IDs.                                                                        |
+| Jan 15–21 | Community: share the verification path, answer questions and link to official voting instructions.                                                                                                                                                                                        | Log UTC, confirmed support and track position when observable; distinguish pending from confirmed. Never present interest as votes.  |
+| Jan 22–29 | Engineering: keep the judged version and artifacts accessible.                                                                                                                                                                                                                            | Check links and answer reproducibility questions without rewriting the judged record.                                                |
 
 One optional project update per 24 hours, at most 280 characters. Get approval
 before posting or contacting anyone. No vote swaps, incentives or promises of
@@ -89,9 +138,15 @@ flow. Never ask for wallet secrets.
 
 > Your agent submits a payment. The request times out. There's enough budget to pay again. Would you? Ligis blocks a second payout while the first is unresolved. In January we'll test that workflow on Parano1d. What evidence would you need to retry?
 
-Follow with a real artifact, not a countdown: first verified receipt, then
-the blocked second attempt, then the direct-call result. Give each one a
-single question and a link to the underlying evidence. Drop any unproved claim.
+Follow with a real artifact, not a countdown: first the playable payment-memory
+challenge, then the first verified receipt, then the blocked second attempt,
+then the direct-call result. Give each one a single question and a link to the
+underlying evidence. Drop any unproved claim.
+
+Draft next update — **not posted, requires deployment and explicit approval**
+(260 characters):
+
+> Can you pay INV-42 twice? Ligis now has a playable timeout challenge: one submission, then WAIT while the original is unresolved. Its evidence pack labels attested vs chain-verified. No NOID spent yet. What would you try next? https://ligis.vercel.app/parano1d
 
 ## Partner discovery, not a partner announcement
 
@@ -141,6 +196,26 @@ Observed on [production](https://ligis.vercel.app/) after `f606c8d` at 1450 x 73
 
 **Usability check:** hand the page to an unfamiliar AP operator. Without hints, can they tell what was authorized, whether money moved, and what action is safe next? Ask them to point to the evidence. Record the first point of confusion, not just whether they clicked.
 
-## January decision desk — design only — December 26, 2026
+## January decision desk — implementation target
 
-Keep the original invoice, order and attempt trail together. Show provider status, commitment and number of submissions before any action. A status check is read-only. Pending keeps retry blocked; paid closes the obligation; only a confirmed failure offers fresh review. Keep policy authorization, actual submission, confirmed settlement and independently verified receipt separate. Label operator, network and evidence source. Test with a first-time reviewer on mobile and reduced motion without requiring a wallet.
+Keep the original invoice, order and attempt trail together. Show provider
+status, commitment and number of submissions before any action. A status check
+is read-only. Pending keeps retry blocked; paid closes the obligation; only a
+confirmed failure offers fresh review. Keep policy authorization, actual
+submission, confirmed settlement and independently verified receipt separate.
+Label operator, network and evidence source. Test with a first-time reviewer on
+mobile and reduced motion without requiring a wallet.
+
+For the first public slice, express this as the `/parano1d` challenge:
+
+1. lead with **Can you pay INV-42 twice?**;
+2. show the fixture verdict as **WAIT — original attempt unresolved**, not a
+   generic STOP;
+3. keep `submissions`, `committed` and the original transfer state visible;
+4. separate the attack cards from the evidence drawer;
+5. label the current Ligis-only replay as `hash-consistent` /
+   `operator-attested` fixture evidence, never chain-verified;
+6. reserve a visible slot for the future Parano1d evidence pack: opening terms,
+   funding artifact, call/receipt, bypass outcome and recovery state;
+7. link the existing incident scenarios as attack cards rather than hiding them
+   behind documentation language.

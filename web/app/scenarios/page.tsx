@@ -4,8 +4,9 @@ import { ScenarioArt } from "@/components/ScenarioArt";
 import { TaskHeading } from "@/components/TaskHeading";
 
 export const metadata = {
-  title: "Payment scenarios",
-  description: "Practice nine payment decisions. No wallet, no real transfers.",
+  title: "Can you pay INV-42 twice?",
+  description:
+    "Try duplicate, timeout, changed-destination and concurrent-agent payment attacks. No wallet, no real transfers.",
 };
 
 export default function ScenariosPage() {
@@ -20,10 +21,10 @@ export default function ScenariosPage() {
         <p className="eyebrow">Ligis · Payment scenarios</p>
       </header>
       <TaskHeading
-        lead="What would"
-        accent="you do?"
+        lead="Can you break"
+        accent="the bookkeeper?"
         kind="terms"
-        description="Pick an incident. Make a call, then compare it with Ligis. No money moves."
+        description="Pick an attack. Make a call, then compare it with Ligis payment memory. No money moves."
       />
       {(["Proposed policies", "Controller replays"] as const).map(
         (heading, i) => (
@@ -70,6 +71,12 @@ export default function ScenariosPage() {
           className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-terra"
         >
           Journal →
+        </Link>
+        <Link
+          href="/parano1d"
+          className="text-ink-soft underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-terra"
+        >
+          INV-42 challenge →
         </Link>
         <Link
           href="/proofs"

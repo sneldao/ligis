@@ -3,6 +3,7 @@ import {
   FixtureRail,
   MemoryLedger,
   ProcurementExecutor,
+  type Decision,
   type PaymentRequest,
 } from "@ligis/procurement";
 
@@ -14,8 +15,11 @@ import {
  */
 export async function createInvoiceFixture() {
   const ledger = new MemoryLedger();
-  const rail = new FixtureRail({ USD: 5000 });
-  const executor = new ProcurementExecutor({ ledger, rail });
+  let sequence = 0;
+  const id = (kind: string) => `fixture-${kind}-${++sequence}`;
+  const now = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++sequence));
+  const rail = new FixtureRail({ USD: 5000 }, id);
+  const executor = new ProcurementExecutor({ ledger, rail, now, id });
   const supplier = {
     supplierId: "sample",
     name: "Northwind Data",
@@ -56,6 +60,16 @@ export async function createInvoiceFixture() {
     committed: (await ledger.getMandate("sample-budget"))!.committed,
   });
   return { ledger, rail, executor, supplier, request, totals };
+}
+
+function decisionEvidence(decision: Decision) {
+  return {
+    decisionId: decision.decisionId,
+    verdict: decision.verdict,
+    reason: decision.reason,
+    evidenceHash: decision.evidenceHash,
+    at: decision.at,
+  };
 }
 
 async function run(outcome: "PAID" | "FAILED") {
@@ -109,6 +123,11 @@ async function run(outcome: "PAID" | "FAILED") {
     pending,
     checked,
     reviewed,
+    evidence: {
+      first: decisionEvidence(first.decision),
+      unresolvedRetry: decisionEvidence(retry.decision),
+      afterSettlement: decisionEvidence(next.decision),
+    },
   };
 }
 
@@ -125,7 +144,12 @@ export async function invoiceExample() {
     failed.reviewed.submissions !== 2
   )
     throw Error("Unexpected fixture outcome");
-  return { ...paid, failed: failed.checked, replacement: failed.reviewed };
+  return {
+    ...paid,
+    evidence: { paid: paid.evidence, failed: failed.evidence },
+    failed: failed.checked,
+    replacement: failed.reviewed,
+  };
 }
 
 export type InvoiceExample = Awaited<ReturnType<typeof invoiceExample>>;

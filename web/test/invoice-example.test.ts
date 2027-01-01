@@ -3,6 +3,10 @@ import { describe, it } from "node:test";
 import { invoiceExample } from "@/lib/invoice-example";
 
 describe("invoice example replay", () => {
+  it("reproduces decision ids, timestamps and evidence hashes", async () => {
+    const [a, b] = await Promise.all([invoiceExample(), invoiceExample()]);
+    assert.deepEqual(a.evidence, b.evidence);
+  });
   it("blocks the retry while the first transfer is unresolved", async () => {
     const e = await invoiceExample();
     assert.deepEqual(e.pending, {

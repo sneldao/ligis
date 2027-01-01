@@ -26,6 +26,7 @@ export interface ExecutorDeps {
     | { verified: boolean; source: string }
     | Promise<{ verified: boolean; source: string }>;
   now?: () => Date;
+  id?: (kind: "approval" | "attempt" | "decision" | "request") => string;
 }
 
 const UNRESOLVED: AttemptState[] = ["SUBMITTED", "UNKNOWN", "IN_FLIGHT"];
@@ -35,6 +36,10 @@ export class ProcurementExecutor {
 
   private now(): Date {
     return this.deps.now?.() ?? new Date();
+  }
+
+  private id(kind: "approval" | "attempt" | "decision" | "request"): string {
+    return this.deps.id?.(kind) ?? randomUUID();
   }
 
   /** Refresh unresolved attempts for an order from the rail. */
@@ -154,6 +159,7 @@ export class ProcurementExecutor {
         supplierIdentity,
         railDestinationFingerprint,
         now: this.now(),
+        decisionId: this.id("decision"),
       });
       await this.deps.ledger.putDecision(decision, req);
 
@@ -169,11 +175,11 @@ export class ProcurementExecutor {
 
       const nowIso = this.now().toISOString();
       const attempt: PaymentAttempt = {
-        attemptId: randomUUID(),
+        attemptId: this.id("attempt"),
         orderId: req.orderId,
         invoiceRef: req.invoiceRef,
         decisionId: decision.decisionId,
-        airwallexRequestId: randomUUID(),
+        airwallexRequestId: this.id("request"),
         state: "SUBMITTED",
         amount: req.amount,
         replaces,
@@ -201,10 +207,24 @@ export class ProcurementExecutor {
         attempt.transferId = t.transferId;
         attempt.state = mapTransferStatus(t.status);
       } catch (err) {
-        if (err instanceof RailError && err.isDefiniteRejection()) {
+        if (
+          (err instanceof RailError && err.isDefiniteRejection()) ||
+          (typeof err === "object" &&
+            err !== null &&
+            "status" in err &&
+            typeof err.status === "number" &&
+            [400, 401, 403, 404, 422].includes(err.status))
+        ) {
           // The rail validated and refused the request — no transfer exists.
+          const code =
+            typeof err === "object" &&
+            err !== null &&
+            "code" in err &&
+            typeof err.code === "string"
+              ? err.code
+              : "definite_rejection";
           attempt.state = "CANCELLED";
-          attempt.failureReason = `rejected by rail: ${err.code}`;
+          attempt.failureReason = `rejected by rail: ${code}`;
           await this.releaseCommitment(attempt);
         } else {
           // Timeout, 5xx, 429, or network error: the transfer may exist
@@ -243,7 +263,7 @@ export class ProcurementExecutor {
     }
     const req = stored.request;
     const approval: Approval = {
-      approvalId: randomUUID(),
+      approvalId: this.id("approval"),
       decisionId,
       approver,
       boundTo: {

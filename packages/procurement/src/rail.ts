@@ -90,7 +90,10 @@ export class FixtureRail implements PayoutRail, TransferSimulator {
   private beneficiaries = new Map<string, string>();
   private failNextTimeout = false;
 
-  constructor(initialBalances: Record<string, number> = {}) {
+  constructor(
+    initialBalances: Record<string, number> = {},
+    private readonly makeId?: (kind: "transfer") => string,
+  ) {
     for (const [cur, amt] of Object.entries(initialBalances)) {
       this.balances.set(cur, amt);
     }
@@ -120,7 +123,7 @@ export class FixtureRail implements PayoutRail, TransferSimulator {
       return this.handle(prior);
     }
     const transfer: FixtureTransfer = {
-      id: randomUUID(),
+      id: this.makeId?.("transfer") ?? randomUUID(),
       requestId: input.requestId,
       beneficiaryId: input.beneficiaryId,
       amount: input.amount,

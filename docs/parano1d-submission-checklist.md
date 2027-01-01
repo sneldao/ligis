@@ -15,6 +15,20 @@ Public API/client evidence on 2026-12-25 confirms that Ligis is Accepted with
 hides the final button until server time reaches 2027-01-01T00:00:00Z. See
 [parano1d-evidence/submission-flow-2026-12-25.json](parano1d-evidence/submission-flow-2026-12-25.json).
 
+## January 1 status update
+
+The unfunded public slice now exists locally: `/parano1d`, the evidence-pack
+API, deterministic invoice replay, mock-tested adapter/procurement rail,
+successor-aware object selection, funding/call/recovery artifacts and the
+`rehearsal:parano1d` runner. A synced mainnet node accepted the adapter's
+constructor schema in a read-only probe. Nothing is funded or submitted on
+chain. The checklist rows below remain accurate until the public deployment
+and funded lifecycle evidence exist.
+
+Custody/funding posture: wait for supported test access first. If a later
+explicit decision uses mainnet, reconfirm the conditional cap recorded in
+`docs/agent-notes/parano1d.md` before any acquisition or transaction.
+
 ## Current readiness
 
 | Requirement                              | Current state  | Before-deadline action                                                                                                                             |

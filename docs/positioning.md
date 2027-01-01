@@ -29,6 +29,37 @@ payee, amount, scope, credentials — and knows nothing about invoices or
 previous payouts. Neither is a claim of universal exactly-once delivery;
 the controller decides on the evidence it has.
 
+## Payment memory — the public primitive
+
+For public and community surfaces, name the primitive plainly: **payment
+memory**. Ligis remembers every payment attempt against an obligation,
+including the attempt whose confirmation never arrived. Agents, workflows
+and payment APIs can lose that memory across retries, process restarts or
+separate workers; Ligis keeps the obligation, evidence lock, attempt state
+and settlement outcome together.
+
+The campaign translation is:
+
+> **One invoice. One payment. Evidence anyone can check.**
+
+A budget bounds how much damage an agent can do. Payment memory helps decide
+whether the invoice is still owed. This is not a claim of universal
+exactly-once settlement; it is obligation-scoped retry control based on the
+evidence Ligis has recorded.
+
+Use these distinctions everywhere:
+
+- **Payment receipt:** money or a contract call reached the rail/chain.
+- **Decision evidence:** why Ligis thought payment was justified, and what
+  was unknown when it decided.
+- **Payment memory:** the durable attempt history connecting the two.
+
+Do not call every artifact a proof. Label evidence precisely as
+`chain-verified`, `hash-consistent`, `operator-attested`, `unverified` or
+`unknown`. When the original transfer is unresolved, prefer the human state
+**WAIT — original attempt unresolved** in product copy, even when the
+underlying verdict remains STOP.
+
 **What the visitor can conclude:** a credential check establishes a permission, not permission to pay an invoice. The stateless payment check describes the supplied terms and any skipped signals. Only the order controller considers prior attempts; only the payment provider can confirm settlement. The homepage replays a synthetic order through that controller with an in-memory fixture. No money moves. Lead with the missing confirmation and one safe next action. Show the payment history, payee check and developer tools only on request.
 
 GitHub repository description:

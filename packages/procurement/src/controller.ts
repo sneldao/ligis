@@ -23,6 +23,7 @@ export interface EvaluateContext {
    */
   railDestinationFingerprint?: string | null;
   now: Date;
+  decisionId?: string;
 }
 
 function canonical(value: unknown): string {
@@ -81,7 +82,7 @@ export function evaluate(req: PaymentRequest, ctx: EvaluateContext): Decision {
     const review = checks.find((c) => c.result === "review");
     const verdict = fail ? "STOP" : review ? "REVIEW" : "GO";
     return {
-      decisionId: randomUUID(),
+      decisionId: ctx.decisionId ?? randomUUID(),
       verdict,
       checks,
       reason: (fail ?? review)?.detail ?? "all checks passed",
