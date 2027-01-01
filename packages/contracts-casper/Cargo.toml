@@ -43,6 +43,9 @@ name = "ligis_contracts_casper_cli"
 path = "bin/cli.rs"
 test = false
 
+[patch.crates-io]
+eventsource-stream = { git = "https://github.com/BrianHung/eventsource-stream.git", rev = "665393df292ced43b7932b67d54c79a68bebe301" }
+
 [features]
 default = []
 
