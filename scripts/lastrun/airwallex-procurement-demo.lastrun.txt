@@ -1,7 +1,7 @@
 mode: fixture
-ran_at: 2026-10-25T15:38:29.516Z
+ran_at: 2026-12-26T16:53:21.634Z
 beneficiary: ben-demo-a
-transfers: f403f0b5-5634-4fd1-9fe7-9aec35fe4a09, 386a37c2-9a38-4a8a-abe9-813d5883c73c, 5809a2b9-36b4-480e-af3f-080177c0147e, fc384f59-1e0b-4385-a247-5a4dad14e3d0
+transfers: 4adbd9f8-7284-4a89-8113-0ab0c22e19dc, 292d2f2b-1e00-4752-9c59-662870d2ce72, d2a4f797-4a72-467c-b03e-6aaa86ace024, 6432e399-8751-4c2a-871f-d6527a2f1bfe
 invariant_failures: 0
 
 === transcript ===
@@ -71,17 +71,17 @@ Ligis procurement controller demo — mode: fixture
     [pass   ] currency: currency USD matches order
     [pass   ] supplier-destination: payout destination matches the approved supplier (verified at rail)
     [skipped] supplier-identity: order does not require verified supplier identity
-    [pass   ] approval: amount covered by approval b9acd636-9d73-4654-bdad-a6de707ffad8 from cfo@acme
+    [pass   ] approval: amount covered by approval dfa332d5-02ea-480e-8972-6b2e6a830eaf from cfo@acme
     [pass   ] price: amount 650 above tolerance but within approved amount 650
     [pass   ] duplicate-invoice: invoice INV-A1 has not been paid
     [pass   ] prior-attempt: no prior attempts for this invoice
     [pass   ] order-cumulative: cumulative 0 + 650 within order limit 650
     [pass   ] mandate: mandate mand-proc covers amount (5000 available)
   Decision        : GO — all checks passed
-  Sandbox outcome : transfer f403f0b5-5634-4fd1-9fe7-9aec35fe4a09 → PAID
+  Sandbox outcome : transfer 4adbd9f8-7284-4a89-8113-0ab0c22e19dc → PAID
 
 === Scenario B: The ambiguous transfer ===
-  create timed out client-side — attempt cc31c12d-b5cf-4f7c-9314-a1758583e066 is UNKNOWN
+  create timed out client-side — attempt da25d36b-aec6-4337-a498-26da9f0296a1 is UNKNOWN
 
   Agent retries the same invoice before reconciling
   Proposed action : pay Supplier A $300 (retry)
@@ -111,18 +111,18 @@ Ligis procurement controller demo — mode: fixture
     [pass   ] price: amount 300 within authorized 300
     [skipped] approval: no approval required
     [pass   ] duplicate-invoice: invoice INV-B1 has not been paid
-    [pass   ] prior-attempt: prior attempt cc31c12d-b5cf-4f7c-9314-a1758583e066 ended CANCELLED; this payment replaces it
+    [pass   ] prior-attempt: prior attempt da25d36b-aec6-4337-a498-26da9f0296a1 ended CANCELLED; this payment replaces it
     [pass   ] order-cumulative: cumulative 0 + 300 within order limit 330
     [pass   ] mandate: mandate mand-proc covers amount (4350 available)
   Decision        : GO — all checks passed
-  Sandbox outcome : transfer 5809a2b9-36b4-480e-af3f-080177c0147e (request_id 559c4a41-38fc-4c49-9099-f255a239b20b); replaces attempt cc31c12d-b5cf-4f7c-9314-a1758583e066
+  Sandbox outcome : transfer d2a4f797-4a72-467c-b03e-6aaa86ace024 (request_id 55b80e5a-ed84-488e-801e-85d71b521d78); replaces attempt da25d36b-aec6-4337-a498-26da9f0296a1
   Incident record:
-    attempt cc31c12d-b5cf-4f7c-9314-a1758583e066: state=CANCELLED failure_type=INVALID_ACCOUNT_NAME_OR_NUMBER
-    attempt dcf02de0-0874-4669-8275-737302acd84b: state=PAID replaces=cc31c12d-b5cf-4f7c-9314-a1758583e066
+    attempt da25d36b-aec6-4337-a498-26da9f0296a1: state=CANCELLED failure_type=INVALID_ACCOUNT_NAME_OR_NUMBER
+    attempt 57a44c36-6f21-4d59-9564-de9ad4e13053: state=PAID replaces=da25d36b-aec6-4337-a498-26da9f0296a1
 
 === Scenario C: The constrained treasury ===
   Airwallex USD balance: 2050.00; reserve floor: 500.00
-  FUND   obl-crit $1000: critical obligation due 2026-10-27 fits available balance (550.00 remaining after)
+  FUND   obl-crit $1000: critical obligation due 2026-12-28 fits available balance (550.00 remaining after)
   REVIEW obl-norm $700: normal obligation does not fit available balance (550.00 left); needs human review
   DEFER  obl-def $600: deferrable obligation does not fit available balance (550.00 of 1550.00 left)
 
@@ -141,7 +141,7 @@ Ligis procurement controller demo — mode: fixture
     [pass   ] order-cumulative: cumulative 0 + 1000 within order limit 1320
     [pass   ] mandate: mandate mand-proc covers amount (4050 available)
   Decision        : GO — all checks passed
-  Sandbox outcome : transfer fc384f59-1e0b-4385-a247-5a4dad14e3d0 → IN_FLIGHT
-  Transfer fc384f59-1e0b-4385-a247-5a4dad14e3d0 settled → PAID
+  Sandbox outcome : transfer 6432e399-8751-4c2a-871f-d6527a2f1bfe → IN_FLIGHT
+  Transfer 6432e399-8751-4c2a-871f-d6527a2f1bfe settled → PAID
 
 Transfers created: 4
