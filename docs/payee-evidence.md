@@ -81,8 +81,14 @@ registry deployment is needed or performed.
 
 ## Discovery and coverage
 
-Envio now indexes registration, wallet metadata, ownership transfer, URI
-updates, reputation, revocations, and responses, alongside existing credentials.
+The indexer source in `packages/envio-indexer` is designed to index
+registration, wallet metadata, ownership transfer, URI updates, reputation,
+revocations, and responses, alongside existing credentials. As of 2026-12-27
+there is no supported live deployment: the stale self-hosted installation was
+retired before these ERC-8004 entities were deployed to it (see
+`docs/agent-notes/web.md`). Until a current indexer is redeployed, production
+reads must be treated as bounded RPC discovery, not complete history.
+
 Standard registries start just below their earliest on-chain event (Identity /
 Reputation at 10,391,600 — first `Registered` log is at 10,391,697); the
 credential contract keeps its later contract start block (67,367,000).

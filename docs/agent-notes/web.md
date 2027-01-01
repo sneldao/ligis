@@ -70,6 +70,43 @@ For the Casper self-issued check (`web/lib/verify.ts`) also set
   stay in sync (no cross-import — server-only modules can't be imported
   by root scripts).
 
+## Envio operational status (retired 2026-12-27)
+
+The self-hosted Envio/Hasura/Postgres deployment on `nuncio-vultr` was
+retired after a security review. `ligis-envio-indexer.service` is disabled
+and inactive, both containers are stopped, and public ports 5435/18080 are
+closed. No firewall, SSH, or data-deletion change was made.
+
+Before shutdown the database was dumped to
+`/opt/ligis-envio/envio-dev-pre-retire-20261227T193300Z.sql.gz` (SHA-256
+`1ab5821e348a372fbeae559de87030b4f397326fafb4f3b85a7574ee51600b6d`). The
+Docker volume, stopped containers, service unit, and `/opt/ligis-envio` were
+preserved. Emergency rollback is `sudo systemctl enable --now
+ligis-envio-indexer.service` on the box, but rollback only restores the old
+stale query service: the Envio API token had already expired on 2026-12-22,
+and the deployed schema predates the ERC-8004 tables in
+`packages/envio-indexer`.
+
+Production impact:
+
+- Core gate permission checks do not depend on Envio; they use direct chain
+  reads.
+- `/issuers` and Monad capability history lose live deep-history coverage.
+  They should fall back to bounded recent-RPC windows once the deployment is
+  refreshed.
+- ERC-8004 payee evidence was already falling back to bounded RPC discovery
+  because the old deployment lacked the new entities.
+- Vercel still needs production `LIGIS_ENVIO_GRAPHQL_URL` removed and a fresh
+  redeploy. The account authenticated on the maintenance machine was not
+  authorized for the correct project team, so this remains an operator
+  follow-up. Until then Vercel/Next may continue serving cached Envio-backed
+  issuer history even though the endpoint is offline.
+
+Do not revive this installation as-is. If deep history becomes a product
+requirement again, redeploy the current `packages/envio-indexer` schema —
+preferably on hosted Envio infrastructure — rotate credentials, and keep the
+database off the public internet.
+
 ## Web motion + specimen system
 
 - `SubjectSpecimen` (`web/components/SubjectSpecimen.tsx`) renders the `/field`
