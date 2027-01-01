@@ -115,6 +115,45 @@ previewable transaction id.
 | What if the agent skips Ligis?     | Record the exact over-limit outcome and where it occurred. A preview error is not a confirmed chain rejection. An in-limit unauthorized payment may still be possible outside Ligis.                            |
 | Can someone else check the result? | A second operator verifies the exported receipt without the originating UI. Show who can recover the remainder, when, and the real close outcome if performed.                                                  |
 
+## Test-access follow-up draft — approved but not yet sent
+
+Preferred recipients: `dev@parano1d.org` with `support@noidium.com` in cc.
+Use the existing thread if available; otherwise use the subject below. Do not
+send a second copy to both places separately.
+
+**Subject:** Follow-up: ABI 3 test access for Ligis
+
+```text
+Hi BEYONDQUANTUM / Noidium team,
+
+Following up on our December test-access request for Ligis.
+
+We now have the unfunded payment-memory slice public and a scripted rehearsal
+runner ready, but we still cannot produce the decisive funded-object evidence
+without a supported ABI 3 environment:
+
+https://ligis.vercel.app/parano1d
+https://hackathon.parano1d.org/projects/ligis-becc7b17
+
+Could you confirm the intended external-builder route for these steps?
+
+1. Create and fund a period-budget or allowance object with test coins.
+2. Make an ABI 3 object call.
+3. Export and independently verify the object receipt.
+
+The public test network appears to use testnet-api.noidium.com and
+testnet-docs.noidium.com, but both redirect to Cloudflare Access for us. If
+those are the right hosts, could you enable access or advise the correct
+sign-in route? If they do not expose the ABI 3 object lifecycle, is there a
+supported isolated proof bank/testbed or another recommended route?
+
+We do not need production funding and will keep any non-public endpoint or
+credential private.
+
+Thanks,
+Papa / Ligis
+```
+
 ## Community and delivery calendar
 
 | When      | Owner and action                                                                                                                                                                                                                                                                          | Evidence to record                                                                                                                   |
@@ -144,9 +183,9 @@ then the direct-call result. Give each one a single question and a link to the
 underlying evidence. Drop any unproved claim.
 
 Draft next update — **not posted, requires deployment and explicit approval**
-(260 characters):
+(277 characters):
 
-> Can you pay INV-42 twice? Ligis now has a playable timeout challenge: one submission, then WAIT while the original is unresolved. Its evidence pack labels attested vs chain-verified. No NOID spent yet. What would you try next? https://ligis.vercel.app/parano1d
+> Can you pay INV-42 twice? Ligis has a playable timeout challenge: one submission, then WAIT while the original is unresolved. Its evidence pack labels what is operator-attested and what is still unknown. No NOID spent. What would you try next? https://ligis.vercel.app/parano1d
 
 ## Partner discovery, not a partner announcement
 

@@ -504,6 +504,20 @@ A user-approved access request was sent to `support@noidium.com` at
 lifecycle surface.” It asked only the narrow questions above. No reply has been
 received yet. The sender account details are deliberately not recorded here.
 
+A January 1 documentation scan found that the public test network exists and
+uses hosts matching `testnet-api.noidium.com` and `testnet-docs.noidium.com`,
+but both redirect to Cloudflare Access. This is useful precision for the
+follow-up; it is not access, and no protected content was bypassed or consumed.
+
+A remote source/artifact check on January 1 also narrowed the isolated fallback:
+the public v2.1.0 release includes verified mainnet history/proof packs, while
+the source tree documents a different isolated bank for the older v2 profile.
+No public isolated v2.1/ABI 3 proof bank or live v2.1 isolated scenario was
+found. The v2-only isolated scripts are therefore not sufficient rehearsal
+evidence for Ligis's ABI 3 adapter. Building a credible local ABI 3 network
+still requires a matching isolated v2.1 proof bank or organizer guidance; do
+not spend time compiling the incomplete v2-only route as a substitute.
+
 SafeTrade lists a NOID/USDT market for real mainnet NOID. Public market
 snapshots around this probe showed roughly $0.19 per NOID and tens of thousands
 of dollars of 24-hour volume, but price, liquidity, withdrawal status,
