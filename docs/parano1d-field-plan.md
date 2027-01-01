@@ -181,15 +181,22 @@ flow. Never ask for wallet secrets.
 
 > Your agent submits a payment. The request times out. There's enough budget to pay again. Would you? Ligis blocks a second payout while the first is unresolved. In January we'll test that workflow on Parano1d. What evidence would you need to retry?
 
+### Second community update
+
+Published December 27, 2026 at 02:01 UTC.
+
+> Our simulator ignored a failure notice after a payment was marked paid. So we made a case you can try: the bank calls four days later. What would you tell the supplier? https://ligis.vercel.app/scenarios/late-failure
+
 Follow with a real artifact, not a countdown: first the playable payment-memory
 challenge, then the first verified receipt, then the blocked second attempt,
 then the direct-call result. Give each one a single question and a link to the
 underlying evidence. Drop any unproved claim.
 
-Draft next update — **not posted, requires deployment and explicit approval**
-(277 characters):
+### Third community update
 
-> Can you pay INV-42 twice? Ligis has a playable timeout challenge: one submission, then WAIT while the original is unresolved. Its evidence pack labels what is operator-attested and what is still unknown. No NOID spent. What would you try next? https://ligis.vercel.app/parano1d
+[Published](https://hackathon.parano1d.org/projects/ligis-becc7b17?tab=updates) January 1, 2027 at 15:33 UTC (254 characters).
+
+> Can you pay INV-42 twice? Ligis now has a playable payment-memory challenge: submit once, try to retry while the outcome is unresolved, then inspect what the evidence pack attests and what remains unknown. No NOID spent. https://ligis.vercel.app/parano1d
 
 ## Partner discovery, not a partner announcement
 
