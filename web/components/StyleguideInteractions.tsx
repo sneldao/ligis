@@ -30,14 +30,14 @@ export function StyleguideInteractions({
     {
       id: "original",
       label: "Original transfer submitted",
-      state: "IN_FLIGHT",
+      state: "NOT CONFIRMED",
       tone: "progress" as const,
-      detail: retryTrace.unresolved.original.attempt?.requestId,
+      detail: "confirmation missing · obligation still open",
     },
     {
       id: "retry",
       label: "Second copy evaluated",
-      state: "STOP",
+      state: "HELD",
       tone: "loss" as const,
       detail: retryDecision.reason,
     },
@@ -83,7 +83,7 @@ export function StyleguideInteractions({
         <header className="flex items-baseline justify-between">
           <p className="eyebrow">10 · Payment memory desk</p>
           <span className="font-mono text-xs text-ink-quiet">
-            paper · stamp · ledger · cause
+            paper · stamp · ledger · proof slip
           </span>
         </header>
         <Rule />
@@ -110,13 +110,14 @@ export function StyleguideInteractions({
                 invoiceRef={retryTrace.subject.invoiceRef}
                 amount={retryTrace.subject.amount}
                 variant="duplicate"
-                stamp={retryPulled ? "WAIT" : undefined}
-                stampTone="ceremony"
-                stateNote="same invoice reference · same destination"
+                intake={retryTrace.unresolved.retry.intake}
+                stamp={retryPulled ? "HELD" : undefined}
+                stampTone="loss"
+                stateNote="same PO-104 · same INV-42 · same destination"
               />
             </RetryTab>
             <ExperimentShare
-              result="I tried to pay INV-42 twice. Ligis stopped the duplicate."
+              result="I tried to pay INV-42 twice. Ligis held the duplicate."
               detail="1 submission · $1,200 committed · invoice closed"
             />
           </div>
@@ -130,6 +131,8 @@ export function StyleguideInteractions({
               decision={retryDecision}
               focusCheckId="prior-attempt"
               context="The retry was evaluated before it could reach the rail."
+              subject={retryTrace.subject}
+              totals={retryTrace.unresolved.totals}
             />
           </div>
         </div>

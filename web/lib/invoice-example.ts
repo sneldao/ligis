@@ -21,8 +21,12 @@ import {
 export async function createInvoiceFixture() {
   const ledger = new MemoryLedger();
   let sequence = 0;
+  let currentTime = Date.UTC(2027, 0, 1, 9, 0, 1);
   const id = (kind: string) => `fixture-${kind}-${++sequence}`;
-  const now = () => new Date(Date.UTC(2027, 0, 1, 0, 0, ++sequence));
+  const now = () => new Date(currentTime);
+  const setTime = (iso: string) => {
+    currentTime = Date.parse(iso);
+  };
   const rail = new FixtureRail({ USD: 5000 }, id);
   const executor = new ProcurementExecutor({ ledger, rail, now, id });
   const supplier = {
@@ -39,6 +43,17 @@ export async function createInvoiceFixture() {
     destination: {
       beneficiaryId: supplier.beneficiaryId,
       fingerprint: supplier.destinationFingerprint,
+    },
+    intake: {
+      channel: "api",
+      receivedAt: "2027-01-01T09:00:00.000Z",
+    },
+  };
+  const retryRequest: PaymentRequest = {
+    ...request,
+    intake: {
+      channel: "email-resend",
+      receivedAt: "2027-01-01T09:14:00.000Z",
     },
   };
   rail.registerBeneficiary(
@@ -64,7 +79,16 @@ export async function createInvoiceFixture() {
     submissions: rail.createCalls,
     committed: (await ledger.getMandate("sample-budget"))!.committed,
   });
-  return { ledger, rail, executor, supplier, request, totals };
+  return {
+    ledger,
+    rail,
+    executor,
+    supplier,
+    request,
+    retryRequest,
+    setTime,
+    totals,
+  };
 }
 
 function decisionEvidence(decision: Decision) {
@@ -82,14 +106,23 @@ function snapshot<T>(value: T): T {
 }
 
 async function run(outcome: "PAID" | "FAILED") {
-  const { ledger, rail, executor, supplier, request, totals } =
-    await createInvoiceFixture();
+  const {
+    ledger,
+    rail,
+    executor,
+    supplier,
+    request,
+    retryRequest,
+    setTime,
+    totals,
+  } = await createInvoiceFixture();
   rail.failNextCreateWithTimeout();
   const first = await executor.pay(request);
   if (first.decision.verdict !== "GO" || first.attempt?.state !== "UNKNOWN")
     throw Error("Expected an ambiguous fixture transfer");
   const firstSnapshot = snapshot(first);
-  const retry = await executor.pay(request);
+  setTime("2027-01-01T09:14:00.000Z");
+  const retry = await executor.pay(retryRequest);
   const original = await ledger.getAttempt(first.attempt.attemptId);
   if (!original) throw Error("Expected the original fixture attempt");
   const originalAfterRetry = snapshot(original);
@@ -110,10 +143,12 @@ async function run(outcome: "PAID" | "FAILED") {
   };
   await rail.transition(original.transferId, "SENT");
   await rail.transition(original.transferId, outcome);
+  setTime("2027-01-01T09:20:00.000Z");
   const settled = await executor.reconcile(original.attemptId);
   const settledOriginal = snapshot(settled);
   const checked = { ...(await totals()), state: settled.state };
-  const next = await executor.pay(request);
+  setTime("2027-01-01T09:21:00.000Z");
+  const next = await executor.pay(retryRequest);
   if (outcome === "FAILED" && next.attempt?.state !== "IN_FLIGHT")
     throw Error("Expected a replacement awaiting confirmation");
   if (
@@ -135,6 +170,11 @@ async function run(outcome: "PAID" | "FAILED") {
     originalAfterRetry,
     settledOriginal,
     next: snapshot(next),
+    intake: {
+      first: request.intake,
+      retry: retryRequest.intake,
+      next: retryRequest.intake,
+    },
     totals: {
       pending: {
         submissions: pending.submissions,
@@ -155,6 +195,10 @@ async function run(outcome: "PAID" | "FAILED") {
     orderId: request.orderId,
     invoiceRef: request.invoiceRef,
     amount: request.amount.amount,
+    intake: {
+      original: request.intake!,
+      copy: retryRequest.intake!,
+    },
     pending,
     checked,
     reviewed,

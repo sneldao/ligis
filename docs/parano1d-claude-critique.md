@@ -138,7 +138,7 @@ Blocked by   prior attempt unresolved; reconcile before retrying
 Money        1 submission · $1,200 committed
 Chain        No funded receipt. Nothing here proves a NOID payment.
 
-[ Download evidence file ]  98b22a79…19b0
+[ Download evidence file ]  911a47d4…832a
 ```
 
 This should be the first proof layer. The full artifact list, raw JSON,
@@ -252,3 +252,22 @@ Before any larger evidence architecture:
 The funded-proof decision remains separate and user-owned: continue waiting
 for supported test access, or explicitly approve a small capped mainnet
 rehearsal after reconfirming cost, authority and wallet separation.
+
+## Implementation addendum
+
+The first corrective slice implements items 1–6 above: the first payment action
+is visible on the initial desktop and mobile screens, `/parano1d` uses reduced
+route chrome, invoice/order references remain unwrapped, public stamps use
+human `HELD`/`NOT CONFIRMED` language, the second copy carries API/email intake
+provenance, and `DecisionCause` is now a compact proof slip with full controller
+detail one level deeper.
+
+The evidence-pack schema remains `ligis.payment-memory-evidence/v0`. Its
+content hash changed because the intake provenance and exact-`invoiceRef`
+matching limitation are now explicit evidence. This is a fixture-evidence
+content change, not a chain-proof change: the four Parano1d artifacts remain
+pending/unknown and no funded receipt exists.
+
+The strategic fork is unchanged and still user-owned: wait for supported test
+access, or explicitly approve a small capped mainnet rehearsal after
+reconfirming cost, authority and wallet separation.

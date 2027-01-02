@@ -125,9 +125,15 @@ database off the public internet.
 `PayableInvoice`, `RetryTab`, `AttemptLedger`, `DecisionCause`, `TruthStamp`
 and `ExperimentShare`. The components render a serialized controller replay
 from `web/lib/retry-trace.ts`; do not move invoice/mandate/retry logic into
-the client reducer. `RetryTab` must always expose a native button/keyboard
-path even when the optional bounded drag is enabled, and reduced motion must
-not remove the underlying facts or action. Verdict/tone tokens are deliberately
-allowlisted for `components/retry/` in `scripts/lint-design.mjs` because the
-ledger, stamp and decision-cause surfaces render payment verdicts. Depth comes
-from square layered paper, hairlines, rotation and stamps — not shadows.
+the client reducer. `PayableInvoice` may display intake provenance such as API
+versus email resend, but invoice matching remains exact-string controller
+behavior. `DecisionCause` is the compact proof slip (`Why held`/`Why sent`,
+matched references, current money totals and chain limitation); full controller
+ids, evidence hashes and all checks stay inside its disclosure. `RetryTab` must
+always expose a native button/keyboard path even when the optional bounded drag
+is enabled, and reduced motion must not remove the underlying facts or action.
+Programmatically focused result headings need a visible `focus` outline, not
+only `focus-visible`. Verdict/tone tokens are deliberately allowlisted for
+`components/retry/` in `scripts/lint-design.mjs` because the ledger, stamp and
+decision-cause surfaces render payment verdicts. Depth comes from square
+layered paper, hairlines, rotation and stamps — not shadows.

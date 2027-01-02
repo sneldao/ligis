@@ -769,8 +769,17 @@ Operational invariants for future edits:
 
 - preserve all 11 real check ids/results/details/evidence in
   `web/lib/retry-trace.ts`; do not substitute invented UI checks;
-- keep the public evidence pack schema and hash stable unless a deliberate,
-  separately reviewed schema migration is made;
+- never invent a rail request id for a held retry. Request/attempt ids exist
+  only after a `GO` creates an attempt; intake provenance is the truthful way
+  to show that the second copy is a fresh arrival;
+- invoice matching is exact-string matching. Intake channel/arrival time is
+  evidence input only and does not normalize `INV-0042`-style variants;
+- keep the public evidence-pack schema stable unless a deliberate, separately
+  reviewed schema migration is made. Treat `packHash` as content-derived: the
+  current fixture hash is
+  `911a47d4bf1c5bee643cfb22b7e576b47cd6f51efa5052504336747b54ce832a`, changed
+  from the pre-correction public hash because intake provenance and the
+  exact-`invoiceRef` matching limitation became explicit evidence;
 - the pull gesture is optional and bounded. The native button and keyboard
   path must expose the same transition, including under reduced motion;
 - paper tactility comes from square layered sheets, hairlines, rotation and
@@ -780,9 +789,13 @@ Operational invariants for future edits:
 - bypass and recovery interfaces remain pending-proof slots until real funded
   artifacts exist. Do not fake them as successful chain interactions.
 
-Remote validation for this slice covered production Next.js build/typecheck,
-focused web tests (11), procurement tests (19), `lint-design`, SSR smoke,
-keyboard operation, reduced-motion operation, a 390px overflow check,
-pointer-drag activation and browser smoke. The detailed frontend direction is
-in [`../parano1d-frontend-craft-plan.md`](../parano1d-frontend-craft-plan.md);
-the next frontend slice is the Evidence Suitcase.
+Remote validation for the corrected slice covered production Next.js
+build/typecheck, the full web suite (210 tests: 207 passed, 3 skipped, 0
+failed), procurement tests (40 passed), `lint-design` (264 files), SSR smoke
+(11 routes), independent Python verification of pack hash
+`911a47d4bf1c5bee643cfb22b7e576b47cd6f51efa5052504336747b54ce832a`, keyboard
+operation, reduced-motion operation, pointer-drag activation, 390px overflow,
+mobile/desktop first-action visibility, visible programmatic focus and browser
+console cleanliness (14/14 Playwright checks). The detailed frontend direction
+is in [`../parano1d-frontend-craft-plan.md`](../parano1d-frontend-craft-plan.md);
+the next product decision is funded proof access, not a broader dashboard.

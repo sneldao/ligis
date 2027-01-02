@@ -39,6 +39,7 @@ export type RetryAttemptView = {
 export type RetryRequestView = {
   ordinal: number;
   kind: "original" | "unresolved-retry" | "post-resolution";
+  intake?: RetryIntakeView;
   decision: RetryDecisionView;
   executed: boolean;
   attempt?: RetryAttemptView;
@@ -49,6 +50,11 @@ export type RetryTotals = {
   committed: number;
 };
 
+export type RetryIntakeView = {
+  channel: string;
+  receivedAt: string;
+};
+
 export type RetryRunInput = {
   outcome: RetryOutcome;
   first: PayResult;
@@ -56,6 +62,11 @@ export type RetryRunInput = {
   originalAfterRetry: PaymentAttempt;
   settledOriginal: PaymentAttempt;
   next: PayResult;
+  intake: {
+    first?: RetryIntakeView;
+    retry?: RetryIntakeView;
+    next?: RetryIntakeView;
+  };
   totals: {
     pending: RetryTotals;
     afterResolution: RetryTotals;
@@ -140,10 +151,12 @@ function requestView(
   ordinal: number,
   kind: RetryRequestView["kind"],
   result: PayResult,
+  intake?: RetryIntakeView,
 ): RetryRequestView {
   return {
     ordinal,
     kind,
+    intake: intake ? jsonClone(intake) : undefined,
     decision: decisionView(result.decision),
     executed: result.executed,
     attempt: result.attempt ? attemptView(result.attempt) : undefined,
@@ -155,7 +168,12 @@ function branch(input: RetryRunInput): RetryResolutionBranch {
     outcome: input.outcome,
     originalState: input.settledOriginal.state as RetryFinalState,
     settledOriginal: attemptView(input.settledOriginal),
-    postResolution: requestView(3, "post-resolution", input.next),
+    postResolution: requestView(
+      3,
+      "post-resolution",
+      input.next,
+      input.intake.next,
+    ),
     totalsAfterResolution: input.totals.afterResolution,
     finalTotals: input.totals.final,
     replacement: input.next.attempt
@@ -178,8 +196,8 @@ export function createRetryTrace({
     schema: "ligis.retry-trace/v1",
     subject,
     unresolved: {
-      original: requestView(1, "original", paid.first),
-      retry: requestView(2, "unresolved-retry", paid.retry),
+      original: requestView(1, "original", paid.first, paid.intake.first),
+      retry: requestView(2, "unresolved-retry", paid.retry, paid.intake.retry),
       originalAfterRefresh: attemptView(paid.originalAfterRetry),
       totals: paid.totals.pending,
     },

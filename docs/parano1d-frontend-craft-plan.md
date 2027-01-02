@@ -8,14 +8,20 @@
 > does not create or imply a funded Parano1d artifact.
 >
 > **Implementation state:** Slice 1, the controller-backed retry desk, is
-> implemented in `web/components/retry/` and integrated at `/parano1d`; the
-> evidence suitcase and scoped-share slices remain future work. The public
-> evidence-pack schema and hash are unchanged.
+> implemented in `web/components/retry/` and integrated at `/parano1d`. The
+> first corrective pass is also implemented: compressed first screen, intake
+> provenance, human `HELD` vocabulary, a compact proof slip and reduced route
+> chrome. The evidence-pack schema remains `ligis.payment-memory-evidence/v0`.
+> Because intake provenance and the exact-`invoiceRef` matching limitation are
+> now part of the fixture evidence, the deterministic content hash is
+> `911a47d4bf1c5bee643cfb22b7e576b47cd6f51efa5052504336747b54ce832a` rather
+> than the pre-correction public hash. The evidence suitcase and scoped-share
+> slices remain future work.
 
 ## One-sentence direction
 
 **A second copy of the same invoice physically refuses to become a second
-payment.** The visitor pulls the duplicate, it snaps back, a `WAIT` stamp lands,
+payment.** The visitor pulls the duplicate, it snaps back, a `HELD` stamp lands,
 and the persistent ledger proves that the controller rejected the retry before
 another transfer was submitted.
 
@@ -45,10 +51,13 @@ history`; it must not be reused unchanged.
 - `ScenarioPlay` has useful focus-return, live-announcement and clipboard
   fallback patterns, but its focused result heading currently uses
   `outline-none`; the new experiment must preserve a visible focus indicator.
-- The production evidence pack still verifies as
+- At review time, the production evidence pack verified as
   `98b22a792204a019ca88aa9ef2c9671604230d9bff3faa219679ca27a41219b0`, with six
-  operator-attested artifacts and four unknown chain artifacts. That is
-  reproducibility evidence, not funded-chain proof.
+  operator-attested artifacts and four unknown chain artifacts. That was
+  reproducibility evidence, not funded-chain proof. The corrective slice keeps
+  the same schema and truth counts but changes the deterministic content hash
+  to `911a47d4bf1c5bee643cfb22b7e576b47cd6f51efa5052504336747b54ce832a` because
+  intake provenance and the exact-match limitation are now explicit evidence.
 - `framer-motion` and `@use-gesture/react` are already installed. GSAP, Lenis,
   a physics library, a paid morph plugin, and new WebGL are unnecessary.
 
@@ -58,13 +67,14 @@ Corrections needed before implementation:
   Tactile depth must come from layered square paper, offset hairlines, hatch
   texture and rotation — not SaaS shadows. The concept board's blue underlay
   can be represented as a second sheet/edge rather than a shadow.
-- **No Web Worker in slice 2 by default.** The public pack is only about 5.7
-  KB. Browser verification can use the canonical serializer plus
+- **No Web Worker in slice 2 by default.** The public pack is small enough
+  to hash directly. Browser verification can use the canonical serializer plus
   `crypto.subtle.digest` directly; a worker would be needless architecture.
 - **Do not fork canonicalization.** Extract the canonical JSON rule into a
   small shared, dependency-free module. Keep `web/lib/payment-memory-pack.ts`
-  and `scripts/verify-payment-memory-pack.py` behavior unchanged; the public
-  pack hash and schema must remain stable.
+  and `scripts/verify-payment-memory-pack.py` behavior unchanged. The schema
+  must remain stable; `packHash` is content-derived, so deliberate evidence
+  content changes must be documented.
 - **Do not copy Codrops code wholesale.** Codrops downloadable demos are MIT
   unless otherwise noted, but assets and specific demos must be checked before
   reuse. The right reuse is the interaction principle: bounded drag, physical
@@ -140,17 +150,17 @@ The page becomes a desk with three durable regions:
 The sequence:
 
 1. **Send the original transfer.** One request is submitted. The confirmation
-   never arrives. The invoice remains pinned with `UNKNOWN`; the commitment
-   stays visible.
+   never arrives. The invoice remains pinned as sent/not confirmed; the
+   commitment stays visible.
 2. **Pull the second copy to retry.** A duplicate of the same invoice is
    tucked behind the first, with a dashed tab. The visitor can drag it a short
    bounded distance, but a real button always performs the same action.
 3. **Commit the retry, not a payment.** At the threshold the duplicate snaps
-   back. `WAIT` lands. The ledger stays at one submission and `$1,200`
-   committed. The cause drawer says the original attempt is still in flight.
+   back. `HELD` lands. The ledger stays at one submission and `$1,200`
+   committed. The proof slip says the original attempt is still unresolved.
 4. **Check the original through two explicit fixture branches.**
-   - `Run the paid replay`: original PAID; duplicate remains `STOP`; one total
-     submission.
+   - `Run the paid replay`: original PAID; duplicate remains held/STOP; one
+     total submission.
    - `Run the failed replay`: original definitively failed; commitment is
      released; one linked replacement may be submitted; two total submissions.
 5. **Inspect the cause.** The visitor can select the rejected request and see
@@ -159,8 +169,10 @@ The sequence:
 
 Critical copy rules:
 
-- `R2` is a request, not a submission. Request ordinals, submitted-attempt
-  count and commitment are separate facts.
+- The second copy is a fresh arrival/evaluation, not a submission. Do not
+  print a rail request id for it: request/attempt ids exist only after a `GO`
+  creates an attempt. Arrival ordinals, submitted-attempt count and commitment
+  are separate facts.
 - A missing confirmation is not failure.
 - Do not auto-resolve `UNKNOWN` after a timer; that teaches the false lesson
   Ligis exists to prevent.
@@ -368,8 +380,9 @@ Build rules:
 - keep `Disclosure` as native details where possible;
 - use actual `EvidenceTruth` values and `truthLabels` verbatim;
 - extract canonical JSON serialization into a shared pure module;
-- use `crypto.subtle` in the browser; no worker for a 5.7 KB pack;
-- keep the canonical endpoint, schema and hash unchanged;
+- use `crypto.subtle` in the browser; no worker for a small pack;
+- keep the canonical endpoint and schema stable; treat the pack hash as
+  content-derived and document any deliberate evidence-content change;
 - add `/styleguide` specimens for `TruthStamp`, `ArtifactRow`, `ProofLadder`.
 
 Acceptance tests:

@@ -23,21 +23,20 @@ type Step =
 
 const NARRATIVE: Record<Step, { status: string; instruction: string }> = {
   ready: {
-    status: "Northwind supplied the data your agent needed yesterday.",
-    instruction: "INV-42 is due. Send the first payment.",
+    status: "INV-42 is due. The budget can cover it.",
+    instruction: "Send the first payment. Then try to pay it again.",
   },
   unresolved: {
-    status:
-      "The payment request was submitted, but the confirmation never came back.",
+    status: "Sent, not confirmed.",
     instruction:
-      "The supplier sent a second copy of the same invoice. Pull the copy to the right, or press Pay again.",
+      "A second copy arrived by email. Pull it to the right, or press Pay again.",
   },
   held: {
-    status: "Ligis held the second copy before it became another transfer.",
-    instruction: "Resolve the original to see what payment memory allows next.",
+    status: "The second copy is held.",
+    instruction: "What happened to the first payment?",
   },
   "paid-settled": {
-    status: "The original is now paid.",
+    status: "The original is paid.",
     instruction: "The copied invoice is still on the desk. Try it again.",
   },
   "paid-stopped": {
@@ -45,8 +44,9 @@ const NARRATIVE: Record<Step, { status: string; instruction: string }> = {
     instruction: "One submission. $1,200 committed. The invoice is closed.",
   },
   "failed-settled": {
-    status: "The original failed decisively. Its commitment was released.",
-    instruction: "Only now can Ligis recheck the same obligation.",
+    status: "The original failed decisively.",
+    instruction:
+      "Its commitment was released. Only now can Ligis recheck the obligation.",
   },
   "replacement-sent": {
     status: "One linked replacement is in flight.",
@@ -100,6 +100,10 @@ function contextFor(step: Step): string {
     case "ready":
     case "unresolved":
       return "The first request passed order, supplier, amount and mandate checks.";
+    case "paid-settled":
+      return "This was the copy's hold decision while the original was unresolved. The original is now paid; evaluate the copy again under the new state.";
+    case "failed-settled":
+      return "This was the copy's hold decision while the original was unresolved. The original has now failed; Ligis can recheck one linked replacement.";
     case "paid-stopped":
       return "After the original was paid, the copied invoice failed the duplicate check.";
     case "replacement-sent":
@@ -109,34 +113,38 @@ function contextFor(step: Step): string {
   }
 }
 
+function intakeDetail(intake: RetryTrace["unresolved"]["retry"]["intake"]) {
+  if (!intake) return "intake provenance unavailable";
+  const time = new Date(intake.receivedAt);
+  const hhmm = Number.isNaN(time.getTime())
+    ? intake.receivedAt
+    : `${time.toISOString().slice(11, 16)} UTC`;
+  const channel =
+    intake.channel === "email-resend"
+      ? "resent by email"
+      : intake.channel === "api"
+        ? "api"
+        : intake.channel;
+  return `${channel} · ${hhmm}`;
+}
+
 function ledgerEntries(step: Step, trace: RetryTrace): AttemptLedgerEntry[] {
   if (step === "ready") return [];
-  const original = trace.unresolved.original;
-  const originalAttempt = original.attempt;
   const retry = trace.unresolved.retry;
   const entries: AttemptLedgerEntry[] = [
     {
       id: "original-decision",
-      label: "Original invoice justified",
-      state: "GO",
+      label: "Original invoice passed checks",
+      state: "ALLOWED",
       tone: "good",
-      detail: `decision ${original.decision.decisionId}`,
+      detail: "order, supplier, amount and mandate matched",
     },
     {
       id: "original-submit",
-      label: "Original transfer submitted",
-      state: originalAttempt?.state ?? "UNKNOWN",
+      label: "First payment sent",
+      state: "NOT CONFIRMED",
       tone: "progress",
-      detail: originalAttempt
-        ? `request ${originalAttempt.requestId}`
-        : undefined,
-    },
-    {
-      id: "confirmation-missing",
-      label: "Confirmation missing",
-      state: "WAIT",
-      tone: "ceremony",
-      detail: "the reply may be late; late is not the same as returned",
+      detail: "confirmation missing · obligation still open",
     },
   ];
 
@@ -144,20 +152,18 @@ function ledgerEntries(step: Step, trace: RetryTrace): AttemptLedgerEntry[] {
 
   entries.push(
     {
-      id: "rail-record",
-      label: "Rail record found by request id",
-      state: trace.unresolved.originalAfterRefresh.state,
-      tone: "progress",
-      detail: trace.unresolved.originalAfterRefresh.transferId
-        ? `transfer ${trace.unresolved.originalAfterRefresh.transferId}`
-        : "transfer id unavailable",
+      id: "copy-arrived",
+      label: "Second copy arrived",
+      state: "RESENT",
+      tone: "ceremony",
+      detail: intakeDetail(retry.intake),
     },
     {
       id: "retry-held",
       label: "Second copy evaluated",
-      state: retry.decision.verdict,
+      state: "HELD",
       tone: "loss",
-      detail: `${retry.decision.reason} · decision ${retry.decision.decisionId}`,
+      detail: retry.decision.reason,
     },
   );
 
@@ -165,16 +171,16 @@ function ledgerEntries(step: Step, trace: RetryTrace): AttemptLedgerEntry[] {
     entries.push({
       id: "original-paid",
       label: "Original reconciled",
-      state: trace.branches.paid.originalState,
+      state: "PAID",
       tone: "good",
-      detail: `attempt ${trace.branches.paid.settledOriginal.attemptId}`,
+      detail: "the obligation is closed",
     });
   }
   if (step === "paid-stopped") {
     entries.push({
       id: "duplicate-stopped",
-      label: "Duplicate evaluated again",
-      state: trace.branches.paid.postResolution.decision.verdict,
+      label: "Copy evaluated again",
+      state: "HELD",
       tone: "loss",
       detail: trace.branches.paid.postResolution.decision.reason,
     });
@@ -184,32 +190,26 @@ function ledgerEntries(step: Step, trace: RetryTrace): AttemptLedgerEntry[] {
     entries.push({
       id: "original-failed",
       label: "Original reconciled; commitment released",
-      state: trace.branches.failed.originalState,
+      state: "FAILED",
       tone: "loss",
-      detail: `attempt ${trace.branches.failed.settledOriginal.attemptId}`,
+      detail: "the first transfer did not complete",
     });
   }
   if (step === "replacement-sent") {
-    const replacement = trace.branches.failed.replacement;
     entries.push(
       {
         id: "replacement-decision",
         label: "Replacement rechecked",
-        state: trace.branches.failed.postResolution.decision.verdict,
+        state: "ALLOWED",
         tone: "good",
-        detail:
-          trace.branches.failed.postResolution.decision.checks.find(
-            (check) => check.id === "prior-attempt",
-          )?.detail ?? trace.branches.failed.postResolution.decision.reason,
+        detail: "linked replacement justified after decisive failure",
       },
       {
         id: "replacement-submit",
-        label: "Linked replacement submitted",
-        state: replacement?.state ?? "IN_FLIGHT",
+        label: "Linked replacement sent",
+        state: "NOT CONFIRMED",
         tone: "progress",
-        detail: replacement?.replaces
-          ? `replaces ${replacement.replaces}`
-          : "replacement link unavailable",
+        detail: "linked to the failed first attempt",
       },
     );
   }
@@ -220,23 +220,27 @@ function originalStamp(
   step: Step,
 ): { label: string; tone: "progress" | "good" | "loss" } | undefined {
   if (step === "ready") return undefined;
-  if (step === "unresolved") return { label: "UNRESOLVED", tone: "progress" };
-  if (step === "held" || step === "paid-settled" || step === "paid-stopped")
-    return step === "held"
-      ? { label: "IN FLIGHT", tone: "progress" }
-      : { label: "PAID", tone: "good" };
-  return { label: "CANCELLED", tone: "loss" };
+  if (step === "unresolved") return { label: "SENT", tone: "progress" };
+  if (step === "held") return { label: "UNSETTLED", tone: "progress" };
+  if (step === "paid-settled" || step === "paid-stopped")
+    return { label: "PAID", tone: "good" };
+  return { label: "FAILED", tone: "loss" };
 }
 
 function duplicateStamp(
   step: Step,
-): { label: string; tone: "ceremony" | "loss" } | undefined {
-  if (step === "unresolved") return undefined;
-  if (step === "paid-stopped") return { label: "STOP", tone: "loss" };
-  return { label: "WAIT", tone: "ceremony" };
+): { label: string; tone: "loss" } | undefined {
+  if (step === "unresolved" || step === "paid-settled") return undefined;
+  return { label: "HELD", tone: "loss" };
 }
 
-export function RetryExperiment({ trace }: { trace: RetryTrace }) {
+export function RetryExperiment({
+  trace,
+  packHash,
+}: {
+  trace: RetryTrace;
+  packHash?: string;
+}) {
   const [step, setStep] = useState<Step>("ready");
   const statusRef = useRef<HTMLHeadingElement>(null);
   const narrative = NARRATIVE[step];
@@ -258,7 +262,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
     heading.focus({ preventScroll: true });
     const rect = heading.getBoundingClientRect();
     if (rect.top < 84 || rect.bottom > window.innerHeight) {
-      heading.scrollIntoView({ block: "center", behavior: "instant" });
+      heading.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }, [step]);
 
@@ -274,7 +278,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
   return (
     <section
       aria-labelledby="retry-experiment-title"
-      className="mt-6 border-y border-rule py-6 sm:py-8"
+      className="mt-4 border-y border-rule py-5 sm:py-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2
@@ -294,7 +298,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
             <h3
               ref={statusRef}
               tabIndex={-1}
-              className="text-balance font-serif text-2xl italic leading-snug text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terra sm:text-3xl"
+              className="text-balance scroll-mt-28 font-serif text-2xl italic leading-snug text-ink focus:outline-2 focus:outline-offset-4 focus:outline-terra sm:text-3xl"
             >
               {narrative.status}
             </h3>
@@ -321,14 +325,14 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
                   onClick={() => setStep("paid-settled")}
                   className={ACTION_BUTTON}
                 >
-                  Resolve original as paid
+                  It paid
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep("failed-settled")}
                   className={QUIET_BUTTON}
                 >
-                  Resolve original as failed
+                  It failed
                 </button>
               </>
             ) : null}
@@ -339,7 +343,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
                 onClick={() => setStep("replacement-sent")}
                 className={ACTION_BUTTON}
               >
-                Recheck and send replacement
+                Send one replacement
               </button>
             ) : null}
 
@@ -353,7 +357,9 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
                   onClick={() => setStep("held")}
                   className={QUIET_BUTTON}
                 >
-                  Explore the other branch
+                  {step === "paid-stopped"
+                    ? "What if it had failed?"
+                    : "What if it had paid?"}
                 </button>
               </>
             ) : null}
@@ -361,7 +367,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
 
           {step === "paid-stopped" ? (
             <ExperimentShare
-              result="I tried to pay INV-42 twice. Ligis stopped the duplicate."
+              result="I tried to pay INV-42 twice. Ligis held the duplicate."
               detail={`${totals.submissions} submission · ${usd.format(totals.committed)} committed · invoice closed`}
             />
           ) : null}
@@ -381,6 +387,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
               invoiceRef={subject.invoiceRef}
               amount={subject.amount}
               variant="original"
+              intake={trace.unresolved.original.intake}
               stamp={original?.label}
               stampTone={original?.tone}
               stateNote={
@@ -395,7 +402,7 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
             />
 
             {step !== "ready" ? (
-              <div className="relative z-10 -mt-40 ml-3 animate-fade-in sm:-mt-44 sm:ml-8">
+              <div className="relative z-10 -mt-2 ml-3 animate-fade-in sm:-mt-3 sm:ml-8">
                 <RetryTab
                   label={
                     step === "unresolved"
@@ -413,11 +420,12 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
                     invoiceRef={subject.invoiceRef}
                     amount={subject.amount}
                     variant="duplicate"
+                    intake={trace.unresolved.retry.intake}
                     stamp={duplicate?.label}
                     stampTone={duplicate?.tone}
                     stateNote={
                       step === "unresolved"
-                        ? "same invoice reference · same destination"
+                        ? `same ${subject.orderId} · same ${subject.invoiceRef} · same destination`
                         : step === "held"
                           ? "held before submission"
                           : undefined
@@ -428,16 +436,17 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
             ) : null}
 
             {step === "replacement-sent" ? (
-              <div className="relative z-20 -mt-40 ml-6 animate-fade-in sm:-mt-44 sm:ml-14">
+              <div className="relative z-20 -mt-2 ml-6 animate-fade-in sm:-mt-3 sm:ml-14">
                 <PayableInvoice
                   supplier={subject.supplier}
                   orderId={subject.orderId}
                   invoiceRef={subject.invoiceRef}
                   amount={subject.amount}
                   variant="replacement"
+                  intake={trace.branches.failed.postResolution.intake}
                   stamp="SENT"
                   stampTone="progress"
-                  stateNote={`replaces ${trace.branches.failed.settledOriginal.attemptId}`}
+                  stateNote="linked to the failed first attempt"
                 />
               </div>
             ) : null}
@@ -456,11 +465,10 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
                 id="decision-cause-title"
                 className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-quiet"
               >
-                Decision cause
+                Proof slip
               </h2>
               <p className="mt-4 border-y border-rule py-4 text-sm leading-snug text-ink-quiet">
-                Send the first payment to reveal the controller decision and its
-                checks.
+                Send the first payment to reveal why the controller allowed it.
               </p>
             </section>
           ) : (
@@ -469,6 +477,9 @@ export function RetryExperiment({ trace }: { trace: RetryTrace }) {
               decision={decision}
               focusCheckId={focusCheckFor(step)}
               context={contextFor(step)}
+              subject={subject}
+              totals={totals}
+              packHash={packHash}
             />
           )}
         </div>

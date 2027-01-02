@@ -46,7 +46,7 @@ export function buildPaymentMemoryPack(example: InvoiceExample) {
       truth: "operator-attested",
       state: "present",
       summary:
-        "PO-104 and INV-42 are bound to one supplier, amount, destination fingerprint and zero price tolerance in the fixture.",
+        "PO-104 and INV-42 are bound to one supplier, amount, destination fingerprint and zero price tolerance. The original is recorded as an API intake at 09:00 UTC; the second copy as an email resend at 09:14 UTC.",
     },
     {
       id: "payment-memory",
@@ -142,11 +142,12 @@ export function buildPaymentMemoryPack(example: InvoiceExample) {
       invoiceRef: example.invoiceRef,
       amount: example.amount,
       currency: "USD",
+      intake: example.intake,
     },
     summary: {
       firstVerdict: example.evidence.paid.first.verdict,
       unresolvedRetryVerdict: example.evidence.paid.unresolvedRetry.verdict,
-      unresolvedRetryHumanState: "WAIT — original attempt unresolved",
+      unresolvedRetryHumanState: "HELD — original attempt unresolved",
       paidDuplicateVerdict: example.evidence.paid.afterSettlement.verdict,
       paidSubmissions: example.reviewed.submissions,
       failureState: example.failed.state,
@@ -178,6 +179,7 @@ export function buildPaymentMemoryPack(example: InvoiceExample) {
       "A receipt would prove chain-side execution. It would not prove invoice semantics, supplier evidence or business approval.",
       "generatedAt is the deterministic replay clock's final decision time, not the wall-clock time of this HTTP response; that keeps the public fixture hash stable.",
       "Decision ids and evidence hashes are deterministic artifacts of the replay. Treat them as operator evidence until independently reproduced.",
+      "Intake channel and arrival time describe how each invoice copy arrived. They do not normalize invoice references; matching still uses the exact invoiceRef string.",
     ],
   } as const;
 

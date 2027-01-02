@@ -1,3 +1,4 @@
+import type { RetryIntakeView } from "@/lib/retry-trace";
 import { TruthStamp, type TruthStampTone } from "./TruthStamp";
 
 const usd = new Intl.NumberFormat("en-US", {
@@ -12,6 +13,19 @@ const VARIANT_COPY = {
   replacement: "Linked replacement",
 } as const;
 
+const CHANNEL_COPY: Record<string, string> = {
+  api: "API",
+  "email-resend": "Resent by email",
+};
+
+function intakeText(intake: RetryIntakeView) {
+  const time = new Date(intake.receivedAt);
+  const hhmm = Number.isNaN(time.getTime())
+    ? intake.receivedAt
+    : time.toISOString().slice(11, 16);
+  return `${CHANNEL_COPY[intake.channel] ?? intake.channel} · ${hhmm} UTC`;
+}
+
 /**
  * A square paper invoice built from hairlines, offsets and rotation rather
  * than shadows. It is presentational; interactivity belongs to RetryTab.
@@ -22,6 +36,7 @@ export function PayableInvoice({
   invoiceRef,
   amount,
   variant,
+  intake,
   stamp,
   stampTone = "ceremony",
   stateNote,
@@ -33,6 +48,7 @@ export function PayableInvoice({
   invoiceRef: string;
   amount: number;
   variant: keyof typeof VARIANT_COPY;
+  intake?: RetryIntakeView;
   stamp?: string;
   stampTone?: TruthStampTone;
   stateNote?: string;
@@ -60,8 +76,16 @@ export function PayableInvoice({
             </p>
           </div>
           <div className="shrink-0 whitespace-nowrap text-right font-mono text-xs tabular text-ink-soft">
-            <p>{invoiceRef}</p>
-            <p className="mt-1">{orderId}</p>
+            <p>
+              <span className="inline-block border-b border-terra/60 pb-1">
+                {invoiceRef}
+              </span>
+            </p>
+            <p className="mt-1">
+              <span className="inline-block border-b border-terra/60 pb-1">
+                {orderId}
+              </span>
+            </p>
           </div>
         </div>
 
@@ -82,6 +106,12 @@ export function PayableInvoice({
         </div>
 
         <dl className="mt-6 space-y-2 border-t border-rule pt-4 font-mono text-xs tabular">
+          {intake ? (
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-quiet">arrived</dt>
+              <dd className="text-right text-ink-soft">{intakeText(intake)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4">
             <dt className="text-ink-quiet">purpose</dt>
             <dd className="text-right text-ink-soft">Market data feed</dd>

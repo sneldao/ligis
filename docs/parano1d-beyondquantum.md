@@ -67,7 +67,7 @@ Reference docs:
 
 ## Competitive position
 
-**One invoice, two attempts.** A valid payee and enough budget for two payments do not make the second payment justified. Show a new request for the same invoice while the first outcome is unknown, then reconcile. A same-key transport replay is a different problem.
+**One invoice, two attempts.** A valid payee and enough budget for two payments do not make the second payment justified. Show a fresh copy of the same invoice arriving while the first outcome is unknown, then reconcile. A same-key transport replay is a different problem.
 
 [The field plan](parano1d-field-plan.md) covers the December snapshot, partner discovery and community voting. Leash and Governed Agent Treasury are direct Finance rivals. Mandate, Aegis Agent SDK and ProofGuard are adjacent Tools entries, not Finance rivals. A spending cap or invoice check alone is not unique. Show how the decision changes when the evidence changes and what the contract can still enforce without Ligis.
 
@@ -165,7 +165,7 @@ Proposed vertical slice:
    submits one Parano1d call. A missing or delayed acknowledgement is not a
    failure: the commitment is retained and the outcome is reconciled, never
    retried blind.
-2. **Same invoice, fresh request** — a new request for the same invoice
+2. **Same invoice, fresh arrival** — a second copy of the same invoice
    arrives while the first outcome is unknown: Ligis returns STOP with no
    second submission, the original is reconciled to its receipt, and a later
    retry returns the distinct already-paid STOP.

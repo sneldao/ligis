@@ -16,6 +16,14 @@ describe("controller-backed retry trace", () => {
     );
     assert.equal(trace.unresolved.original.decision.checks.length, 11);
     assert.equal(trace.unresolved.retry.decision.checks.length, 11);
+    assert.deepEqual(trace.unresolved.original.intake, {
+      channel: "api",
+      receivedAt: "2027-01-01T09:00:00.000Z",
+    });
+    assert.deepEqual(trace.unresolved.retry.intake, {
+      channel: "email-resend",
+      receivedAt: "2027-01-01T09:14:00.000Z",
+    });
     assert.deepEqual(
       trace.unresolved.retry.decision.checks.map((check) => check.id),
       [
@@ -83,6 +91,7 @@ describe("controller-backed retry trace", () => {
     assert.equal(branch.totalsAfterResolution.committed, 0);
     assert.equal(branch.postResolution.decision.verdict, "GO");
     assert.equal(branch.postResolution.executed, true);
+    assert.equal(branch.postResolution.intake?.channel, "email-resend");
     assert.equal(prior?.result, "pass");
     assert.equal(prior?.evidence.replaces, branch.settledOriginal.attemptId);
     assert.equal(

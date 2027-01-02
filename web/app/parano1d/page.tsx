@@ -1,11 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Disclosure } from "@/components/Disclosure";
-import { TaskHeading } from "@/components/TaskHeading";
 import { RetryExperiment } from "@/components/retry/RetryExperiment";
 import { retryExperimentData } from "@/lib/invoice-example";
 import { buildPaymentMemoryPack } from "@/lib/payment-memory-pack";
-import { scenarios } from "@/lib/payment-scenarios";
 
 export const dynamic = "force-dynamic";
 
@@ -33,21 +31,9 @@ function TruthChip({ truth }: { truth: string }) {
   );
 }
 
-const attackSlugs = [
-  "timeout",
-  "already-paid",
-  "bank-change",
-  "price-change",
-  "concurrent",
-  "late-failure",
-] as const;
-
 export default async function Parano1dPage() {
   const { example, trace } = await retryExperimentData();
   const pack = buildPaymentMemoryPack(example);
-  const attacks = attackSlugs
-    .map((slug) => scenarios.find((s) => s.slug === slug))
-    .filter((s) => s !== undefined);
 
   return (
     <main className="route-shell max-w-5xl">
@@ -55,92 +41,95 @@ export default async function Parano1dPage() {
       <div className="field-fog" aria-hidden />
       <header className="route-header text-xs">
         <p className="eyebrow">Ligis · BEYONDQUANTUM</p>
-        <p className="font-mono tabular text-ink-quiet">January build</p>
+        <p className="font-mono uppercase tracking-[0.12em] text-ink-quiet">
+          fixture replay
+        </p>
       </header>
 
-      <TaskHeading
-        lead="Can you pay"
-        accent="INV-42 twice?"
-        kind="terms"
-        description="Send the first payment, lose the confirmation, then pull the second copy. Ligis remembers what the first attempt still means."
-      />
+      <div className="mt-5 max-w-3xl sm:mt-7">
+        <h1 className="text-balance font-sans text-3xl font-medium leading-[1.05] tracking-tight text-ink min-[390px]:text-4xl sm:text-5xl">
+          Your budget covers it.{" "}
+          <em className="font-serif font-normal text-terra">
+            Do you still owe it?
+          </em>
+        </h1>
+        <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-ink">
+          INV-42 · Northwind Data · $1,200 · PO-104
+        </p>
+        <p className="mt-3 max-w-2xl font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-quiet">
+          Payment-memory fixture: working · funded Parano1d boundary: still to
+          be proved · simulated rail · no money moves
+        </p>
+      </div>
 
-      <p className="mt-6 max-w-2xl font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-quiet">
-        Payment-memory fixture: working · funded Parano1d boundary: still to be
-        proved · simulated rail · no money moves
-      </p>
-
-      <RetryExperiment trace={trace} />
+      <RetryExperiment trace={trace} packHash={pack.packHash} />
 
       <section className="mt-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Attack cards</p>
-            <h2 className="mt-3 font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
-              Choose a way to break the bookkeeper.
-            </h2>
+        <p className="eyebrow">Evidence file</p>
+        <h2 className="mt-3 font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
+          Check the proof without trusting this page.
+        </h2>
+        <dl className="mt-6 max-w-2xl border-y border-rule py-4">
+          <div className="grid gap-2 py-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-quiet">
+              Ligis decided
+            </dt>
+            <dd className="text-sm leading-snug text-ink">
+              controller fixture tested
+            </dd>
           </div>
-          <Link
-            href="/scenarios"
+          <div className="grid gap-2 py-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-quiet">
+              Operator evidence
+            </dt>
+            <dd className="text-sm leading-snug text-ink">
+              reproducible and hash-consistent
+            </dd>
+          </div>
+          <div className="grid gap-2 py-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-quiet">
+              Chain execution
+            </dt>
+            <dd className="text-sm leading-snug text-ink">
+              not yet proved — no funded receipt is present
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a
+            href="/api/parano1d/evidence-pack"
             className="inline-flex min-h-11 items-center text-sm text-terra underline decoration-terra/40 decoration-1 underline-offset-4 hover:decoration-terra"
           >
-            All scenarios →
-          </Link>
+            Download evidence file
+          </a>
+          <p className="font-mono text-[11px] leading-relaxed break-all text-ink-quiet">
+            pack hash {pack.packHash}
+          </p>
         </div>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {attacks.map((s) => (
-            <li key={s.slug}>
-              <Link
-                href={"/scenarios/" + s.slug}
-                className="flex min-h-20 flex-col justify-center border border-rule px-4 py-3 transition-colors hover:border-ink focus-visible:outline-terra"
-              >
-                <span className="font-serif text-lg leading-snug text-ink">
-                  {s.title}
-                </span>
-                <span className="mt-1 line-clamp-2 text-sm leading-snug text-ink-soft">
-                  {s.story}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-16">
-        <p className="eyebrow">Evidence pack</p>
-        <h2 className="mt-3 font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
-          What is proved, what is attested, what is still missing.
-        </h2>
-        <p className="mt-3 max-w-xl text-base leading-snug text-ink-soft">
-          A chain receipt says a transfer or contract call happened. Ligis
-          decision evidence explains why payment was justified — and what was
-          unknown when the decision was made.
-        </p>
-        <ul className="mt-8 border-t border-rule">
-          {pack.artifacts.map((a) => (
-            <li
-              key={a.id}
-              className="grid gap-3 border-b border-rule py-4 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-start"
-            >
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.12em] text-ink-quiet">
-                  {a.title}
-                </p>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-quiet">
-                  {a.state}
-                </p>
-              </div>
-              <p className="max-w-xl text-sm leading-snug text-ink-soft">
-                {a.summary}
-              </p>
-              <TruthChip truth={a.truth} />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 font-mono text-[11px] leading-relaxed break-all text-ink-quiet">
-          pack hash {pack.packHash}
-        </p>
         <div className="mt-6">
+          <Disclosure name="parano1d" title="Inspect artifact inventory">
+            <ul className="border-t border-rule">
+              {pack.artifacts.map((a) => (
+                <li
+                  key={a.id}
+                  className="grid gap-3 border-b border-rule py-4 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-start"
+                >
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-ink-quiet">
+                      {a.title}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-quiet">
+                      {a.state}
+                    </p>
+                  </div>
+                  <p className="max-w-xl text-sm leading-snug text-ink-soft">
+                    {a.summary}
+                  </p>
+                  <TruthChip truth={a.truth} />
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
           <Disclosure name="parano1d" title="Reproduce and verify this pack">
             <p className="max-w-xl text-sm leading-snug text-ink-soft">
               The Python verifier does not import Ligis code. It checks the v0
@@ -156,8 +145,8 @@ python3 scripts/verify-payment-memory-pack.py /tmp/ligis-public-pack.json
 pnpm install --frozen-lockfile
 pnpm --filter @ligis/procurement build
 cd web
-node --conditions=react-server --import tsx scripts/reproduce-payment-memory-pack.ts \
-  --out /tmp/ligis-reproduced-pack.json \
+node --conditions=react-server --import tsx scripts/reproduce-payment-memory-pack.ts \\
+  --out /tmp/ligis-reproduced-pack.json \\
   --compare /tmp/ligis-public-pack.json`}
             </pre>
             <p className="mt-4 max-w-xl text-sm leading-snug text-ink-soft">

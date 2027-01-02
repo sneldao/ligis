@@ -18,9 +18,26 @@ describe("payment memory evidence pack", () => {
     assert.equal(pack.summary.unresolvedRetryVerdict, "STOP");
     assert.equal(
       pack.summary.unresolvedRetryHumanState,
-      "WAIT — original attempt unresolved",
+      "HELD — original attempt unresolved",
     );
     assert.equal(pack.summary.paidSubmissions, 1);
+    assert.deepEqual(pack.subject.intake, {
+      original: {
+        channel: "api",
+        receivedAt: "2027-01-01T09:00:00.000Z",
+      },
+      copy: {
+        channel: "email-resend",
+        receivedAt: "2027-01-01T09:14:00.000Z",
+      },
+    });
+    assert.ok(
+      pack.limitations.some(
+        (limitation) =>
+          limitation.includes("exact invoiceRef string") &&
+          limitation.includes("do not normalize"),
+      ),
+    );
   });
 
   it("keeps chain artifacts explicitly pending rather than implied", async () => {
@@ -44,7 +61,7 @@ describe("payment memory evidence pack", () => {
     assert.equal(first.packHash, second.packHash);
     assert.equal(
       first.packHash,
-      "98b22a792204a019ca88aa9ef2c9671604230d9bff3faa219679ca27a41219b0",
+      "911a47d4bf1c5bee643cfb22b7e576b47cd6f51efa5052504336747b54ce832a",
     );
   });
 

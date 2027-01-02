@@ -295,18 +295,19 @@ mobile and reduced motion without requiring a wallet.
 For the first public slice, express this as the `/parano1d` challenge:
 
 1. lead with **Can you pay INV-42 twice?**;
-2. show the fixture verdict as **WAIT — original attempt unresolved**, not a
-   generic STOP;
+2. show the fixture state as **HELD — original attempt unresolved**, not a
+   generic STOP or internal controller state;
 3. keep `submissions`, `committed` and the original transfer state visible;
-4. separate the attack cards from the evidence drawer;
+4. keep raw controller detail and the evidence file one level deeper than the
+   proof slip;
 5. label the current Ligis-only replay as `hash-consistent` /
    `operator-attested` fixture evidence, never chain-verified;
 6. reserve a visible slot for the future Parano1d evidence pack: opening terms,
    funding artifact, call/receipt, bypass outcome and recovery state;
-7. link the existing incident scenarios as attack cards rather than hiding them
-   behind documentation language.
+7. keep the broader incident-scenario cabinet out of the first screen until
+   the core experiment is understood.
 
-### January 1: first fruition slice implemented
+### January 1–2: playable retry desk and proof-slip correction
 
 The `/parano1d` hero is now a controller-backed tactile retry desk rather than
 a static explanation. The visitor sends the first INV-42 payment, loses the
@@ -316,12 +317,28 @@ keeps submissions, commitment, attempt state and the controlling check
 visible. The result ticket is textual and explicitly says the replay is a
 fixture with no money movement.
 
-Validation for the slice is remote, not local to the constrained Mac:
-production Next.js build/typecheck, focused web tests (11), procurement package
-tests (19), `lint-design`, SSR route smoke, keyboard operation, reduced-motion
-operation, 390px overflow check, pointer-drag activation and browser smoke.
-The public evidence pack remains schema
-`ligis.payment-memory-evidence/v0` with hash
-`98b22a792204a019ca88aa9ef2c9671604230d9bff3faa219679ca27a41219b0`; the four
-Parano1d chain artifacts remain pending/unknown. The next frontend slice is the
-Evidence Suitcase, not a broader dashboard.
+The Claude-critique correction is also implemented: the first payment action is
+visible on the first desktop/mobile screen, competing chain/product chrome is
+removed from `/parano1d`, the second copy carries truthful intake provenance
+(`API · 09:00` versus `Resent by email · 09:14`), public stamps use human
+`HELD`/`NOT CONFIRMED` language, and the first proof surface is a compact
+`Why held` slip. Full controller ids, evidence hashes and all 11 checks remain
+available one level deeper. No rail request id is invented for the held copy;
+invoice matching remains exact-string matching.
+
+Validation is remote, not local to the constrained Mac: production Next.js
+build/typecheck, the full web suite (210 tests: 207 passed, 3 skipped, 0
+failed), procurement tests (40 passed), `lint-design` (264 files), SSR route
+smoke (11 routes), independent Python evidence-pack verification, keyboard
+operation, reduced-motion operation, 390px overflow, pointer-drag activation,
+mobile/desktop first-action visibility, visible programmatic focus and browser
+console cleanliness (14/14 Playwright checks).
+
+The public evidence pack remains schema `ligis.payment-memory-evidence/v0`.
+Its deterministic content hash is now
+`911a47d4bf1c5bee643cfb22b7e576b47cd6f51efa5052504336747b54ce832a`; it changed
+from the pre-correction public hash because intake provenance and the
+exact-`invoiceRef` matching limitation became explicit evidence. The truth
+counts and chain status did not change: six operator-attested artifacts, four
+unknown chain artifacts, and opening/receipt/bypass/recovery still pending.
+The next product decision is funded proof access, not a broader dashboard.

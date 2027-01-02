@@ -38,6 +38,10 @@ export interface PaymentRequest {
   };
   agentId: string;
   reason?: string;
+  intake?: {
+    channel: string;
+    receivedAt: string;
+  };
 }
 
 export type Verdict = "GO" | "STOP" | "REVIEW";

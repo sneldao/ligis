@@ -19,12 +19,16 @@ hides the final button until server time reaches 2027-01-01T00:00:00Z. See
 
 ## January 1 status update
 
-The first playable frontend slice now exists in the repository: `/parano1d` is
-a controller-backed INV-42 retry desk, not only a static challenge page. A
-visitor can lose the first confirmation, attempt the duplicate, inspect the
-real controller cause, and follow either the paid or failed branch. The public
-evidence pack remains deterministic and fixture-only; no chain artifacts are
-claimed.
+The playable frontend slice now exists in the repository: `/parano1d` is a
+controller-backed INV-42 retry desk, not only a static challenge page. A
+visitor can lose the first confirmation, attempt the duplicate, inspect a
+compact proof slip and the real controller checks, and follow either the paid
+or failed branch. The second copy now carries truthful intake provenance
+(`API · 09:00` versus `Resent by email · 09:14`) and the public vocabulary is
+`HELD`, not internal `WAIT`/`IN_FLIGHT` state. The evidence-pack schema remains
+v0 and fixture-only; its deterministic content hash changed because that
+provenance and the exact-`invoiceRef` matching limitation are now explicit
+evidence. No chain artifacts are claimed.
 
 The adapter/procurement rail, rehearsal runner and read-only mainnet probe
 remain mock-tested or unfunded exactly as noted in

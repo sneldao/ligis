@@ -68,15 +68,16 @@ export function RetryTab({
           {children}
         </motion.div>
       </div>
-      <button
-        type="button"
-        onClick={activate}
-        disabled={disabled}
-        className="absolute -bottom-1 right-4 z-20 inline-flex min-h-11 items-center gap-2 border border-ink bg-paper px-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-terra hover:text-terra focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:border-rule disabled:text-ink-quiet"
-      >
-        {label}
-        <span aria-hidden>→</span>
-      </button>
+      {!disabled ? (
+        <button
+          type="button"
+          onClick={activate}
+          className="absolute -bottom-1 right-4 z-20 inline-flex min-h-11 items-center gap-2 border border-ink bg-paper px-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-terra hover:text-terra focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra"
+        >
+          {label}
+          <span aria-hidden>→</span>
+        </button>
+      ) : null}
     </div>
   );
 }

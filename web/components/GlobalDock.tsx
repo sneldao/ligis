@@ -138,6 +138,32 @@ export function GlobalDock() {
   // verification document must contain only the compact result.
   if (pathname.startsWith("/embed/verify")) return null;
 
+  // /parano1d is a focused hackathon incident, not a chain/product browser.
+  // Keep the leave affordance and remove chain, wallet and competing product
+  // destinations from the first screen.
+  if (pathname === "/parano1d") {
+    return (
+      <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-3 sm:top-6 sm:px-4">
+        <div
+          className="pointer-events-auto flex max-w-full items-center gap-x-3 bg-ink/85 px-4 py-2 text-paper backdrop-blur-md sm:px-5 sm:py-2.5"
+          style={{ color: "#F4F1EC", borderRadius: 999 }}
+        >
+          <Link
+            href="/"
+            aria-label="Ligis · home"
+            className="flex items-center font-mono text-[11px] uppercase tracking-[0.18em] text-paper transition-colors hover:text-terra-soft"
+          >
+            Ligis
+          </Link>
+          <span className="h-3 w-px bg-paper-deep/30" aria-hidden />
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-deep/80">
+            INV-42
+          </span>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-3 sm:top-6 sm:px-4">
       <motion.div

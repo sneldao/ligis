@@ -32,7 +32,7 @@ export function ScenarioPlay({
   const policy = s.incident.kind === "policy";
   const displayDecision =
     s.slug === "timeout" && replay.decision === "STOP"
-      ? "WAIT — original unresolved"
+      ? "HELD — original unresolved"
       : replay.decision;
   const price = s.incident.kind === "price" ? s.incident.requestedUsd : 1200;
   const link = "/scenarios/" + s.slug;
